@@ -379,7 +379,8 @@
   // Only symptom entries are included, never the ejaculation log or other pages.
   const reportButton=document.createElement('button');
   reportButton.type='button';reportButton.className='button outline';
-  reportButton.textContent='Export symptoms as PDF';
+  reportButton.textContent='Export Medical Report (PDF)';
+  document.getElementById('copyJournal').textContent='Copy for Message';
   const journalButtons=document.getElementById('copyJournal').closest('.controls');
   journalButtons.append(reportButton);
   const report=document.createElement('section');
