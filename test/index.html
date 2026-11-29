@@ -14,6 +14,15 @@
     .nav{display:flex;gap:8px;overflow-x:auto;padding:17px 1px 12px;scrollbar-width:none}.nav button{border:1px solid #bdd7d7;background:#fff;padding:11px 16px;border-radius:30px;white-space:nowrap;font-weight:750;color:#27565c}.nav button.active{background:#134b54;color:#fff;border-color:#134b54}
     .card{background:white;border-radius:21px;padding:21px;margin:13px 0;box-shadow:0 5px 18px #123d4908}.card h2{font-size:21px;margin:0 0 7px;letter-spacing:-.4px}.card p{line-height:1.5}.lead{color:#5a747b;font-size:14px;margin:0 0 16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{border-radius:100px;background:#e4f4f0;color:#227568;font-weight:800;font-size:12px;padding:6px 9px}.phase{color:#6a8389;font-size:12px;letter-spacing:1px;font-weight:850;text-transform:uppercase;margin:22px 0 4px}.tile{background:#edf6f5;border-radius:15px;padding:16px}.tile b{display:block;font-size:28px;letter-spacing:-1px}.tile span{font-size:13px;color:#5b757b}.button{border:0;border-radius:12px;background:#0d807a;color:#fff;padding:13px 16px;font-weight:800}.button.secondary{background:#edf5f5;color:#155b5e}.button.outline{background:#fff;color:#145d60;border:1px solid #b7d1d3}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls>*{flex:1;min-width:100px}.line{border:0;border-top:1px solid #e1ebeb;margin:15px 0}.mini{font-size:13px;color:#627b81}.input{padding:10px 12px;min-height:43px;border:1px solid #bbd2d2;border-radius:11px;background:white;width:100%}label{display:block;font-size:14px;font-weight:700;color:#355962;margin:11px 0 6px}.check{display:flex;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid #edf2f1}.check input{width:20px;height:20px;accent-color:#0b837e;flex-shrink:0}.check span{font-size:15px;line-height:1.45}.timeline{list-style:none;padding:0;margin:10px 0}.timeline li{padding:12px 0 12px 24px;border-left:2px solid #bcdad8;position:relative}.timeline li:before{content:"";position:absolute;left:-6px;top:17px;width:10px;height:10px;border-radius:50%;background:#11837c}.timeline small{display:block;color:#678087;margin-top:4px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:15px 0}.day{border:1px solid #e1eceb;border-radius:10px;min-height:50px;background:#f9fbfb;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#375961;font-size:13px}.day.has{background:#d9f2ee;border-color:#8fcac1;font-weight:800}.day .dot{width:6px;height:6px;border-radius:100%;background:#158f82;margin-top:3px}.weekday{font-size:11px;text-align:center;color:#759095;font-weight:750}.bar-list{display:flex;align-items:end;gap:11px;height:130px;border-bottom:1px solid #cbdedd;margin:20px 0 30px}.barcol{flex:1;text-align:center;position:relative}.barcol div{background:linear-gradient(#209c94,#1a6370);border-radius:7px 7px 0 0;min-height:7px}.barcol small{position:absolute;top:100%;left:0;right:0;font-size:12px;color:#5d777d;margin-top:7px}.barcol b{font-size:12px}.warning{background:#fff6e6;border-left:4px solid #c18a38;border-radius:10px;padding:12px;color:#674f2c;font-size:13px;line-height:1.5}.status{background:#eef8f4;border-radius:12px;padding:13px;color:#296f61;font-weight:700}.muted{opacity:.6}.hidden{display:none!important}.section[hidden]{display:none}.toggle{display:inline-flex;align-items:center;gap:8px}.toggle input{accent-color:#0d807a}textarea{min-height:80px;resize:vertical}.stage{font-weight:800;color:#20706a}.chip{border-radius:100px;background:#f1f5f4;padding:6px 9px;font-size:12px;color:#52747a}.foot{color:#748a8f;font-size:12px;text-align:center;padding:24px 0}
     @media(max-width:520px){.wrap{padding:13px 12px 65px}.hero{padding:19px}.hero-grid{gap:10px}.card{padding:17px}.stats{gap:9px}.tile{padding:12px}.tile b{font-size:25px}.day{min-height:42px}.top h1{font-size:21px}}
+    .app-pages{padding-bottom:14px}.app-page[hidden]{display:none}.app-page h2.page-title{font-size:24px;letter-spacing:-.7px;margin:20px 0 4px}.page-intro{font-size:14px;color:#627b81;margin:0 0 14px;line-height:1.45}
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,100%);z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-top:1px solid #d4e2e2;box-shadow:0 -7px 25px #193b4415;backdrop-filter:blur(15px)}
+    .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;padding:8px 2px;background:transparent;color:#6a8187;min-height:54px;font-size:12px;font-weight:700}
+    .bottom-nav button .symbol{font-size:21px;line-height:1}.bottom-nav button.active{background:#e5f3f1;color:#0e6c68}
+    .home-shortcut{text-align:left;display:block;width:100%;background:white;border:1px solid #e2eeee;border-radius:15px;padding:16px;color:#194d53;margin:9px 0}
+    .home-shortcut b{display:block;font-size:16px}.home-shortcut small{display:block;color:#627b81;font-size:13px;margin-top:4px}
+    .home-action{width:100%;font-size:18px;padding:17px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .home-cards .tile{min-width:0}.app-page .card:first-of-type{margin-top:16px}.wrap{padding-bottom:125px}
+    @media(min-width:760px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{border-radius:20px 20px 0 0}}
   </style>
 </head>
 <body><main class="wrap">
@@ -79,6 +88,94 @@
   $('backupMock').onclick=()=>alert('Production proposal: export a dated JSON backup and prompt the user to save it in Files. No backup is generated from this demo.');
   $('encryptionMock').onclick=()=>alert('Production proposal: encrypt backups using a user-supplied passphrase and Web Crypto. This preview does not perform encryption.');
   updateCount();
+})();
+</script>
+<script>
+// Reorganize the existing interactive feature demonstrations into five pages.
+// The prototype deliberately never reads or writes the production app's data.
+(() => {
+  const main = document.querySelector('main.wrap');
+  const oldNav = main.querySelector('.nav');
+  const sections = [...main.querySelectorAll('section[data-phase]')];
+  const cards = Object.fromEntries(sections.map((section, index) => [
+    `phase${index + 1}`, [...section.querySelectorAll(':scope > .card')]
+  ]));
+  const hero = main.querySelector('.hero');
+  const notice = main.querySelector('.notice');
+  const foot = main.querySelector('.foot');
+
+  const pageData = [
+    ['home','⌂','Home','The essentials, at a glance'],
+    ['log','☷','Log','Entries, calendar and progress'],
+    ['tests','⚗','Tests','Sample preparation, results and retesting'],
+    ['recovery','♡','Recovery','Symptoms and your recovery timeline'],
+    ['settings','⚙','Settings','Privacy and personal preferences']
+  ];
+  const pages = document.createElement('div');
+  pages.className = 'app-pages';
+  const pageById = {};
+  for(const [id,icon,title,description] of pageData){
+    const page = document.createElement('section');
+    page.className='app-page'; page.id=`page-${id}`; page.hidden=id!=='home';
+    page.setAttribute('aria-label',title);
+    if(id!=='home'){
+      const heading=document.createElement('h2'); heading.className='page-title';heading.textContent=title;
+      const sub=document.createElement('p');sub.className='page-intro';sub.textContent=description;
+      page.append(heading,sub);
+    }
+    pages.append(page);pageById[id]=page;
+  }
+  pageById.home.append(hero,notice);
+  const homeIntro=document.createElement('div');
+  homeIntro.innerHTML=`
+    <div class="card"><div class="row"><h2>Quick logging</h2><span class="pill">Demo</span></div>
+      <p class="lead">One tap adds a fictional entry. Your real ClearPath records are not changed.</p>
+      <button type="button" class="button home-action" id="homeLog">+ Log ejaculation</button>
+      <p class="mini">Example total: <strong id="homeCount">8</strong> of 20 logged</p>
+    </div>
+    <div class="card"><h2>Next milestones</h2>
+      <button class="home-shortcut" type="button" data-go="tests"><b>First semen sample · Feb 4</b><small>67 days remaining · Collection checklist and test history</small></button>
+      <button class="home-shortcut" type="button" data-go="log"><b>Review ejaculation history</b><small>Calendar, timestamps and weekly chart</small></button>
+      <button class="home-shortcut" type="button" data-go="recovery"><b>Recovery check-in</b><small>Track discomfort and changes over time</small></button>
+    </div>
+    <div class="warning">Not yet cleared. Continue contraception until your clinician confirms success after semen testing.</div>
+  `;
+  pageById.home.append(homeIntro);
+  pageById.log.append(cards.phase1[2], cards.phase3[0]);
+  pageById.tests.append(cards.phase1[0], cards.phase1[1]);
+  pageById.recovery.append(...cards.phase2);
+  pageById.settings.append(cards.phase3[1]);
+  const personalCard=document.createElement('div');personalCard.className='card';
+  personalCard.innerHTML=`<h2>Personal settings</h2><p class="lead">Examples of the settings that would move off the Home page.</p>
+    <label for="demoProcedure">Procedure date</label><input class="input" type="date" id="demoProcedure" value="2026-11-12">
+    <label for="demoGoal">Personal ejaculation goal</label><input class="input" type="number" min="1" max="500" value="20" id="demoGoal">
+    <label for="demoPhoto">Custom dashboard photo</label><input class="input" type="file" accept="image/*" id="demoPhoto">
+    <p class="mini">Settings are visual examples only and are not saved in this prototype.</p>`;
+  pageById.settings.prepend(personalCard);
+
+  main.insertBefore(pages,foot);
+  oldNav.remove();sections.forEach(section=>section.remove());
+  const nav=document.createElement('nav');nav.className='bottom-nav';nav.setAttribute('aria-label','ClearPath sections');
+  for(const [id,icon,title] of pageData){const button=document.createElement('button');button.type='button';button.dataset.page=id;button.innerHTML=`<span class="symbol" aria-hidden="true">${icon}</span><span>${title}</span>`;nav.append(button)}
+  document.body.append(nav);
+  function openPage(id){
+    for(const [key,page] of Object.entries(pageById))page.hidden=key!==id;
+    nav.querySelectorAll('button').forEach(button=>{
+      const active=button.dataset.page===id;button.classList.toggle('active',active);
+      if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    });
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  nav.addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(button)openPage(button.dataset.page)});
+  homeIntro.addEventListener('click',event=>{const button=event.target.closest('button[data-go]');if(button)openPage(button.dataset.go)});
+  document.getElementById('homeLog').onclick=()=>{
+    document.getElementById('addCount').click();
+    document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;
+  };
+  // Also keep Home's demonstration total in step with Log page actions.
+  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;});
+  countObserver.observe(document.getElementById('mockCount'),{childList:true});
+  openPage('home');
 })();
 </script>
 </body></html>
