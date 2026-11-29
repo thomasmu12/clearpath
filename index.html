@@ -114,16 +114,23 @@ details[open] .planner-chevron{transform:rotate(180deg)}
     ? new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
     : 'Not scheduled';
   function refreshSummary() {
-    el('topTestDays').textContent = el('testDays').textContent;
+    // When no separate follow-up date is set, the sample date is the test target.
+    const hasSeparateTest = Boolean(el('testDate').value);
+    const days = hasSeparateTest ? el('testDays').textContent : el('sampleDays').textContent;
+    const targetDate = hasSeparateTest ? format(el('testDate').value) : el('sampleLabel').textContent;
+    if (!hasSeparateTest && el('testDays').textContent !== days) {
+      el('testDays').textContent = days;
+    }
+    el('topTestDays').textContent = days;
     el('topRemaining').textContent = el('remaining').textContent;
     const progress = el('goalChip').textContent;
     el('topLogged').textContent = progress.replace(' / ', ' of ') + ' logged';
-    el('topTestDate').textContent = format(el('testDate').value);
-    el('summaryTest').textContent = format(el('testDate').value);
+    el('topTestDate').textContent = targetDate;
+    el('summaryTest').textContent = targetDate;
     el('summarySample').textContent = el('sampleLabel').textContent;
   }
   const observer = new MutationObserver(refreshSummary);
-  for (const id of ['testDays', 'remaining', 'goalChip', 'sampleLabel']) {
+  for (const id of ['testDays', 'sampleDays', 'remaining', 'goalChip', 'sampleLabel']) {
     observer.observe(el(id), { childList: true, characterData: true, subtree: true });
   }
   el('testDate').addEventListener('change', refreshSummary);
