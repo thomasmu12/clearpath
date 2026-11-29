@@ -173,7 +173,12 @@
     <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
     <label for="partnerTemplate">Message style (15 choices per level)</label><select class="input" id="partnerTemplate"></select>
     <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
+    <label class="check"><input id="partnerCustomEnabled" type="checkbox"><span>Write my own message</span></label>
+    <div id="partnerCustomBlock" class="hidden"><label for="partnerCustomText">Custom card wording</label><textarea class="input" id="partnerCustomText" maxlength="260" rows="3" placeholder="Write your own playful note. You can use {left}, {logged}, {goal}, {days}, or {weekly} as optional placeholders."></textarea><p class="mini">You can include emojis. Number placeholders only resolve when you opt in to including stats.</p></div>
+    <label for="partnerBackground">Card background</label><select class="input" id="partnerBackground"><option value="gradient">ClearPath teal gradient</option><option value="roses">Romantic roses (photo)</option><option value="sunset">Sunset coast (photo)</option><option value="after-dark">After-dark neon (photo)</option><option value="custom">My own photo</option></select>
+    <div id="partnerPhotoBlock" class="hidden"><label for="partnerPhoto">Choose a photo on this device</label><input class="input" type="file" accept="image/*" id="partnerPhoto"><p class="mini">The photo stays in your browser while this demo is open. It is not uploaded or stored on GitHub.</p></div>
     <label class="check"><input id="partnerNumbers" type="checkbox"><span>Include my current counts and pacing in the image</span></label>
+    <div id="partnerStatusBlock" class="hidden"><label for="partnerStatusTone">How should my status sound?</label><select class="input" id="partnerStatusTone"><option value="1">1 · Discreet facts</option><option value="2">2 · Friendly progress</option><option value="3">3 · Flirty challenge</option><option value="4">4 · Dirty joke</option><option value="5">5 · Very raunchy</option></select></div>
     <p class="mini" id="partnerMetricNote">Numbers are optional and off by default for privacy.</p>
     <img id="partnerPreview" alt="ClearPath branded graphic reading I'm behind on my progress can you help out" style="display:block;width:100%;max-width:380px;margin:12px auto;border-radius:17px;border:1px solid #bcd9d7;aspect-ratio:1;object-fit:cover">
     <div class="controls"><button class="button" id="sharePartner" type="button">Share image</button><button class="button outline" id="downloadPartner" type="button">Save image</button></div>
@@ -640,8 +645,10 @@
   function currentPartnerMessage(){
     const selection=cardCopy[Number(demo('partnerTone').value)][Number(demo('partnerTemplate').value)||0];
     const values=partnerValues(),withNumbers=demo('partnerNumbers').checked;
-    const raw=selection[withNumbers?2:1];
-    return {title:selection[0],message:raw.replace(/\{(goal|logged|left|days|weekly)\}/g,(_,key)=>String(values[key])),values,withNumbers};
+    const custom=demo('partnerCustomEnabled').checked&&demo('partnerCustomText').value.trim();
+    const raw=custom?demo('partnerCustomText').value.trim():selection[withNumbers?2:1];
+    const privateWords={goal:'my goal',logged:'some',left:'a few',days:'some',weekly:'my own pace'};
+    return {title:custom?'Your own words':selection[0],message:raw.replace(/\{(goal|logged|left|days|weekly)\}/g,(_,key)=>withNumbers?String(values[key]):privateWords[key]),values,withNumbers};
   }
   function populatePartnerOptions(){
     const options=demo('partnerTemplate');options.replaceChildren();
@@ -650,6 +657,8 @@
     }
     renderPartner();
   }
+  const partnerPhotos={};
+  let customPartnerPhoto=null,customPartnerPhotoUrl='';
   function makePartnerImage(){
     const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;
     const ctx=canvas.getContext('2d');
@@ -657,8 +666,17 @@
     const gradient=ctx.createLinearGradient(0,0,1080,1080);
     gradient.addColorStop(0,'#123e49');gradient.addColorStop(1,['#0c7873','#0e6872','#235d72','#4f3564','#5c2348'][tone-1]);
     ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
-    ctx.fillStyle='rgba(255,255,255,.055)';
-    for(const [x,y,r] of [[925,105,230],[120,940,260],[740,800,150]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    const background=demo('partnerBackground').value;
+    const photo=background==='custom'?customPartnerPhoto:partnerPhotos[background];
+    if(photo?.complete&&photo.naturalWidth){
+      const w=photo.naturalWidth,h=photo.naturalHeight,scale=Math.max(1080/w,1080/h);
+      const drawW=w*scale,drawH=h*scale;
+      ctx.drawImage(photo,(1080-drawW)/2,(1080-drawH)/2,drawW,drawH);
+      ctx.fillStyle='rgba(4,20,27,.55)';ctx.fillRect(0,0,1080,1080);
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.055)';
+      for(const [x,y,r] of [[925,105,230],[120,940,260],[740,800,150]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    }
     ctx.save();ctx.translate(95,105);ctx.scale(100/192,100/192);
     ctx.fillStyle='#06444d';ctx.beginPath();ctx.roundRect(0,0,192,192,39);ctx.fill();
     ctx.strokeStyle='#05a9a0';ctx.lineWidth=25;ctx.lineCap='butt';ctx.beginPath();
@@ -684,8 +702,18 @@
     if(selected.withNumbers){
       const v=selected.values;
       ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.roundRect(80,865,920,95,19);ctx.fill();
-      ctx.fillStyle='#f0fffa';ctx.font='600 29px -apple-system,system-ui,sans-serif';
-      ctx.fillText(`${v.logged}/${v.goal} logged  ·  ${v.left} left  ·  ${v.days} days to test  ·  ${v.weekly}/week`,102,922);
+      const statusTone=Number(demo('partnerStatusTone').value);
+      const statusLines=[
+        `${v.logged}/${v.goal} logged · ${v.left} left · ${v.days} days to test`,
+        `${v.left} little steps left 💚 · ${v.weekly}/week planned`,
+        `${v.left} cheeky missions left 😏 · ${v.weekly}/week`,
+        `${v.left} orgasms on my spreadsheet 😈 · ${v.weekly}/week`,
+        `${v.left} loads on the to-do list 💦😈 · ${v.weekly}/week`
+      ];
+      ctx.fillStyle='#f0fffa';let statusSize=30;
+      ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;
+      while(ctx.measureText(statusLines[statusTone-1]).width>860&&statusSize>21){statusSize-=2;ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;}
+      ctx.fillText(statusLines[statusTone-1],102,922);
     }else{
       ctx.fillStyle='#c1e7e1';ctx.font='29px -apple-system,system-ui,sans-serif';ctx.fillText('Just for fun. Always your call.',98,930);
     }
@@ -702,7 +730,23 @@
   }
   demo('partnerTone').addEventListener('change',populatePartnerOptions);
   demo('partnerTemplate').addEventListener('change',renderPartner);
-  demo('partnerNumbers').addEventListener('change',renderPartner);
+  demo('partnerNumbers').addEventListener('change',()=>{demo('partnerStatusBlock').classList.toggle('hidden',!demo('partnerNumbers').checked);renderPartner();});
+  demo('partnerStatusTone').addEventListener('change',renderPartner);
+  demo('partnerCustomEnabled').addEventListener('change',()=>{demo('partnerCustomBlock').classList.toggle('hidden',!demo('partnerCustomEnabled').checked);renderPartner();});
+  demo('partnerCustomText').addEventListener('input',renderPartner);
+  demo('partnerBackground').addEventListener('change',()=>{demo('partnerPhotoBlock').classList.toggle('hidden',demo('partnerBackground').value!=='custom');renderPartner();});
+  for(const name of ['roses','sunset','after-dark']){
+    const img=new Image();img.onload=renderPartner;img.src=`assets/${name}.jpg`;partnerPhotos[name]=img;
+  }
+  demo('partnerPhoto').onchange=event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')||file.size>10000000)return alert('Choose an image smaller than 10 MB.');
+    const oldUrl=customPartnerPhotoUrl;
+    customPartnerPhotoUrl=URL.createObjectURL(file);
+    const img=new Image();img.onload=()=>{customPartnerPhoto=img;renderPartner();if(oldUrl)URL.revokeObjectURL(oldUrl);};
+    img.onerror=()=>{alert('Could not read this image.');URL.revokeObjectURL(customPartnerPhotoUrl);customPartnerPhotoUrl=oldUrl;};
+    img.src=customPartnerPhotoUrl;
+  };
   demo('partnerSurprise').onclick=()=>{
     const tone=Number(demo('partnerTone').value),length=cardCopy[tone].length;
     if(length<2)return;
@@ -783,6 +827,7 @@
   function snapshot(){
     const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
     return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerTone:demo('partnerTone').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
+      partnerStatusTone:demo('partnerStatusTone').value,partnerCustomEnabled:demo('partnerCustomEnabled').checked,partnerCustomText:demo('partnerCustomText').value,partnerBackground:demo('partnerBackground').value,
       counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
       tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
       symptoms:[...demo('symptomTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||''])};
@@ -813,6 +858,13 @@
       populatePartnerOptions();
       if(Number.isInteger(Number(data.partnerTemplate))&&Number(data.partnerTemplate)>=0&&Number(data.partnerTemplate)<cardCopy[Number(demo('partnerTone').value)].length)demo('partnerTemplate').value=String(data.partnerTemplate);
       demo('partnerNumbers').checked=Boolean(data.partnerNumbers);
+      if(['1','2','3','4','5'].includes(data.partnerStatusTone))demo('partnerStatusTone').value=data.partnerStatusTone;
+      demo('partnerCustomEnabled').checked=Boolean(data.partnerCustomEnabled);
+      demo('partnerCustomText').value=typeof data.partnerCustomText==='string'?data.partnerCustomText.slice(0,260):'';
+      demo('partnerBackground').value=['gradient','roses','sunset','after-dark'].includes(data.partnerBackground)?data.partnerBackground:'gradient';
+      demo('partnerStatusBlock').classList.toggle('hidden',!demo('partnerNumbers').checked);
+      demo('partnerCustomBlock').classList.toggle('hidden',!demo('partnerCustomEnabled').checked);
+      demo('partnerPhotoBlock').classList.toggle('hidden',demo('partnerBackground').value!=='custom');
       demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
       updateHomeStage();updatePace();updateJourney();renderGame();alert('Fictional demo session restored.');
     }catch(error){alert('Could not restore this demonstration file: '+error.message);}
