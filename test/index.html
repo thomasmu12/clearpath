@@ -23,6 +23,20 @@
     .home-action{width:100%;font-size:18px;padding:17px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .home-cards .tile{min-width:0}.app-page .card:first-of-type{margin-top:16px}.wrap{padding-bottom:125px}
     @media(min-width:760px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{border-radius:20px 20px 0 0}}
+    #symptomReport{display:none}
+    @media print{
+      @page{size:auto;margin:15mm}
+      body{background:white;color:#172e34;font:11pt/1.45 Arial,sans-serif}
+      body>main,body>.bottom-nav{display:none!important}
+      #symptomReport{display:block!important;padding:0;margin:0;max-width:none}
+      #symptomReport h1{font-size:21pt;margin:0 0 4mm}
+      #symptomReport .report-sub{font-size:10pt;color:#51656a;margin-bottom:9mm}
+      #symptomReport table{width:100%;border-collapse:collapse;table-layout:fixed}
+      #symptomReport th,#symptomReport td{border:1px solid #b9c8cc;padding:8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+      #symptomReport th{background:#e9f1f1}
+      #symptomReport tr{break-inside:avoid}
+      #symptomReport .report-note{font-size:9pt;color:#526970;margin-top:10mm}
+    }
   </style>
 </head>
 <body><main class="wrap">
@@ -175,6 +189,42 @@
   // Also keep Home's demonstration total in step with Log page actions.
   const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;});
   countObserver.observe(document.getElementById('mockCount'),{childList:true});
+
+  // Provider-facing symptom report: printing supports Save as PDF on iPhone.
+  // Only symptom entries are included, never the ejaculation log or other pages.
+  const reportButton=document.createElement('button');
+  reportButton.type='button';reportButton.className='button outline';
+  reportButton.textContent='Export symptoms as PDF';
+  const journalButtons=document.getElementById('copyJournal').closest('.controls');
+  journalButtons.append(reportButton);
+  const report=document.createElement('section');
+  report.id='symptomReport';report.setAttribute('aria-label','Printable symptom report');
+  document.body.append(report);
+  reportButton.addEventListener('click',()=>{
+    report.replaceChildren();
+    const title=document.createElement('h1');title.textContent='ClearPath — Symptom History';
+    const subtitle=document.createElement('div');subtitle.className='report-sub';
+    subtitle.textContent=`DEMONSTRATION / FICTIONAL DATA · Generated ${new Date().toLocaleDateString()} · Procedure date: November 12, 2026`;
+    const table=document.createElement('table');
+    const head=document.createElement('thead');
+    const headerRow=document.createElement('tr');
+    for(const label of ['Entry','Symptoms and notes']){
+      const cell=document.createElement('th');cell.textContent=label;headerRow.append(cell);
+    }
+    head.append(headerRow);table.append(head);
+    const body=document.createElement('tbody');
+    for(const item of document.querySelectorAll('#symptomTimeline li')){
+      const row=document.createElement('tr');
+      const date=document.createElement('td');date.textContent=item.querySelector('b')?.textContent||'';
+      const note=document.createElement('td');note.textContent=item.querySelector('small')?.textContent||'';
+      row.append(date,note);body.append(row);
+    }
+    table.append(body);
+    const foot=document.createElement('p');foot.className='report-note';
+    foot.textContent='Patient-reported observations only. This is not a clinical diagnosis or medical clearance. This prototype report uses fictional information.';
+    report.append(title,subtitle,table,foot);
+    window.print();
+  });
   openPage('home');
 })();
 </script>
