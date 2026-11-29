@@ -163,8 +163,15 @@
   abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
   pageById.home.append(abstinenceCard);
   const gameCard=document.createElement('div');gameCard.className='card';gameCard.hidden=true;
-  gameCard.innerHTML=`<div class="row"><h2>✨ Your journey badges</h2><span class="pill">Just for fun</span></div><p class="lead">Celebrate what you've logged and organized. These badges are not a measure of sterility or recovery speed.</p><div class="row"><b id="gameScore">0 of 5 badges</b><span class="mini">No streaks or deadlines</span></div><div class="game-progress"><div id="gameBar" style="width:0%"></div></div><div class="badge-shelf" id="gameBadges"></div>`;
+  gameCard.innerHTML=`<div class="row"><h2>✨ Your journey badges</h2><span class="pill">Just for fun</span></div><p class="lead">Celebrate what you've logged and organized. These badges are not a measure of sterility or recovery speed.</p><div class="row"><b id="gameScore">0 badges</b><span class="mini">No streaks or deadlines</span></div><div class="game-progress"><div id="gameBar" style="width:0%"></div></div><details style="margin-top:13px"><summary style="cursor:pointer;font-weight:750;color:#196b65">Explore all achievements</summary><div class="badge-shelf" id="gameBadges"></div></details>`;
   pageById.home.append(gameCard);
+  const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
+  partnerCard.innerHTML=`<div class="row"><h2>💌 A little help?</h2><span class="pill">Optional share</span></div>
+    <p class="lead">A playful image for someone you choose. Nothing is sent automatically, and no private counts appear on the image.</p>
+    <img id="partnerPreview" alt="ClearPath branded graphic reading I'm behind on my progress can you help out" style="display:block;width:100%;max-width:380px;margin:12px auto;border-radius:17px;border:1px solid #bcd9d7;aspect-ratio:1;object-fit:cover">
+    <div class="controls"><button class="button" id="sharePartner" type="button">Share image</button><button class="button outline" id="downloadPartner" type="button">Save image</button></div>
+    <p class="mini">For a mutually comfortable, lighthearted conversation—not a request to push past recovery guidance or anyone's boundaries.</p>`;
+  pageById.home.append(partnerCard);
   const paceSnapshot=document.createElement('div');
   paceSnapshot.className='card';
   paceSnapshot.innerHTML=`
@@ -493,14 +500,20 @@
   function renderGame(){
     const enabled=demo('gameEnabled').checked;
     gameCard.hidden=!enabled;
+    const elapsed=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
+    const recovered=elapsed>=Number(demo('demoAbstinence').value);
+    partnerCard.hidden=!enabled||!recovered;
     if(!enabled)return;
     const count=Number(demo('mockCount').textContent),goal=Math.max(1,Number(demo('demoGoal').value)||20);
     const checks=[...document.querySelectorAll('#checklist input')];
-    const daysSince=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
-    const recovered=daysSince>=Number(demo('demoAbstinence').value);
     const badges=[
       ['🌿','Recovery note','A symptom check-in recorded',demo('symptomTimeline').children.length>0],
-      ['📝','First entry','Your first count logged',recovered&&count>=1],
+      ...[1,3,5,10,15,20,25,30,50].map((target,index)=>[
+        ['📝','🌱','⭐','🌟','🚀','🎯','🏅','🏆','👑'][index],
+        target===1?'First entry':`${target} logged`,
+        `${target} personal tracking ${target===1?'entry':'entries'} recorded`,
+        recovered&&count>=target
+      ]),
       ['🧭','Halfway marker','Half of your personal count goal',recovered&&count>=Math.ceil(goal/2)],
       ['🏁','Count goal logged','Personal target tracked (not clearance)',recovered&&count>=goal],
       ['🧰','Sample prepared','All four checklist items completed',checks.length===4&&checks.every(input=>input.checked)],
@@ -523,6 +536,37 @@
   demo('demoAbstinence').addEventListener('input',renderGame);
   demo('checklist').addEventListener('change',renderGame);
   demo('addSymptom').addEventListener('click',renderGame);
+  function makePartnerImage(){
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;
+    const ctx=canvas.getContext('2d');
+    const gradient=ctx.createLinearGradient(0,0,1080,1080);
+    gradient.addColorStop(0,'#123e49');gradient.addColorStop(1,'#0c7873');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
+    ctx.fillStyle='rgba(255,255,255,.055)';
+    for(const [x,y,r] of [[925,105,230],[120,940,260],[740,800,150]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='#e6f6f1';ctx.beginPath();ctx.roundRect(95,105,100,100,23);ctx.fill();
+    ctx.fillStyle='#13555b';ctx.font='bold 64px -apple-system,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('C',145,177);
+    ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.font='700 49px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath',220,177);
+    ctx.fillStyle='#b8e6df';ctx.font='600 29px -apple-system,system-ui,sans-serif';ctx.fillText('A LITTLE PROGRESS UPDATE',98,320);
+    ctx.fillStyle='#ffffff';ctx.font='bold 80px -apple-system,system-ui,sans-serif';
+    for(const [line,y] of [['I’m behind on',447],['my progress.',550],['Can you',682],['help out? 💚',785]])ctx.fillText(line,98,y);
+    ctx.fillStyle='#c1e7e1';ctx.font='30px -apple-system,system-ui,sans-serif';ctx.fillText('No pressure. Just a playful invitation.',98,935);
+    return canvas.toDataURL('image/png');
+  }
+  const partnerPng=makePartnerImage();demo('partnerPreview').src=partnerPng;
+  function partnerFile(){
+    const raw=atob(partnerPng.split(',')[1]),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new File([bytes],'ClearPath-partner-message.png',{type:'image/png'});
+  }
+  function savePartnerImage(){const link=document.createElement('a');link.href=partnerPng;link.download='ClearPath-partner-message.png';link.click();}
+  demo('downloadPartner').onclick=savePartnerImage;
+  demo('sharePartner').onclick=()=>{
+    const file=partnerFile();
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      navigator.share({files:[file]}).catch(error=>{if(error.name!=='AbortError')alert('Sharing was unavailable. Try Save image instead.');});
+    }else{savePartnerImage();alert('Your device does not support sharing this file directly. The image was downloaded so you can attach it to a message.');}
+  };
   demo('nextStepButton').onclick=()=>openPage('tests');
   ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
   demo('clinicianConfirmed').onchange=()=>{
