@@ -102,6 +102,7 @@
   $('discreet').onchange=()=>{$('discreetSample').textContent=$('discreet').checked?'Personal dashboard · Details hidden':'ClearPath · Recovery tracker';};
   $('backupMock').onclick=()=>alert('Production proposal: export a dated JSON backup and prompt the user to save it in Files. No backup is generated from this demo.');
   $('encryptionMock').onclick=()=>alert('Production proposal: encrypt backups using a user-supplied passphrase and Web Crypto. This preview does not perform encryption.');
+  window.clearPathDemoCounts=()=>({...counts});
   updateCount();
 })();
 </script>
@@ -189,8 +190,17 @@
       <div class="pace-result"><small>Average per week needed for goal</small><strong id="paceRequiredWeek">1.3</strong></div>
     </div>
     <hr class="line">
-    <label class="pace-slider-label" for="paceFrequency"><span>What if I average this many per week?</span><b id="paceFrequencyValue">2</b></label>
-    <input class="pace-slider" id="paceFrequency" type="range" min="0" max="7" step="0.5" value="2">
+    <label for="paceMode">Projection method</label>
+    <select class="input" id="paceMode">
+      <option value="forward">From today forward</option>
+      <option value="week">Account for the current calendar week</option>
+      <option value="history">Based on recent logged activity</option>
+    </select>
+    <p class="pace-note" id="paceModeDescription">A chosen future weekly average, starting today.</p>
+    <div id="paceHistoryOptions" class="hidden"><label for="paceLookback">Historical lookback</label><select class="input" id="paceLookback"><option value="7">Past 7 days</option><option value="14" selected>Past 14 days</option><option value="28">Past 28 days</option></select></div>
+    <div id="paceFrequencyBlock"><label class="pace-slider-label" for="paceFrequency"><span>What if I average this many per week?</span><b id="paceFrequencyValue">2</b></label>
+      <input class="pace-slider" id="paceFrequency" type="range" min="0" max="7" step="0.5" value="2"></div>
+    <div class="pace-callout" id="paceObserved" style="margin:12px 0"></div>
     <div class="pace-grid">
       <div class="pace-result"><small>Projected total by sample</small><strong id="paceProjectedTotal">27</strong></div>
       <div class="pace-result"><small>Projected personal goal date</small><strong id="paceGoalDate" style="font-size:19px">Jan 10</strong></div>
@@ -236,12 +246,32 @@
   const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;});
   countObserver.observe(document.getElementById('mockCount'),{childList:true});
 
-  const paceFields=['paceGoal','paceLogged','paceSampleWeeks','paceFrequency'];
+  const paceFields=['paceGoal','paceLogged','paceSampleWeeks','paceFrequency','paceMode','paceLookback'];
   const paceEl=id=>document.getElementById(id);
   const paceToday=new Date(2026,10,29,12);
   function paceSample(){return new Date(2026,10,12+Number(paceEl('paceSampleWeeks').value)*7,12);}
   function dateDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
   function formatDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  function demoCountInRange(first,last){
+    const counts=window.clearPathDemoCounts?.()||{};
+    let total=0;
+    for(let day=first;day<=last;day++)total+=counts[day]||0;
+    return total;
+  }
+  function effectiveWeeklyRate(){
+    const lookback=Number(paceEl('paceLookback').value);
+    return demoCountInRange(Math.max(1,29-lookback+1),29)*7/lookback;
+  }
+  function futureAdditions(rate,days,method){
+    if(days<=0||rate<=0)return 0;
+    if(method!=='week')return Math.floor(rate*days/7);
+    // Nov 29 is a Sunday in this fictional example. The current-week
+    // allowance is prorated rather than demanding a week of entries today.
+    const currentWeekRemaining=Math.min(days,1);
+    const currentWeekLogged=demoCountInRange(23,29);
+    const currentWeekExtra=Math.min(Math.max(0,rate-currentWeekLogged),rate*currentWeekRemaining/7);
+    return Math.floor(currentWeekExtra+rate*Math.max(0,days-currentWeekRemaining)/7);
+  }
   function updateHomePace(){
     const days=Math.max(0,dateDiff(paceToday,new Date(2027,1,4,12)));
     const count=Number(paceEl('mockCount').textContent);
@@ -252,14 +282,31 @@
   }
   function updatePace(){
     const goal=Number(paceEl('paceGoal').value),logged=Number(paceEl('paceLogged').value);
-    const frequency=Number(paceEl('paceFrequency').value),sample=paceSample();
+    const mode=paceEl('paceMode').value;
+    const frequency=mode==='history'?effectiveWeeklyRate():Number(paceEl('paceFrequency').value),sample=paceSample();
     const days=Math.max(0,dateDiff(paceToday,sample)),remaining=Math.max(0,goal-logged);
-    const predicted=logged+Math.floor(frequency*days/7);
-    const goalDays=frequency>0?Math.ceil(remaining*7/frequency):Infinity;
+    const projectedAdditional=futureAdditions(frequency,days,mode);
+    const predicted=logged+projectedAdditional;
+    const goalDays=remaining===0?0:frequency>0&&mode==='week'
+      ?(1+Math.ceil(Math.max(0,remaining-futureAdditions(frequency,1,'week'))*7/frequency))
+      :frequency>0?Math.ceil(remaining*7/frequency):Infinity;
     const goalDate=remaining===0?'Already met':Number.isFinite(goalDays)?formatDate(new Date(2026,10,29+goalDays,12)):'No projection';
     paceEl('paceGoalValue').textContent=goal;
     paceEl('paceLoggedValue').textContent=logged;
-    paceEl('paceFrequencyValue').textContent=frequency;
+    paceEl('paceFrequencyValue').textContent=paceEl('paceFrequency').value;
+    paceEl('paceFrequencyBlock').classList.toggle('hidden',mode==='history');
+    paceEl('paceHistoryOptions').classList.toggle('hidden',mode!=='history');
+    const weeklyCount=demoCountInRange(23,29),lookback=Number(paceEl('paceLookback').value);
+    paceEl('paceModeDescription').textContent=mode==='forward'
+      ?'Projects from today using your selected future weekly average.'
+      :mode==='week'
+      ?'Accounts for entries already logged Monday through Sunday this week, then models future weeks.'
+      :`Uses the ${lookback}-day average from the fictional Log calendar, then projects that rate forward.`;
+    paceEl('paceObserved').textContent=mode==='week'
+      ?`Current week: ${weeklyCount} mock entries already logged (Nov 23–29). Today is Sunday.`
+      :mode==='history'
+      ?`Recent activity: ${demoCountInRange(Math.max(1,29-lookback+1),29)} entries in ${lookback} days = ${frequency.toFixed(2)} per week.`
+      :`Hypothetical forward rate: ${frequency} per week, beginning today.`;
     paceEl('paceSampleDate').textContent=formatDate(sample);
     paceEl('paceDaysLeft').textContent=days;
     paceEl('paceRequiredDay').textContent=days>0?(remaining/days).toFixed(2):'—';
@@ -267,11 +314,11 @@
     paceEl('paceProjectedTotal').textContent=predicted;
     paceEl('paceGoalDate').textContent=goalDate;
     paceEl('paceOutcome').textContent=predicted>=goal
-      ?`At an average of ${frequency} per week, the modeled count reaches your personal goal by the target date.`
-      :`At an average of ${frequency} per week, the modeled count is ${goal-predicted} below your personal goal on the target date.`;
+      ?`Using the ${mode==='history'?'observed':'selected'} rate of ${frequency.toFixed(2)} per week, the modeled count reaches your personal goal by the target date.`
+      :`Using the ${mode==='history'?'observed':'selected'} rate of ${frequency.toFixed(2)} per week, the modeled count is ${goal-predicted} below your personal goal on the target date.`;
     const body=paceEl('paceComparisons');body.replaceChildren();
     for(const weekly of [1,2,3,4]){
-      const projected=logged+Math.floor(weekly*days/7),row=document.createElement('tr');
+      const projected=logged+futureAdditions(weekly,days,mode==='week'?'week':'forward'),row=document.createElement('tr');
       for(const value of [String(weekly),String(projected),projected>=goal?'Goal reached':'Below goal']){
         const cell=document.createElement('td');cell.textContent=value;row.append(cell);
       }
@@ -283,7 +330,8 @@
   paceEl('paceUseCount').onclick=()=>{paceEl('paceLogged').value=Math.min(50,Number(paceEl('mockCount').textContent));updatePace();};
   paceEl('paceReset').onclick=()=>{
     paceEl('paceGoal').value=20;paceEl('paceLogged').value=8;
-    paceEl('paceSampleWeeks').value=12;paceEl('paceFrequency').value=2;updatePace();
+    paceEl('paceSampleWeeks').value=12;paceEl('paceFrequency').value=2;
+    paceEl('paceMode').value='forward';paceEl('paceLookback').value=14;updatePace();
   };
   paceEl('openPace').onclick=()=>openPage('pace');
   paceEl('paceBackHome').onclick=()=>openPage('home');
@@ -291,6 +339,9 @@
   paceEl('addCount').addEventListener('click',updateHomePace);
   paceEl('undoCount').addEventListener('click',updateHomePace);
   paceEl('adjustLog').addEventListener('click',()=>setTimeout(updateHomePace,0));
+  paceEl('addCount').addEventListener('click',updatePace);
+  paceEl('undoCount').addEventListener('click',updatePace);
+  paceEl('adjustLog').addEventListener('click',()=>setTimeout(updatePace,0));
   updatePace();
 
   // Provider-facing symptom report: printing supports Save as PDF on iPhone.
