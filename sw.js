@@ -1,4 +1,4 @@
-const CACHE = 'clearpath-static-v4';
+const CACHE = 'clearpath-static-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
