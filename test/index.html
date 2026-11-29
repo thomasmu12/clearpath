@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123e49">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <title>ClearPath Lab — Feature Preview</title>
   <style>
     :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#edf4f4;color:#16333d;font-size:16px;font-synthesis:none}
@@ -42,7 +44,7 @@
   </style>
 </head>
 <body><main class="wrap">
-  <header class="top"><div class="brand"><div class="mark">C</div><div><h1>ClearPath Lab</h1><div class="sub">Future features playground</div></div></div><span class="badge">TEST ONLY</span></header>
+  <header class="top"><div class="brand"><div class="mark" style="background:none"><img src="../icon.svg" alt="" style="width:45px;height:45px;display:block;border-radius:11px"></div><div><h1>ClearPath Lab</h1><div class="sub">Future features playground</div></div></div><span class="badge">TEST ONLY</span></header>
   <div class="notice"><strong>Interactive prototype with fictional data.</strong> Changes on this page are temporary and are not saved, exported, or connected to your live ClearPath records. Nothing here changes the production app.</div>
   <section class="hero" aria-label="Recovery overview"><div class="eyebrow">Your recovery timeline</div><div class="hero-grid"><div><div class="eyebrow">Days until test</div><strong>67</strong><div class="mini" style="color:#c4e2df">February 4, 2027</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">12</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">8</span> of 20 logged</div></div></div><div class="hero-footer">17 days since procedure<small>November 12, 2026</small></div></section>
   <nav class="nav" aria-label="Prototype phases"><button class="active" data-view="all">All features</button><button data-view="phase1">Phase 1 · Testing</button><button data-view="phase2">Phase 2 · Recovery</button><button data-view="phase3">Phase 3 · Privacy</button></nav>
@@ -544,8 +546,12 @@
     ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
     ctx.fillStyle='rgba(255,255,255,.055)';
     for(const [x,y,r] of [[925,105,230],[120,940,260],[740,800,150]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-    ctx.fillStyle='#e6f6f1';ctx.beginPath();ctx.roundRect(95,105,100,100,23);ctx.fill();
-    ctx.fillStyle='#13555b';ctx.font='bold 64px -apple-system,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('C',145,177);
+    ctx.save();ctx.translate(95,105);ctx.scale(100/192,100/192);
+    ctx.fillStyle='#06444d';ctx.beginPath();ctx.roundRect(0,0,192,192,39);ctx.fill();
+    ctx.strokeStyle='#05a9a0';ctx.lineWidth=25;ctx.lineCap='butt';ctx.beginPath();
+    ctx.moveTo(151,47);ctx.bezierCurveTo(134,29,111,23,89,29);ctx.bezierCurveTo(52,38,34,65,34,97);ctx.bezierCurveTo(34,130,55,156,89,163);ctx.bezierCurveTo(112,168,136,159,152,142);ctx.stroke();
+    ctx.fillStyle='#d6ffeb';ctx.beginPath();ctx.moveTo(50,147);ctx.bezierCurveTo(77,123,124,132,104,106);ctx.bezierCurveTo(97,97,76,93,87,85);ctx.bezierCurveTo(99,76,124,75,143,68);ctx.bezierCurveTo(126,78,101,79,95,91);ctx.bezierCurveTo(90,101,126,109,117,124);ctx.bezierCurveTo(109,142,77,142,61,157);ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(148,67);ctx.rotate(-17*Math.PI/180);ctx.beginPath();ctx.ellipse(0,0,8.5,5.7,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
     ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.font='700 49px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath',220,177);
     ctx.fillStyle='#b8e6df';ctx.font='600 29px -apple-system,system-ui,sans-serif';ctx.fillText('A LITTLE PROGRESS UPDATE',98,320);
     ctx.fillStyle='#ffffff';ctx.font='bold 80px -apple-system,system-ui,sans-serif';
