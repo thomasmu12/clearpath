@@ -169,9 +169,10 @@
   pageById.home.append(gameCard);
   const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
   partnerCard.innerHTML=`<div class="row"><h2>💌 Partner card studio</h2><span class="pill">Optional share</span></div>
-    <p class="lead">Pick a vibe from sweet to shameless, then preview a ClearPath card before sharing. This fictional demo can use its example counts, dates, and pacing.</p>
+    <p class="lead">Explore 50 cards from sweet to shameless, including a “Could Use a Hand” mini-series. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
     <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
-    <label for="partnerTemplate">Message style</label><select class="input" id="partnerTemplate"></select>
+    <label for="partnerTemplate">Message style (10 choices per level)</label><select class="input" id="partnerTemplate"></select>
+    <button class="button secondary" id="partnerSurprise" type="button" style="width:100%;margin-top:10px">Surprise me with another card</button>
     <label class="check"><input id="partnerNumbers" type="checkbox"><span>Include my current counts and pacing in the image</span></label>
     <p class="mini" id="partnerMetricNote">Numbers are optional and off by default for privacy.</p>
     <img id="partnerPreview" alt="ClearPath branded graphic reading I'm behind on my progress can you help out" style="display:block;width:100%;max-width:380px;margin:12px auto;border-radius:17px;border:1px solid #bcd9d7;aspect-ratio:1;object-fit:cover">
@@ -547,27 +548,62 @@
     1:[
       ['A little nudge','I’m behind on my progress. Can you help out? 💚','I have {left} to go. Want to be my favorite teammate? 💚'],
       ['Teamwork','Some goals are better together. Want to be on my team?','{logged} down, {left} to go. Teamwork makes the dream work.'],
-      ['Date night','Can we pencil in some quality time? No pressure, just us.','My planner says {weekly} per week. I vote for some quality time together.']
+      ['Date night','Can we pencil in some quality time? No pressure, just us.','My planner says {weekly} per week. I vote for some quality time together.'],
+      ['Progress partner','There’s room for two on this journey. Want to join me?','{left} steps remain on my tracker. Want to be my progress partner?'],
+      ['Friendly reminder','Just a reminder: I really like spending time with you.','{days} days to my test. You’re still my favorite date.'],
+      ['Little celebration','Every tiny milestone deserves a celebration together.','{logged} logged! Shall we celebrate a little milestone together?'],
+      ['Weekend plans','I’ve got an idea for a cozy weekend in.','This week’s plan says {weekly}. My favorite plan is time with you.'],
+      ['Cheering section','I could use my favorite person in the cheering section.','{left} left on my personal goal. Will you cheer me on?'],
+      ['Lend a hand','I could use a hand with my progress. Yours is my favorite. ✋💚','{left} to go. Could you lend me a hand? ✋💚'],
+      ['Helping hands','Two hands are better than one. Especially yours. 🤝','{logged} logged, {left} left. Helping hands welcome. 🤝']
     ],
     2:[
       ['Extra credit','My recovery homework could use a study buddy. 😉','{left} more on the tracker. Want to help with my extra credit? 😉'],
       ['Calendar invite','Are you free for some very private teamwork?','{days} days till testing. Want to help make my calendar more interesting?'],
-      ['Co-op mode','I’ve unlocked the co-op version of this challenge. Interested?','I’m at {logged}/{goal}. Co-op mode unlocked. Interested?']
+      ['Co-op mode','I’ve unlocked the co-op version of this challenge. Interested?','I’m at {logged}/{goal}. Co-op mode unlocked. Interested?'],
+      ['VIP invitation','One exclusive invitation to some private fun. RSVP optional. 😉','{left} to go. One VIP invitation for some private fun. 😉'],
+      ['Bonus round','I may have found a bonus level we can play together.','{logged} points on the board. Want to unlock a bonus round?'],
+      ['Personal trainer','Seeking a personal trainer for a very unusual exercise plan.','{weekly} a week on the plan. Know a cute personal trainer?'],
+      ['Schedule conflict','My calendar says progress. My heart says date night.','{days} days to the test. Let’s schedule something more fun.'],
+      ['Extra motivation','A little flirting would be excellent motivation right now.','{left} left. A little flirting might improve morale.'],
+      ['Could use a hand','I could use a hand… and I know exactly whose. 😉✋','My tracker says {left} left. Could use a hand… yours? 😉✋'],
+      ['Hands-on help','Do you offer hands-on assistance? Asking for a very cute client. 🖐️😉','{weekly} a week on the schedule. Is hands-on help available? 😉']
     ],
     3:[
       ['Hands-on learning','Apparently this assignment is very hands-on. Want in? 😏','I’ve got {left} to go. This assignment is very hands-on. 😏'],
       ['Productivity boost','My productivity needs a little bedroom-based consulting.','Goal: {goal}. Logged: {logged}. Seeking a bedroom productivity consultant.'],
-      ['Quality assurance','ClearPath needs a volunteer for after-hours quality assurance.','At {weekly} a week, I may need some after-hours quality assurance.']
+      ['Quality assurance','ClearPath needs a volunteer for after-hours quality assurance.','At {weekly} a week, I may need some after-hours quality assurance.'],
+      ['Private appointment','Your favorite patient is requesting a private appointment. 😏','{left} left. Your favorite patient is requesting a private appointment.'],
+      ['Bedroom forecast','Tonight’s forecast: a strong chance of very good company.','{weekly} per week on the tracker. Bedroom forecast looks promising.'],
+      ['After-hours support','Is after-hours support included in this relationship?','{logged}/{goal} so far. I may need some after-hours support.'],
+      ['Hands-on workshop','The next workshop is definitely not a webinar. 😏','I’ve got {left} to go. Care to join a hands-on workshop?'],
+      ['Mission control','Mission control requests a very attractive co-pilot.','{days} days until sample day. Mission control requests a co-pilot.'],
+      ['Helping hand wanted','I need a helping hand with a very private project. ✋😏','{left} left to go. This is an official request for a helping hand. ✋😏'],
+      ['Hands-on specialist','Wanted: one very talented hands-on specialist. Benefits negotiable. 🫶','Goal: {goal}. Remaining: {left}. Seeking a hands-on specialist. 😏']
     ],
     4:[
       ['Balls & spreadsheets','My balls have a spreadsheet. Yes, this is your invitation. 😈','My balls have a spreadsheet: {left} left. Care to audit my performance? 😈'],
       ['Performance review','I’m requesting a very hands-on performance review.','I’m {left} orgasms short of my goal. Interested in a hands-on performance review?'],
-      ['Backlog','There’s a backlog downstairs. Are you accepting special projects?','The downstairs backlog is {left} loads deep. Accepting special-project volunteers.']
+      ['Backlog','There’s a backlog downstairs. Are you accepting special projects?','The downstairs backlog is {left} loads deep. Accepting special-project volunteers.'],
+      ['Release notes','New release notes: your partner is available for testing. 😈','Release notes: {left} more items need hands-on testing. 😈'],
+      ['Hotline','The downstairs department has opened a private hotline.','My progress hotline reports {left} unfinished jobs. Operators standing by?'],
+      ['Risk assessment','The bedroom risk assessment says we should probably kiss first.','{left} to go. A thorough bedroom risk assessment is overdue.'],
+      ['Special delivery','I’ve got a package of very questionable jokes to deliver.','{weekly} a week on the schedule. Special delivery requested.'],
+      ['Compliance review','I’m overdue for a very inappropriate compliance review.','Tracker says {logged}/{goal}. Time for a very inappropriate compliance review.'],
+      ['Official hand request','I could use a hand. Literally. The spreadsheet is getting personal. ✋😈','{left} left. My official progress report requests a helping hand. ✋😈'],
+      ['Hands tied','My hands are tied… unless you want to volunteer yours. 😉💦','{weekly} per week is the target. My hands are tied. Are yours available? 😈']
     ],
     5:[
       ['Filthy audit','My balls have a quota. Your hands could make this an outstanding audit. 😈','My balls have {left} loads to go. Your hands could make this a five-star audit. 😈'],
       ['Overtime request','I have a filthy little to-do list, and you’re my preferred accomplice.','{left} orgasms left. I’m filing a shameless request for some very dirty overtime.'],
-      ['Naughty pipeline','The pipeline needs clearing. I’m recruiting one extremely enthusiastic accomplice.','I need {weekly} a week to hit the goal. Want to help me clear this very naughty pipeline?']
+      ['Naughty pipeline','The pipeline needs clearing. I’m recruiting one extremely enthusiastic accomplice.','I need {weekly} a week to hit the goal. Want to help me clear this very naughty pipeline?'],
+      ['Unholy spreadsheet','I made a spreadsheet about orgasms. Please come corrupt the data.','{logged}/{goal} orgasms entered. Come help me make this spreadsheet indecent.'],
+      ['Dirty desk job','I’ve got a filthy desk job, but the office is the bedroom.','The bedroom department has {left} jobs open. Interested in a dirty desk job?'],
+      ['Shameless request','This is the least subtle way I can ask for some very adult teamwork.','{left} more orgasms on the list. This is my shameless invitation to help.'],
+      ['Load management','I’m taking load management way too literally. Want to laugh about it in bed?','{left} loads left in the tracker. My load management consultant is you. 😈'],
+      ['After-dark audit','My downstairs department requests a thoroughly indecent after-dark audit.','Audit finding: {left} outstanding. Recommendation: indecent after-dark teamwork.'],
+      ['Hand required','I could use a hand with this filthy little assignment. Preferably yours. ✋💦😈','{left} loads left. Could use a hand. Your application has been preapproved. ✋💦'],
+      ['Hands-on quota','The downstairs quota needs a helping hand, and yours has excellent reviews. 😈🖐️','{logged}/{goal} so far. The remaining {left} could use your legendary helping hand. 💦😈']
     ]
   };
   function partnerValues(){
@@ -642,6 +678,12 @@
   demo('partnerTone').addEventListener('change',populatePartnerOptions);
   demo('partnerTemplate').addEventListener('change',renderPartner);
   demo('partnerNumbers').addEventListener('change',renderPartner);
+  demo('partnerSurprise').onclick=()=>{
+    const tone=Number(demo('partnerTone').value),length=cardCopy[tone].length;
+    if(length<2)return;
+    let next=Number(demo('partnerTemplate').value);while(next===Number(demo('partnerTemplate').value))next=Math.floor(Math.random()*length);
+    demo('partnerTemplate').value=String(next);renderPartner();
+  };
   populatePartnerOptions();
   function partnerFile(){
     const raw=atob(partnerPng.split(',')[1]),bytes=new Uint8Array(raw.length);
@@ -736,7 +778,7 @@
       demo('gameEnabled').checked=Boolean(data.gameEnabled);
       if(['1','2','3','4','5'].includes(data.partnerTone))demo('partnerTone').value=data.partnerTone;
       populatePartnerOptions();
-      if(['0','1','2'].includes(data.partnerTemplate))demo('partnerTemplate').value=data.partnerTemplate;
+      if(Number.isInteger(Number(data.partnerTemplate))&&Number(data.partnerTemplate)>=0&&Number(data.partnerTemplate)<cardCopy[Number(demo('partnerTone').value)].length)demo('partnerTemplate').value=String(data.partnerTemplate);
       demo('partnerNumbers').checked=Boolean(data.partnerNumbers);
       demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
       updateHomeStage();updatePace();updateJourney();renderGame();alert('Fictional demo session restored.');
