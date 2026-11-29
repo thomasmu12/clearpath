@@ -92,7 +92,7 @@
   const counts={13:1,16:1,18:1,21:1,23:2,25:1,27:1};let selected=27,total=8;
   const calendar=$('ejCalendar');for(const day of ['S','M','T','W','T','F','S']){const el=document.createElement('span');el.className='weekday';el.textContent=day;calendar.append(el)}
   for(let i=0;i<30;i++){const el=document.createElement('button');el.className='day';el.type='button';el.textContent=String(i+1);if(counts[i+1]){el.classList.add('has');const dot=document.createElement('span');dot.className='dot';el.append(dot)}el.onclick=()=>{selected=i+1;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`;};calendar.append(el)}
-  function updateCount(){ $('mockCount').textContent=total;$('loggedTop').textContent=total;$('remainingTop').textContent=Math.max(0,20-total);$('chartTotal').textContent=total;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`; }
+  function updateCount(){ $('mockCount').textContent=total;if($('loggedTop'))$('loggedTop').textContent=total;if($('remainingTop'))$('remainingTop').textContent=Math.max(0,20-total);$('chartTotal').textContent=total;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`; }
   $('addCount').onclick=()=>{counts[selected]=(counts[selected]||0)+1;total++;calendar.children[selected+6]?.classList.add('has');updateCount();};
   $('undoCount').onclick=()=>{if(!counts[selected])return;counts[selected]--;total--;updateCount();};
   $('adjustLog').onclick=()=>{const value=prompt(`Set example entries for November ${selected}:`,String(counts[selected]||0));if(value===null)return;const number=Number(value);if(!Number.isInteger(number)||number<0||number>20)return alert('Enter a whole number from 0 to 20.');total+=number-(counts[selected]||0);counts[selected]=number;updateCount();};
@@ -143,6 +143,10 @@
     pages.append(page);pageById[id]=page;
   }
   pageById.home.append(hero,notice);
+  const abstinenceCard=document.createElement('div');
+  abstinenceCard.className='card';abstinenceCard.id='abstinenceCard';abstinenceCard.hidden=true;
+  abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
+  pageById.home.append(abstinenceCard);
   const paceSnapshot=document.createElement('div');
   paceSnapshot.className='card';
   paceSnapshot.innerHTML=`
@@ -216,8 +220,11 @@
   pageById.recovery.append(...cards.phase2);
   pageById.settings.append(cards.phase3[1]);
   const personalCard=document.createElement('div');personalCard.className='card';
-  personalCard.innerHTML=`<h2>Personal settings</h2><p class="lead">Examples of the settings that would move off the Home page.</p>
+  personalCard.innerHTML=`<h2>Personal settings</h2><p class="lead">Try changing the procedure date or clinician-directed abstinence period. The Home stage updates immediately; this demo does not save settings.</p>
     <label for="demoProcedure">Procedure date</label><input class="input" type="date" id="demoProcedure" value="2026-11-12">
+    <label for="demoAbstinence">Days to abstain from ejaculation after the procedure</label><input class="input" type="number" min="0" max="60" step="1" value="7" id="demoAbstinence">
+    <p class="mini">Enter the number of full days your clinician recommended. This is separate from any pre-sample collection instructions.</p>
+    <div class="controls"><button class="button secondary" type="button" id="demoEarly">Preview abstinence stage</button><button class="button outline" type="button" id="demoLater">Preview later stage</button></div>
     <label for="demoGoal">Personal ejaculation goal</label><input class="input" type="number" min="1" max="500" value="20" id="demoGoal">
     <label for="demoPhoto">Custom dashboard photo</label><input class="input" type="file" accept="image/*" id="demoPhoto">
     <p class="mini">Settings are visual examples only and are not saved in this prototype.</p>`;
@@ -237,18 +244,41 @@
     window.scrollTo({top:0,behavior:'instant'});
   }
   nav.addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(button)openPage(button.dataset.page)});
-  homeIntro.addEventListener('click',event=>{const button=event.target.closest('button[data-go]');if(button)openPage(button.dataset.go)});
+  pageById.home.addEventListener('click',event=>{const button=event.target.closest('button[data-go]');if(button)openPage(button.dataset.go)});
   document.getElementById('homeLog').onclick=()=>{
     document.getElementById('addCount').click();
     document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;
   };
   // Also keep Home's demonstration total in step with Log page actions.
-  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;});
+  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;updateHomeStage();});
   countObserver.observe(document.getElementById('mockCount'),{childList:true});
 
   const paceFields=['paceGoal','paceLogged','paceSampleWeeks','paceFrequency','paceMode','paceLookback'];
   const paceEl=id=>document.getElementById(id);
   const paceToday=new Date(2026,10,29,12);
+  function dateDay(value){const [year,month,day]=value.split('-').map(Number);return Date.UTC(year,month-1,day)/86400000;}
+  function updateHomeStage(){
+    const procedure=paceEl('demoProcedure').value;
+    const procedureDay=procedure&&/^\d{4}-\d{2}-\d{2}$/.test(procedure)?dateDay(procedure):NaN;
+    const today=Date.UTC(2026,10,29)/86400000;
+    const days=Number.isFinite(procedureDay)?Math.max(0,today-procedureDay):0;
+    const abstinence=Math.max(0,Math.min(60,Math.trunc(Number(paceEl('demoAbstinence').value)||0)));
+    const remaining=Math.max(0,abstinence-days),waiting=remaining>0;
+    const formatted=procedure?new Date(`${procedure}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Choose a date';
+    hero.querySelector(':scope > .eyebrow').textContent=waiting?'Initial recovery period':'Your recovery timeline';
+    const count=Number(paceEl('mockCount').textContent),goal=Number(paceEl('demoGoal').value)||20;
+    hero.querySelector('.hero-grid').innerHTML=waiting
+      ?`<div><div class="eyebrow">Days since procedure</div><strong>${days}</strong><div class="mini" style="color:#c4e2df">${formatted}</div></div><div><div class="eyebrow">Abstinence days left</div><strong>${remaining}</strong><div class="mini" style="color:#c4e2df">${abstinence}-day plan</div></div>`
+      :`<div><div class="eyebrow">Days until test</div><strong>67</strong><div class="mini" style="color:#c4e2df">February 4, 2027</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">${Math.max(0,goal-count)}</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">${count}</span> of ${goal} logged</div></div>`;
+    hero.querySelector('.hero-footer').replaceChildren();
+    hero.querySelector('.hero-footer').append(waiting?'Follow your clinician’s instructions':`${days} days since procedure`);
+    const footerSmall=document.createElement('small');footerSmall.textContent=waiting?'Before resuming ejaculation':formatted;
+    hero.querySelector('.hero-footer').append(footerSmall);
+    abstinenceCard.hidden=!waiting;paceSnapshot.hidden=waiting;homeIntro.hidden=waiting;
+  }
+  ['demoProcedure','demoAbstinence','demoGoal'].forEach(id=>paceEl(id).addEventListener('input',updateHomeStage));
+  paceEl('demoEarly').onclick=()=>{paceEl('demoProcedure').value='2026-11-26';updateHomeStage();openPage('home');};
+  paceEl('demoLater').onclick=()=>{paceEl('demoProcedure').value='2026-11-12';updateHomeStage();openPage('home');};
   function paceSample(){return new Date(2026,10,12+Number(paceEl('paceSampleWeeks').value)*7,12);}
   function dateDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
   function formatDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
@@ -275,7 +305,7 @@
   function updateHomePace(){
     const days=Math.max(0,dateDiff(paceToday,new Date(2027,1,4,12)));
     const count=Number(paceEl('mockCount').textContent);
-    const goal=20;
+    const goal=Number(paceEl('demoGoal').value)||20;
     const remaining=Math.max(0,goal-count);
     paceEl('homeWeekly').textContent=days>0?(remaining*7/days).toFixed(1):'—';
     paceEl('homeDaily').textContent=days>0?(remaining/days).toFixed(2):'—';
@@ -343,6 +373,7 @@
   paceEl('undoCount').addEventListener('click',updatePace);
   paceEl('adjustLog').addEventListener('click',()=>setTimeout(updatePace,0));
   updatePace();
+  updateHomeStage();
 
   // Provider-facing symptom report: printing supports Save as PDF on iPhone.
   // Only symptom entries are included, never the ejaculation log or other pages.
