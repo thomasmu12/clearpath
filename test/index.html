@@ -20,6 +20,7 @@
     .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,100%);z-index:10;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-top:1px solid #d4e2e2;box-shadow:0 -7px 25px #193b4415;backdrop-filter:blur(15px)}
     .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;padding:8px 2px;background:transparent;color:#6a8187;min-height:54px;font-size:12px;font-weight:700}
     .bottom-nav button .symbol{font-size:21px;line-height:1}.bottom-nav button.active{background:#e5f3f1;color:#0e6c68}
+    .bottom-nav.has-partner{grid-template-columns:repeat(7,minmax(0,1fr))}.bottom-nav.has-partner button{font-size:11px}.bottom-nav.has-partner button .symbol{font-size:19px}button[hidden],.card[hidden]{display:none!important}
     .home-shortcut{text-align:left;display:block;width:100%;background:white;border:1px solid #e2eeee;border-radius:15px;padding:16px;color:#194d53;margin:9px 0}
     .home-shortcut b{display:block;font-size:16px}.home-shortcut small{display:block;color:#627b81;font-size:13px;margin-top:4px}
     .home-action{width:100%;font-size:18px;padding:17px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -140,6 +141,7 @@
     ['pace','◷','Pace','Explore personal goals, dates and frequencies'],
     ['tests','⚗','Tests','Sample preparation, results and retesting'],
     ['recovery','♡','Recovery','Symptoms and your recovery timeline'],
+    ['partner','💌','Cards','Personalize and share playful partner cards'],
     ['settings','⚙','Settings','Privacy and personal preferences']
   ];
   const pages = document.createElement('div');
@@ -170,6 +172,7 @@
   const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
   partnerCard.innerHTML=`<div class="row"><h2>💌 Partner card studio</h2><span class="pill">Optional share</span></div>
     <p class="lead">Explore 75 cards from sweet to shameless, including a “Could Use a Hand” mini-series. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
+    <div id="partnerRecoveryWarning" class="warning hidden">You're still inside the configured post-procedure abstinence period. You can design a card, but sharing and saving are paused until that period ends. Follow your clinician's instructions.</div>
     <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
     <label for="partnerTemplate">Message style (15 choices per level)</label><select class="input" id="partnerTemplate"></select>
     <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
@@ -183,7 +186,7 @@
     <img id="partnerPreview" alt="ClearPath branded graphic reading I'm behind on my progress can you help out" style="display:block;width:100%;max-width:380px;margin:12px auto;border-radius:17px;border:1px solid #bcd9d7;aspect-ratio:1;object-fit:cover">
     <div class="controls"><button class="button" id="sharePartner" type="button">Share image</button><button class="button outline" id="downloadPartner" type="button">Save image</button></div>
     <p class="mini">Only share with a willing adult partner. No card promises sterility or recommends a pace; follow recovery and testing instructions. Nothing is sent automatically.</p>`;
-  pageById.home.append(partnerCard);
+  pageById.partner.append(partnerCard);
   const paceSnapshot=document.createElement('div');
   paceSnapshot.className='card';
   paceSnapshot.innerHTML=`
@@ -298,13 +301,20 @@
     <div class="warning">Demo exports are unencrypted. Do not enter real health details here or treat this as a secure medical backup.</div>`;
   pageById.settings.append(dataCard);
   pageById.settings.insertBefore(gameSetting,dataCard);
+  const partnerSetting=document.createElement('div');partnerSetting.className='card';
+  partnerSetting.innerHTML=`<h2>💌 Partner Card Studio</h2><p class="lead">Add a separate Cards tab for customizable partner images. This feature is completely optional and independent of Journey Mode.</p>
+    <label class="check"><input type="checkbox" id="partnerStudioEnabled"><span>Enable Partner Card Studio tab</span></label>
+    <p class="mini">Off by default. No card is sent without choosing Share yourself. Avoid sharing or encouraging sexual activity during the initial recovery period.</p>`;
+  pageById.settings.insertBefore(partnerSetting,gameSetting);
 
   main.insertBefore(pages,foot);
   oldNav.remove();sections.forEach(section=>section.remove());
   const nav=document.createElement('nav');nav.className='bottom-nav';nav.setAttribute('aria-label','ClearPath sections');
   for(const [id,icon,title] of pageData){const button=document.createElement('button');button.type='button';button.dataset.page=id;button.innerHTML=`<span class="symbol" aria-hidden="true">${icon}</span><span>${title}</span>`;nav.append(button)}
+  nav.querySelector('[data-page="partner"]').hidden=true;
   document.body.append(nav);
   function openPage(id){
+    if(id==='partner'&&!document.getElementById('partnerStudioEnabled').checked)id='home';
     for(const [key,page] of Object.entries(pageById))page.hidden=key!==id;
     nav.querySelectorAll('button').forEach(button=>{
       const active=button.dataset.page===id;button.classList.toggle('active',active);
@@ -512,11 +522,8 @@
   function renderGame(){
     const enabled=demo('gameEnabled').checked;
     gameCard.hidden=!enabled;
-    const elapsed=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
-    const recovered=elapsed>=Number(demo('demoAbstinence').value);
-    partnerCard.hidden=!enabled||!recovered;
+    if(demo('partnerStudioEnabled').checked)renderPartner();
     if(!enabled)return;
-    renderPartner();
     const count=Number(demo('mockCount').textContent),goal=Math.max(1,Number(demo('demoGoal').value)||20);
     const checks=[...document.querySelectorAll('#checklist input')];
     const badges=[
@@ -775,6 +782,21 @@
       navigator.share({files:[file]}).catch(error=>{if(error.name!=='AbortError')alert('Sharing was unavailable. Try Save image instead.');});
     }else{savePartnerImage();alert('Your device does not support sharing this file directly. The image was downloaded so you can attach it to a message.');}
   };
+  function updatePartnerStudioAccess(){
+    const enabled=demo('partnerStudioEnabled').checked;
+    nav.querySelector('[data-page="partner"]').hidden=!enabled;
+    nav.classList.toggle('has-partner',enabled);
+    partnerCard.hidden=!enabled;
+    const elapsed=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
+    const waiting=elapsed<Number(demo('demoAbstinence').value);
+    demo('partnerRecoveryWarning').classList.toggle('hidden',!waiting);
+    demo('sharePartner').disabled=waiting;
+    demo('downloadPartner').disabled=waiting;
+    if(!enabled&&!pageById.partner.hidden)openPage('home');
+    if(enabled)renderPartner();
+  }
+  demo('partnerStudioEnabled').addEventListener('change',updatePartnerStudioAccess);
+  ['demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('input',updatePartnerStudioAccess));
   demo('nextStepButton').onclick=()=>openPage('tests');
   ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
   demo('clinicianConfirmed').onchange=()=>{
@@ -826,7 +848,7 @@
   };
   function snapshot(){
     const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
-    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerTone:demo('partnerTone').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
       partnerStatusTone:demo('partnerStatusTone').value,partnerCustomEnabled:demo('partnerCustomEnabled').checked,partnerCustomText:demo('partnerCustomText').value,partnerBackground:demo('partnerBackground').value,
       counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
       tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
@@ -854,6 +876,7 @@
       }
       confirmedClearance=Boolean(data.confirmedClearance);
       demo('gameEnabled').checked=Boolean(data.gameEnabled);
+      demo('partnerStudioEnabled').checked=Boolean(data.partnerStudioEnabled);
       if(['1','2','3','4','5'].includes(data.partnerTone))demo('partnerTone').value=data.partnerTone;
       populatePartnerOptions();
       if(Number.isInteger(Number(data.partnerTemplate))&&Number(data.partnerTemplate)>=0&&Number(data.partnerTemplate)<cardCopy[Number(demo('partnerTone').value)].length)demo('partnerTemplate').value=String(data.partnerTemplate);
@@ -866,12 +889,13 @@
       demo('partnerCustomBlock').classList.toggle('hidden',!demo('partnerCustomEnabled').checked);
       demo('partnerPhotoBlock').classList.toggle('hidden',demo('partnerBackground').value!=='custom');
       demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
-      updateHomeStage();updatePace();updateJourney();renderGame();alert('Fictional demo session restored.');
+      updateHomeStage();updatePace();updateJourney();renderGame();updatePartnerStudioAccess();alert('Fictional demo session restored.');
     }catch(error){alert('Could not restore this demonstration file: '+error.message);}
     finally{event.target.value='';}
   };
   updateJourney();
   renderGame();
+  updatePartnerStudioAccess();
   openPage('home');
 })();
 </script>
