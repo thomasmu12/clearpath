@@ -2,12 +2,54 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102b35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClearPath"><meta name="description" content="Private post-vasectomy recovery and sample planning tracker"><link rel="manifest" href="manifest.webmanifest"><title>ClearPath — Recovery Tracker</title>
 <style>
 :root{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18313b;background:#ecf3f3;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #22a5a2;outline-offset:2px}.shell{max-width:880px;margin:auto;padding:22px 18px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{background:#113b44;color:#fff;border-radius:15px;width:46px;height:46px;display:grid;place-items:center;font-weight:800;font-size:23px}.eyebrow{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:#50737b}.top h1{margin:2px 0 0;font-size:25px;letter-spacing:-.8px}.pill{background:#d4e9e7;color:#17575a;padding:8px 11px;border-radius:100px;font-size:13px;font-weight:750}.hero{color:#fff;background:linear-gradient(120deg,#144653,#174956,#236d6d);border-radius:26px;padding:26px;min-height:220px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background-position:center;background-size:cover}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,28,37,.85),rgba(8,28,37,.05))}.hero>*{position:relative}.hero h2{font-size:clamp(29px,5vw,42px);margin:8px 0}.hero p{color:#dcecec;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.tile,.card{background:white;border-radius:22px;padding:22px;box-shadow:0 6px 24px rgba(20,57,67,.045)}.tile .number{font-size:clamp(39px,7vw,65px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin:8px 0}.card{margin-bottom:15px}.card h2{font-size:20px;letter-spacing:-.4px;margin:0 0 15px}.card p{line-height:1.5}.muted{color:#59717a;font-size:14px}.bigaction{width:100%;background:#087d78;color:white;border:0;border-radius:15px;padding:18px;font-weight:800;font-size:18px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.subaction{border:1px solid #bed3d3;border-radius:11px;background:white;color:#17656a;font-weight:700;padding:10px 12px}.subaction:disabled{opacity:.45;cursor:not-allowed}.progress{height:11px;background:#e0ebeb;border-radius:999px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#008a83;border-radius:999px;transition:width .2s}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}label{display:grid;gap:6px;color:#405b64;font-weight:700;font-size:14px}input,select,textarea{width:100%;padding:12px;border:1px solid #c5d8d9;border-radius:11px;background:#fff;color:#18313b;min-height:46px}input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#087d78}.checkline{display:flex;gap:10px;align-items:center;font-weight:600}.status{border-left:5px solid #c18a38;background:#fff6e6;padding:14px 16px;border-radius:11px;font-size:14px;line-height:1.55}.status.cleared{border-color:#0a8b77;background:#e5f8f3}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{background:#eff6f5;padding:13px;border-radius:14px}.metric strong{display:block;font-size:25px;color:#16525b}.metric span{font-size:13px;color:#59717a}.history{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}.history li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e3eded}.delete{border:0;background:#faeeee;color:#98423e;border-radius:9px;padding:7px 10px}.note{font-size:13px;color:#6c777b;line-height:1.5}.footer{margin-top:22px;font-size:13px;color:#60757b;text-align:center}.hidden{display:none!important}.btnline{display:flex;gap:8px;flex-wrap:wrap}.btnline>*{flex:1}.tiny{font-size:13px}.danger{color:#9b4440}.tag{background:#e8f2f2;color:#315a62;padding:5px 9px;border-radius:100px;font-size:12px;font-weight:800}.divider{border:0;border-top:1px solid #e2eeee;margin:18px 0}@media(max-width:540px){.shell{padding:15px 12px 80px}.card,.tile{padding:17px;border-radius:18px}.form-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.top h1{font-size:23px}.hero{min-height:190px}.row.alignstart{align-items:start}}
+</style>
+<style>
+.recovery-hero{min-height:258px;gap:18px;justify-content:space-between}
+.hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:5px 0}
+.hero-label{text-transform:uppercase;letter-spacing:1px;color:#d0e9e9;font-size:13px;font-weight:750}
+.hero-value{font-size:clamp(42px,8vw,65px);font-weight:850;letter-spacing:-2px;line-height:1.1;margin:7px 0}
+.hero-detail{font-size:13px;color:#d0e9e9}
+.hero-footer{text-align:center;border-top:1px solid rgba(255,255,255,.26);padding-top:15px;font-weight:750;font-size:16px}
+.hero-footer p{font-size:13px;font-weight:450;margin-top:5px}
+.planner-card{padding:0;overflow:hidden}
+.planner-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:22px;min-height:84px}
+.planner-summary::-webkit-details-marker{display:none}
+.planner-summary strong{font-size:20px;color:#18313b;display:block}
+.planner-summary small{display:block;color:#59717a;margin-top:6px;font-size:14px;line-height:1.4}
+.planner-chevron{font-size:27px;color:#52767b;transition:transform .15s}
+details[open] .planner-chevron{transform:rotate(180deg)}
+.planner-body{padding:21px 22px 22px;border-top:1px solid #e2eeee}
+@media(max-width:540px){.recovery-hero{padding:21px;min-height:246px}.hero-metrics{gap:15px}.hero-label{font-size:12px}.planner-summary{padding:18px}.planner-body{padding:18px}}
 </style></head><body><main class="shell">
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">C</div><div><div class="eyebrow">Recovery companion</div><h1>ClearPath</h1></div></div><span class="pill">Private tracker</span></header>
-<section class="hero" id="hero"><div class="eyebrow" style="color:#cbe5e5">Your recovery timeline</div><h2><span id="heroDays">—</span> days since procedure</h2><p>Procedure date · <span id="heroDate">—</span></p></section>
-<div class="grid"><section class="tile"><div class="eyebrow">Days since</div><div class="number" id="daysSince">—</div><div class="muted">Vasectomy</div></section><section class="tile"><div class="eyebrow">Logged</div><div class="number" id="total">0</div><div class="muted">Ejaculations</div></section></div>
+<section class="hero recovery-hero" id="hero">
+  <div class="eyebrow" style="color:#cbe5e5">Your recovery timeline</div>
+  <div class="hero-metrics">
+    <div><div class="hero-label">Days until test</div><div class="hero-value" id="topTestDays">—</div><div class="hero-detail" id="topTestDate">Not scheduled</div></div>
+    <div><div class="hero-label">Ejaculations left</div><div class="hero-value" id="topRemaining">20</div><div class="hero-detail" id="topLogged">0 of 20 logged</div></div>
+  </div>
+  <div class="hero-footer">
+    <div><span id="daysSince">—</span> days since procedure</div>
+    <p id="heroDate">—</p>
+  </div>
+  <span id="heroDays" class="hidden"></span><span id="total" class="hidden"></span>
+</section>
 <section class="card"><div class="row"><h2>Ej​​aculation log</h2><span class="tag" id="goalChip">0 / 20</span></div><div class="progress"><div class="bar" id="progress"></div></div><button class="bigaction" id="add">+  Log ejaculation now</button><div class="row"><button class="subaction" id="undo">Undo latest</button><button class="subaction" id="pastToggle">Log a past date</button></div><div id="pastArea" class="hidden" style="margin-top:14px"><label>Date & time<input type="datetime-local" id="pastDate"></label><button class="subaction" id="savePast" style="margin-top:9px">Add this entry</button></div><details style="margin-top:15px"><summary style="cursor:pointer;font-weight:700">View history (<span id="historyCount">0</span>)</summary><ul class="history" id="history"></ul></details></section>
-<section class="card"><div class="row"><h2>Sample & test planner</h2><span class="tag">Adjustable</span></div><div class="form-grid"><label>Weeks after procedure for sample<select id="weeks"><option value="8">8 weeks</option><option value="10">10 weeks</option><option value="12">12 weeks</option><option value="14">14 weeks</option><option value="16">16 weeks</option></select></label><label>Personal ejaculation-count goal<input type="number" id="goal" min="1" max="500" step="1"></label><label>Override sample date (optional)<input type="date" id="sampleOverride"></label><label>Test / follow-up date (optional)<input type="date" id="testDate"></label></div><div class="grid"><div class="metric"><strong id="sampleDays">—</strong><span>Days until sample</span></div><div class="metric"><strong id="testDays">—</strong><span>Days until test/follow-up</span></div></div><p class="muted tiny">Sample target: <b id="sampleLabel"></b> · Remaining count: <b id="remaining"></b></p><div class="metrics"><div class="metric"><strong id="perDay">—</strong><span>Average per remaining day</span></div><div class="metric"><strong id="perWeek">—</strong><span>Average per remaining week</span></div><div class="metric"><strong id="weeksLeft">—</strong><span>Weeks to sample</span></div></div><p class="note">These are arithmetic pacing estimates, not advice to ejaculate at that frequency. If the target date has passed, the planner does not suggest catching up.</p></section>
+<section class="card planner-card">
+  <details id="plannerDetails">
+    <summary class="planner-summary">
+      <span><strong>Sample &amp; test planner</strong><small>Sample <span id="summarySample">—</span> · Test <span id="summaryTest">Not scheduled</span></small></span>
+      <span aria-hidden="true" class="planner-chevron">⌄</span>
+    </summary>
+    <div class="planner-body">
+      <div class="form-grid"><label>Weeks after procedure for sample<select id="weeks"><option value="8">8 weeks</option><option value="10">10 weeks</option><option value="12">12 weeks</option><option value="14">14 weeks</option><option value="16">16 weeks</option></select></label><label>Personal ejaculation-count goal<input type="number" id="goal" min="1" max="500" step="1"></label><label>Override sample date (optional)<input type="date" id="sampleOverride"></label><label>Test / follow-up date (optional)<input type="date" id="testDate"></label></div>
+      <div class="grid"><div class="metric"><strong id="sampleDays">—</strong><span>Days until sample</span></div><div class="metric"><strong id="testDays">—</strong><span>Days until test/follow-up</span></div></div>
+      <p class="muted tiny">Sample target: <b id="sampleLabel"></b> · Remaining count: <b id="remaining"></b></p>
+      <div class="metrics"><div class="metric"><strong id="perDay">—</strong><span>Average per remaining day</span></div><div class="metric"><strong id="perWeek">—</strong><span>Average per remaining week</span></div><div class="metric"><strong id="weeksLeft">—</strong><span>Weeks to sample</span></div></div>
+      <p class="note">These are arithmetic pacing estimates, not advice to ejaculate at that frequency. If the target date has passed, the planner does not suggest catching up.</p>
+    </div>
+  </details>
+</section>
 <section class="card"><h2>Semen testing & clearance</h2><div class="status" id="status"></div><div class="form-grid" style="margin-top:15px"><label>Test notes / result notes<textarea id="notes" rows="3" placeholder="For your own records only"></textarea></label><div><label class="checkline"><input type="checkbox" id="cleared"> My clinician explicitly confirmed clearance after semen testing</label><p class="note">Only check this after your clinician tells you that backup contraception may be stopped. The app never determines clearance automatically.</p></div></div></section>
 <section class="card"><h2>Personalize & protect your data</h2><div class="form-grid"><label>Procedure date<input type="date" id="procedure"></label><label>Background photo<input type="file" id="photo" accept="image/*"></label></div><div class="btnline" style="margin-top:13px"><button class="subaction" id="removePhoto">Remove photo</button><button class="subaction" id="export">Export backup</button><button class="subaction" id="importButton">Restore backup</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden"><p class="note">Your entries stay in this browser on this device unless you export them. They do not sync automatically. Browser data can be cleared, so keep a backup. The exported file may contain sensitive health information and your selected photo.</p></section>
 <div class="status">Until your clinician confirms success after post-vasectomy semen testing, continue other contraception. An elapsed-time target or ejaculation count does not establish sterility. Follow your surgeon’s instructions for collection timing and any abstinence period before the sample.</div>
@@ -54,5 +96,30 @@
   // Restoring a backup also updates the selection on the next frame.
   document.getElementById('importFile').addEventListener('change', () => setTimeout(syncMode, 100));
   syncMode();
+})();
+</script>
+<script>
+// Mirror the existing planner calculations into the compact dashboard.
+// No new storage keys are needed, preserving prior local records and backups.
+(() => {
+  const el = id => document.getElementById(id);
+  const format = value => value
+    ? new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    : 'Not scheduled';
+  function refreshSummary() {
+    el('topTestDays').textContent = el('testDays').textContent;
+    el('topRemaining').textContent = el('remaining').textContent;
+    const progress = el('goalChip').textContent;
+    el('topLogged').textContent = progress.replace(' / ', ' of ') + ' logged';
+    el('topTestDate').textContent = format(el('testDate').value);
+    el('summaryTest').textContent = format(el('testDate').value);
+    el('summarySample').textContent = el('sampleLabel').textContent;
+  }
+  const observer = new MutationObserver(refreshSummary);
+  for (const id of ['testDays', 'remaining', 'goalChip', 'sampleLabel']) {
+    observer.observe(el(id), { childList: true, characterData: true, subtree: true });
+  }
+  el('testDate').addEventListener('change', refreshSummary);
+  refreshSummary();
 })();
 </script></body></html>
