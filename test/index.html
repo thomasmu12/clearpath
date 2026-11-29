@@ -103,6 +103,17 @@
   $('backupMock').onclick=()=>alert('Production proposal: export a dated JSON backup and prompt the user to save it in Files. No backup is generated from this demo.');
   $('encryptionMock').onclick=()=>alert('Production proposal: encrypt backups using a user-supplied passphrase and Web Crypto. This preview does not perform encryption.');
   window.clearPathDemoCounts=()=>({...counts});
+  window.clearPathSetDemoCounts=next=>{
+    if(!next||typeof next!=='object')return;
+    for(let day=1;day<=30;day++){
+      const n=Number(next[day]||0);
+      if(!Number.isInteger(n)||n<0||n>20)throw new Error('Invalid example log count');
+      counts[day]=n;
+      calendar.children[day+6]?.classList.toggle('has',n>0);
+    }
+    total=Object.values(counts).reduce((sum,n)=>sum+n,0);
+    updateCount();
+  };
   updateCount();
 })();
 </script>
@@ -143,6 +154,9 @@
     pages.append(page);pageById[id]=page;
   }
   pageById.home.append(hero,notice);
+  const nextStepCard=document.createElement('div');nextStepCard.className='card';nextStepCard.id='nextStepCard';
+  nextStepCard.innerHTML=`<div class="row"><h2>What to do next</h2><span class="pill" id="nextStepBadge">Next step</span></div><p class="lead" id="nextStepText">Confirm your lab has the semen-analysis order.</p><button class="button outline" type="button" id="nextStepButton">Open testing checklist</button>`;
+  pageById.home.append(nextStepCard);
   const abstinenceCard=document.createElement('div');
   abstinenceCard.className='card';abstinenceCard.id='abstinenceCard';abstinenceCard.hidden=true;
   abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
@@ -217,6 +231,27 @@
   `;
   pageById.pace.append(paceCard);
   pageById.tests.append(cards.phase1[0], cards.phase1[1]);
+  const testJourney=document.createElement('div');testJourney.className='card';
+  testJourney.innerHTML=`<div class="row"><h2>Testing journey</h2><span class="pill" id="journeyStatus">Not scheduled</span></div>
+    <p class="lead">Follow the sample from scheduling through a clinician's clearance decision. Repeating a test never erases earlier records.</p>
+    <label for="journeyStep">Current testing status</label><select class="input" id="journeyStep"><option value="planning">Planning sample</option><option value="scheduled">Sample scheduled</option><option value="submitted">Sample submitted</option><option value="awaiting">Awaiting lab results</option><option value="retest">Retest requested</option><option value="review">Results received, awaiting clinician review</option></select>
+    <label for="journeyDate">Next sample date</label><input class="input" type="date" id="journeyDate" value="2027-02-04">
+    <div class="warning" id="clearanceNotice">Not yet cleared. Continue contraception until your clinician confirms the result.</div>
+    <label class="check"><input type="checkbox" id="clinicianConfirmed"><span>My clinician has explicitly confirmed that I am cleared</span></label>
+    <label for="clearanceDate">Date clinician confirmed clearance</label><input class="input" type="date" id="clearanceDate" value="2027-02-06" disabled>
+    <button type="button" id="recordClearance" class="button secondary" disabled>Record clinician confirmation</button>
+    <p class="mini">Only you can record clinician confirmation. ClearPath never interprets a lab value or count as clearance.</p>`;
+  pageById.tests.prepend(testJourney);
+  const labCard=document.createElement('div');labCard.className='card';
+  labCard.innerHTML=`<h2>Sample-day details</h2><p class="lead">Store the instructions you received from your own testing provider. Requirements differ by lab and test method.</p>
+    <label for="labName">Lab or mail-in provider</label><input class="input" id="labName" placeholder="Example: clinic laboratory">
+    <label for="labContact">Phone, address or website</label><input class="input" id="labContact" placeholder="Contact details">
+    <label for="labOrder">Lab order</label><select class="input" id="labOrder"><option value="unknown">Not confirmed</option><option value="confirmed">Confirmed with provider</option><option value="notneeded">Provider says no order needed</option></select>
+    <label for="labKit">Collection supplies</label><select class="input" id="labKit"><option value="unknown">Not ready</option><option value="ready">Cup / mail-in kit ready</option><option value="onsite">Collect on site</option></select>
+    <label for="labInstructions">Provider-specific instructions</label><textarea class="input" id="labInstructions" placeholder="Collection, timing, storage, transport window, pre-sample abstinence, where to drop off..." rows="3"></textarea>
+    <div class="controls"><button class="button secondary" type="button" id="labReminder">Download sample reminder</button><button class="button outline" type="button" id="labPrint">Copy checklist</button></div>
+    <p class="mini">No universal collection or transportation window is assumed here. Verify instructions directly with the testing provider.</p>`;
+  pageById.tests.insertBefore(labCard,cards.phase1[1]);
   pageById.recovery.append(...cards.phase2);
   pageById.settings.append(cards.phase3[1]);
   const personalCard=document.createElement('div');personalCard.className='card';
@@ -229,6 +264,12 @@
     <label for="demoPhoto">Custom dashboard photo</label><input class="input" type="file" accept="image/*" id="demoPhoto">
     <p class="mini">Settings are visual examples only and are not saved in this prototype.</p>`;
   pageById.settings.prepend(personalCard);
+  const dataCard=document.createElement('div');dataCard.className='card';
+  dataCard.innerHTML=`<h2>Data portability demo</h2><p class="lead">Download a JSON snapshot of this fictional session and load it again. This does not access or back up the real ClearPath app.</p>
+    <div class="controls"><button type="button" class="button secondary" id="exportDemo">Export demo JSON</button><button type="button" class="button outline" id="importDemoButton">Restore demo JSON</button></div>
+    <input class="hidden" type="file" accept="application/json,.json" id="importDemoFile">
+    <div class="warning">Demo exports are unencrypted. Do not enter real health details here or treat this as a secure medical backup.</div>`;
+  pageById.settings.append(dataCard);
 
   main.insertBefore(pages,foot);
   oldNav.remove();sections.forEach(section=>section.remove());
@@ -265,16 +306,22 @@
     const abstinence=Math.max(0,Math.min(60,Math.trunc(Number(paceEl('demoAbstinence').value)||0)));
     const remaining=Math.max(0,abstinence-days),waiting=remaining>0;
     const formatted=procedure?new Date(`${procedure}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Choose a date';
+    const sampleValue=paceEl('journeyDate').value;
+    const sampleDays=sampleValue?Math.max(0,dateDay(sampleValue)-today):0;
+    const sampleText=sampleValue?new Date(`${sampleValue}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Choose a sample date';
     hero.querySelector(':scope > .eyebrow').textContent=waiting?'Initial recovery period':'Your recovery timeline';
     const count=Number(paceEl('mockCount').textContent),goal=Number(paceEl('demoGoal').value)||20;
     hero.querySelector('.hero-grid').innerHTML=waiting
       ?`<div><div class="eyebrow">Days since procedure</div><strong>${days}</strong><div class="mini" style="color:#c4e2df">${formatted}</div></div><div><div class="eyebrow">Abstinence days left</div><strong>${remaining}</strong><div class="mini" style="color:#c4e2df">${abstinence}-day plan</div></div>`
-      :`<div><div class="eyebrow">Days until test</div><strong>67</strong><div class="mini" style="color:#c4e2df">February 4, 2027</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">${Math.max(0,goal-count)}</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">${count}</span> of ${goal} logged</div></div>`;
+      :`<div><div class="eyebrow">Days until test</div><strong>${sampleDays}</strong><div class="mini" style="color:#c4e2df">${sampleText}</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">${Math.max(0,goal-count)}</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">${count}</span> of ${goal} logged</div></div>`;
     hero.querySelector('.hero-footer').replaceChildren();
     hero.querySelector('.hero-footer').append(waiting?'Follow your clinician’s instructions':`${days} days since procedure`);
     const footerSmall=document.createElement('small');footerSmall.textContent=waiting?'Before resuming ejaculation':formatted;
     hero.querySelector('.hero-footer').append(footerSmall);
     abstinenceCard.hidden=!waiting;paceSnapshot.hidden=waiting;homeIntro.hidden=waiting;
+    const firstShortcut=homeIntro.querySelector('button[data-go="tests"]');
+    firstShortcut.querySelector('b').textContent=`Next semen sample · ${sampleText}`;
+    firstShortcut.querySelector('small').textContent=`${sampleDays} days remaining · Collection checklist and test history`;
   }
   ['demoProcedure','demoAbstinence','demoGoal'].forEach(id=>paceEl(id).addEventListener('input',updateHomeStage));
   paceEl('demoEarly').onclick=()=>{paceEl('demoProcedure').value='2026-11-26';updateHomeStage();openPage('home');};
@@ -390,7 +437,7 @@
     report.replaceChildren();
     const title=document.createElement('h1');title.textContent='ClearPath — Symptom History';
     const subtitle=document.createElement('div');subtitle.className='report-sub';
-    subtitle.textContent=`DEMONSTRATION / FICTIONAL DATA · Generated ${new Date().toLocaleDateString()} · Procedure date: November 12, 2026`;
+    subtitle.textContent=`DEMONSTRATION / FICTIONAL DATA · Generated ${new Date().toLocaleDateString()} · Procedure date: ${demo('demoProcedure').value}`;
     const table=document.createElement('table');
     const head=document.createElement('thead');
     const headerRow=document.createElement('tr');
@@ -411,6 +458,111 @@
     report.append(title,subtitle,table,foot);
     window.print();
   });
+  // Journey and logistics are intentionally session-only demonstration data.
+  let confirmedClearance=false;
+  const demo=id=>document.getElementById(id);
+  function updateJourney(){
+    updateHomeStage();
+    const step=demo('journeyStep').value;
+    const names={planning:'Planning',scheduled:'Scheduled',submitted:'Submitted',awaiting:'Awaiting results',retest:'Retest needed',review:'Provider review'};
+    demo('journeyStatus').textContent=confirmedClearance?'Clinician-confirmed clear':names[step];
+    demo('clearanceNotice').textContent=confirmedClearance
+      ?`Clinician confirmation recorded for ${demo('clearanceDate').value||'the selected date'}. This is demo data, not a clinical determination.`
+      :'Not yet cleared. Continue contraception until your clinician confirms the result.';
+    const early=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value)<Number(demo('demoAbstinence').value);
+    nextStepCard.hidden=early||confirmedClearance;
+    if(confirmedClearance){demo('nextStepText').textContent='Clinician confirmation recorded.';return;}
+    let headline='Confirm your lab order',details='Before sample day, verify the lab can perform your test and has the necessary order.';
+    if(demo('labOrder').value!=='unknown'){
+      headline=step==='planning'?'Schedule your semen sample':step==='retest'?'Arrange the repeat test':step==='scheduled'?'Prepare your sample':step==='submitted'||step==='awaiting'?'Await and review your results':'Review your results with your clinician';
+      details=step==='scheduled'?'Review collection instructions, supplies, and transport requirements.':step==='retest'?'Follow your clinician’s new sampling instructions and date.':'Your testing checklist and results are available on the Tests tab.';
+    }
+    demo('nextStepBadge').textContent=headline;
+    demo('nextStepText').textContent=details;
+  }
+  demo('nextStepButton').onclick=()=>openPage('tests');
+  ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
+  demo('clinicianConfirmed').onchange=()=>{
+    const checked=demo('clinicianConfirmed').checked;
+    demo('clearanceDate').disabled=!checked;demo('recordClearance').disabled=!checked;
+    if(!checked)confirmedClearance=false;
+    updateJourney();
+  };
+  demo('recordClearance').onclick=()=>{
+    if(!demo('clinicianConfirmed').checked||!demo('clearanceDate').value)return;
+    if(!confirm('Record that a clinician explicitly confirmed clearance? This is a fictional demonstration only.'))return;
+    confirmedClearance=true;updateJourney();
+  };
+  demo('saveResult').addEventListener('click',()=>{
+    demo('journeyStep').value=demo('resultType').value==='Repeat requested'?'retest':'review';
+    updateJourney();
+  });
+  demo('saveRetest').addEventListener('click',()=>{
+    if(demo('retestDate').value){demo('journeyDate').value=demo('retestDate').value;demo('journeyStep').value='retest';updateJourney();}
+  });
+  function downloadDemo(name,content,type){
+    const blob=new Blob([content],{type}),link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+  function safeCalendarText(value){return String(value).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
+  demo('labReminder').onclick=()=>{
+    const date=demo('journeyDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Choose a sample date first.');
+    const day=date.replace(/-/g,'');
+    const summary='Check post-vasectomy semen sample instructions';
+    const description=`Provider: ${demo('labName').value||'Not specified'}. Confirm the lab order, supplies, timing and collection requirements.`;
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClearPath Lab//Sample reminder//EN','BEGIN:VEVENT',`UID:clearpath-demo-${day}@example.invalid`,`DTSTART;VALUE=DATE:${day}`,`DTEND;VALUE=DATE:${day}`,'SUMMARY:'+safeCalendarText(summary),'DESCRIPTION:'+safeCalendarText(description),'END:VEVENT','END:VCALENDAR'];
+    downloadDemo('clearpath-sample-day-demo.ics',lines.join('\r\n'),'text/calendar');
+  };
+  demo('calendarInvite').onclick=()=>demo('labReminder').click();
+  demo('labPrint').onclick=()=>{
+    const lines=['ClearPath sample checklist (demo)',`Date: ${demo('journeyDate').value}`,`Provider: ${demo('labName').value}`,`Contact: ${demo('labContact').value}`,`Order: ${demo('labOrder').selectedOptions[0].textContent}`,`Kit: ${demo('labKit').selectedOptions[0].textContent}`,`Provider instructions: ${demo('labInstructions').value}`,'Confirm appointment, collection instructions, transport window, and result follow-up.'];
+    if(navigator.clipboard)navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('Checklist copied.'),()=>alert('Could not copy checklist.'));
+    else alert('Clipboard unavailable.');
+  };
+  function symptomSummary(){
+    const entries=[...demo('symptomTimeline').querySelectorAll('li')];
+    const levels=entries.map(li=>Number(li.querySelector('b')?.textContent.match(/Pain (\d+)\/10/)?.[1])).filter(Number.isFinite);
+    const trend=levels.length>=2?`Recorded pain range: ${Math.min(...levels)}–${Math.max(...levels)}/10.`:'No pain trend available.';
+    return [`ClearPath symptom history (fictional demonstration)`,`Procedure date: ${demo('demoProcedure').value}`,`Entries: ${entries.length}. ${trend}`,...entries.map(li=>`${li.querySelector('b')?.textContent||''}: ${li.querySelector('small')?.textContent||''}`),'Patient-reported notes, not a diagnosis.'].join('\n');
+  }
+  demo('copyJournal').onclick=()=>{
+    if(!navigator.clipboard)return alert('Clipboard unavailable in this browser.');
+    navigator.clipboard.writeText(symptomSummary()).then(()=>alert('Provider-friendly demo summary copied.'),()=>alert('Could not copy summary.'));
+  };
+  function snapshot(){
+    const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,
+      counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
+      tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
+      symptoms:[...demo('symptomTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||''])};
+  }
+  demo('exportDemo').onclick=()=>downloadDemo('clearpath-fictional-session.json',JSON.stringify(snapshot(),null,2),'application/json');
+  demo('importDemoButton').onclick=()=>demo('importDemoFile').click();
+  demo('importDemoFile').onchange=async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    if(file.size>100000){alert('Demo file is too large.');return;}
+    try{
+      const data=JSON.parse(await file.text());
+      if(data.format!=='clearpath-demo'||data.version!==1||!data.fields||!data.counts||!Array.isArray(data.tests)||!Array.isArray(data.symptoms)||data.tests.length>100||data.symptoms.length>100)throw Error('Unsupported demo format');
+      const allowed=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
+      for(const id of allowed)if(typeof data.fields[id]==='string'&&data.fields[id].length<1000)demo(id).value=data.fields[id];
+      window.clearPathSetDemoCounts(data.counts);
+      document.querySelectorAll('#checklist input').forEach((input,i)=>input.checked=Boolean(data.checks?.[i]));
+      demo('checkProgress').textContent=`${[...document.querySelectorAll('#checklist input')].filter(input=>input.checked).length} of 4 complete`;
+      for(const [id,entries] of [['testTimeline',data.tests],['symptomTimeline',data.symptoms]]){
+        const list=demo(id);list.replaceChildren();
+        for(const item of entries){if(!Array.isArray(item)||item.some(v=>typeof v!=='string'||v.length>1000))continue;
+          const li=document.createElement('li'),b=document.createElement('b'),small=document.createElement('small');
+          b.textContent=item[0]||'';small.textContent=item[1]||'';li.append(b,small);list.append(li);
+        }
+      }
+      confirmedClearance=Boolean(data.confirmedClearance);
+      demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
+      updateHomeStage();updatePace();updateJourney();alert('Fictional demo session restored.');
+    }catch(error){alert('Could not restore this demonstration file: '+error.message);}
+    finally{event.target.value='';}
+  };
+  updateJourney();
   openPage('home');
 })();
 </script>
