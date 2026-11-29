@@ -22,6 +22,7 @@
     .home-shortcut b{display:block;font-size:16px}.home-shortcut small{display:block;color:#627b81;font-size:13px;margin-top:4px}
     .home-action{width:100%;font-size:18px;padding:17px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .home-cards .tile{min-width:0}.app-page .card:first-of-type{margin-top:16px}.wrap{padding-bottom:125px}
+    .badge-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.achievement{border:1px solid #b9d9d5;background:#e9f7f2;border-radius:14px;padding:13px;min-width:0}.achievement.locked{background:#f5f7f7;border-color:#e2e9e9;opacity:.59}.achievement .symbol{font-size:25px}.achievement b{display:block;margin-top:5px;font-size:14px}.achievement small{font-size:12px;color:#5b777d}.game-progress{height:10px;border-radius:100px;background:#e3eceb;overflow:hidden}.game-progress div{height:100%;background:linear-gradient(90deg,#15a697,#66b7a9);transition:width .2s}
     .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}.pace-result{background:#edf6f5;border-radius:14px;padding:15px;min-width:0}.pace-result strong{display:block;font-size:27px;color:#124c54;letter-spacing:-.7px;margin:5px 0}.pace-result small{font-size:13px;color:#59767c}.pace-note{font-size:13px;color:#596f75;line-height:1.5}.pace-slider{width:100%;accent-color:#14897f}.pace-slider-label{display:flex;justify-content:space-between;gap:8px;align-items:center}.pace-slider-label b{font-size:22px}.pace-table{width:100%;border-collapse:collapse;margin-top:12px}.pace-table th,.pace-table td{padding:10px 8px;text-align:left;border-bottom:1px solid #e0eaea;font-size:14px}.pace-table th{color:#5b777e;font-size:12px;text-transform:uppercase;letter-spacing:.6px}.pace-callout{border-radius:12px;padding:13px;background:#e8f5f2;color:#1c615b;font-size:14px;line-height:1.45}
     @media(min-width:760px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{border-radius:20px 20px 0 0}}
     #symptomReport{display:none}
@@ -161,6 +162,9 @@
   abstinenceCard.className='card';abstinenceCard.id='abstinenceCard';abstinenceCard.hidden=true;
   abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
   pageById.home.append(abstinenceCard);
+  const gameCard=document.createElement('div');gameCard.className='card';gameCard.hidden=true;
+  gameCard.innerHTML=`<div class="row"><h2>✨ Your journey badges</h2><span class="pill">Just for fun</span></div><p class="lead">Celebrate what you've logged and organized. These badges are not a measure of sterility or recovery speed.</p><div class="row"><b id="gameScore">0 of 5 badges</b><span class="mini">No streaks or deadlines</span></div><div class="game-progress"><div id="gameBar" style="width:0%"></div></div><div class="badge-shelf" id="gameBadges"></div>`;
+  pageById.home.append(gameCard);
   const paceSnapshot=document.createElement('div');
   paceSnapshot.className='card';
   paceSnapshot.innerHTML=`
@@ -264,12 +268,17 @@
     <label for="demoPhoto">Custom dashboard photo</label><input class="input" type="file" accept="image/*" id="demoPhoto">
     <p class="mini">Settings are visual examples only and are not saved in this prototype.</p>`;
   pageById.settings.prepend(personalCard);
+  const gameSetting=document.createElement('div');gameSetting.className='card';
+  gameSetting.innerHTML=`<h2>🎮 Optional journey mode</h2><p class="lead">A lighter, playful layer on your existing dashboard. Off by default.</p>
+    <label class="check"><input type="checkbox" id="gameEnabled"><span>Enable achievement badges on Home</span></label>
+    <p class="mini">There are no daily streaks, penalties or rewards for rushing recovery or ejaculating more frequently. Lab clearance is never unlocked by a badge.</p>`;
   const dataCard=document.createElement('div');dataCard.className='card';
   dataCard.innerHTML=`<h2>Data portability demo</h2><p class="lead">Download a JSON snapshot of this fictional session and load it again. This does not access or back up the real ClearPath app.</p>
     <div class="controls"><button type="button" class="button secondary" id="exportDemo">Export demo JSON</button><button type="button" class="button outline" id="importDemoButton">Restore demo JSON</button></div>
     <input class="hidden" type="file" accept="application/json,.json" id="importDemoFile">
     <div class="warning">Demo exports are unencrypted. Do not enter real health details here or treat this as a secure medical backup.</div>`;
   pageById.settings.append(dataCard);
+  pageById.settings.insertBefore(gameSetting,dataCard);
 
   main.insertBefore(pages,foot);
   oldNav.remove();sections.forEach(section=>section.remove());
@@ -291,7 +300,7 @@
     document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;
   };
   // Also keep Home's demonstration total in step with Log page actions.
-  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;updateHomeStage();});
+  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;updateHomeStage();renderGame();});
   countObserver.observe(document.getElementById('mockCount'),{childList:true});
 
   const paceFields=['paceGoal','paceLogged','paceSampleWeeks','paceFrequency','paceMode','paceLookback'];
@@ -479,7 +488,41 @@
     }
     demo('nextStepBadge').textContent=headline;
     demo('nextStepText').textContent=details;
+    renderGame();
   }
+  function renderGame(){
+    const enabled=demo('gameEnabled').checked;
+    gameCard.hidden=!enabled;
+    if(!enabled)return;
+    const count=Number(demo('mockCount').textContent),goal=Math.max(1,Number(demo('demoGoal').value)||20);
+    const checks=[...document.querySelectorAll('#checklist input')];
+    const daysSince=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
+    const recovered=daysSince>=Number(demo('demoAbstinence').value);
+    const badges=[
+      ['🌿','Recovery note','A symptom check-in recorded',demo('symptomTimeline').children.length>0],
+      ['📝','First entry','Your first count logged',recovered&&count>=1],
+      ['🧭','Halfway marker','Half of your personal count goal',recovered&&count>=Math.ceil(goal/2)],
+      ['🏁','Count goal logged','Personal target tracked (not clearance)',recovered&&count>=goal],
+      ['🧰','Sample prepared','All four checklist items completed',checks.length===4&&checks.every(input=>input.checked)],
+      ['📬','Sample submitted','Your testing status was updated',['submitted','awaiting','review'].includes(demo('journeyStep').value)]
+    ];
+    demo('gameScore').textContent=`${badges.filter(item=>item[3]).length} of ${badges.length} badges`;
+    demo('gameBar').style.width=`${100*badges.filter(item=>item[3]).length/badges.length}%`;
+    demo('gameBadges').replaceChildren();
+    for(const [symbol,title,detail,unlocked] of badges){
+      const tile=document.createElement('div');tile.className='achievement'+(unlocked?'':' locked');
+      const emblem=document.createElement('span');emblem.className='symbol';emblem.textContent=unlocked?symbol:'🔒';
+      const heading=document.createElement('b');heading.textContent=title;
+      const description=document.createElement('small');description.textContent=detail;
+      tile.append(emblem,heading,description);demo('gameBadges').append(tile);
+    }
+  }
+  demo('gameEnabled').addEventListener('change',renderGame);
+  demo('demoGoal').addEventListener('input',renderGame);
+  demo('demoProcedure').addEventListener('input',renderGame);
+  demo('demoAbstinence').addEventListener('input',renderGame);
+  demo('checklist').addEventListener('change',renderGame);
+  demo('addSymptom').addEventListener('click',renderGame);
   demo('nextStepButton').onclick=()=>openPage('tests');
   ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
   demo('clinicianConfirmed').onchange=()=>{
@@ -531,7 +574,7 @@
   };
   function snapshot(){
     const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
-    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,
       counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
       tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
       symptoms:[...demo('symptomTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||''])};
@@ -557,12 +600,14 @@
         }
       }
       confirmedClearance=Boolean(data.confirmedClearance);
+      demo('gameEnabled').checked=Boolean(data.gameEnabled);
       demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
-      updateHomeStage();updatePace();updateJourney();alert('Fictional demo session restored.');
+      updateHomeStage();updatePace();updateJourney();renderGame();alert('Fictional demo session restored.');
     }catch(error){alert('Could not restore this demonstration file: '+error.message);}
     finally{event.target.value='';}
   };
   updateJourney();
+  renderGame();
   openPage('home');
 })();
 </script>
