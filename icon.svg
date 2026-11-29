@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#123e49"/><path d="M42 93a54 54 0 0 1 91-39" fill="none" stroke="#82dad0" stroke-width="16" stroke-linecap="round"/><path d="M150 104a54 54 0 0 1-92 36" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="m119 94 18 18 30-37" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="ClearPath logo">
+  <rect width="192" height="192" rx="39" fill="#06444d"/>
+  <path d="M151 47C134 29 111 23 89 29C52 38 34 65 34 97C34 130 55 156 89 163C112 168 136 159 152 142" fill="none" stroke="#05a9a0" stroke-width="25" stroke-linecap="butt"/>
+  <path d="M50 147C77 123 124 132 104 106C97 97 76 93 87 85C99 76 124 75 143 68C126 78 101 79 95 91C90 101 126 109 117 124C109 142 77 142 61 157Z" fill="#d6ffeb"/>
+  <ellipse cx="148" cy="67" rx="8.5" ry="5.7" transform="rotate(-17 148 67)" fill="#d6ffeb"/>
+</svg>
