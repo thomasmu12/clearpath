@@ -171,10 +171,11 @@
   pageById.home.append(gameCard);
   const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
   partnerCard.innerHTML=`<div class="row"><h2>💌 Partner card studio</h2><span class="pill">Optional share</span></div>
-    <p class="lead">Explore 75 cards from sweet to shameless, including a “Could Use a Hand” mini-series. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
+    <p class="lead">Explore 105 cards from sweet to shameless. Browse by theme or surprise yourself. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
     <div id="partnerRecoveryWarning" class="warning hidden">You're still inside the configured post-procedure abstinence period. You can design a card, but sharing and saving are paused until that period ends. Follow your clinician's instructions.</div>
     <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
-    <label for="partnerTemplate">Message style (15 choices per level)</label><select class="input" id="partnerTemplate"></select>
+    <label for="partnerCollection">Joke collection</label><select class="input" id="partnerCollection"><option value="all">All themes</option><option value="plumbing">💦 Loads & plumbing</option><option value="hands">✋ Could use a hand</option><option value="office">📋 Office & HR</option><option value="vasectomy">✂️ Vasectomy puns</option><option value="date">💚 Dates & flirting</option></select>
+    <label for="partnerTemplate">Choose a card</label><select class="input" id="partnerTemplate"></select><p class="mini" id="partnerCollectionNote">Browse every card at this level.</p>
     <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
     <label class="check"><input id="partnerCustomEnabled" type="checkbox"><span>Write my own message</span></label>
     <div id="partnerCustomBlock" class="hidden"><label for="partnerCustomText">Custom card wording</label><textarea class="input" id="partnerCustomText" maxlength="260" rows="3" placeholder="Write your own playful note. You can use {left}, {logged}, {goal}, {days}, or {weekly} as optional placeholders."></textarea><p class="mini">You can include emojis. Number placeholders only resolve when you opt in to including stats.</p></div>
@@ -673,6 +674,20 @@
       ['Pipe-clearing certification','I am not licensed to clear pipes. I am, however, highly committed to continuing education. 💦','{left} left. Working toward a totally fictional pipe-clearing certification. 😈']
     ]
   };
+  const partnerThemes={
+    plumbing:/load|pipe|plumb|drain|flow|pressure|flush|pipeline|throughput|discharge|maintenance|backlog|capacity|hotline|work order|factory|clear the system/i,
+    hands:/hand|workshop|trainer|specialist|private appointment|coach|support|extra credit|homework|help desk/i,
+    office:/office|spreadsheet|audit|review|report|HR|overtime|department|government|form|memo|ticket|compliance|work order|board meeting|consultant|productivity|forecast|release notes|quality assurance|desk job|shift|quota|performance|software/i,
+    vasectomy:/vas deferens|vasectomy|factory|swim|plumb|pipe|recovery|downstairs|balls|clear the pipes/i,
+    date:/date|flirt|kiss|cuddle|favorite|team|weekend|movie|invitation|romantic|love|sweet|coffee|celebration|encouragement/i
+  };
+  function partnerMatches(tone,index,collection=demo('partnerCollection').value){
+    if(collection==='all')return true;
+    const item=cardCopy[tone][index];return partnerThemes[collection].test(`${item[0]} ${item[1]}`);
+  }
+  function partnerChoices(tone=Number(demo('partnerTone').value)){
+    return cardCopy[tone].map((_,index)=>index).filter(index=>partnerMatches(tone,index));
+  }
   function partnerValues(){
     const goal=Math.max(1,Number(demo('demoGoal').value)||20),logged=Number(demo('mockCount').textContent);
     const left=Math.max(0,goal-logged),today=Date.UTC(2026,10,29)/86400000;
@@ -688,10 +703,16 @@
     return {title:custom?'Your own words':selection[0],message:raw.replace(/\{(goal|logged|left|days|weekly)\}/g,(_,key)=>withNumbers?String(values[key]):privateWords[key]),values,withNumbers};
   }
   function populatePartnerOptions(){
-    const options=demo('partnerTemplate');options.replaceChildren();
-    for(const [index,item] of cardCopy[Number(demo('partnerTone').value)].entries()){
-      const option=document.createElement('option');option.value=String(index);option.textContent=item[0];options.append(option);
-    }
+    const options=demo('partnerTemplate'),previous=Number(options.value);options.replaceChildren();
+    const tone=Number(demo('partnerTone').value),matches=partnerChoices(tone);
+    for(const index of matches){const item=cardCopy[tone][index];const option=document.createElement('option');option.value=String(index);option.textContent=item[0];options.append(option);}
+    if(matches.includes(previous))options.value=String(previous);
+    demo('partnerCollectionNote').textContent=matches.length
+      ?`${matches.length} cards in this collection at level ${tone}. Random Card respects your selected theme.`
+      :'No cards in this theme at this level. Choose a different raunchiness level or All themes.';
+    demo('partnerSurprise').disabled=matches.length<2;
+    demo('partnerTemplate').disabled=matches.length===0;
+    if(!matches.length){demo('partnerCollection').value='all';populatePartnerOptions();return;}
     renderPartner();
   }
   const partnerPhotos={};
@@ -766,6 +787,14 @@
     demo('partnerPreview').alt=`ClearPath card: ${currentPartnerMessage().message}`;
   }
   demo('partnerTone').addEventListener('change',populatePartnerOptions);
+  demo('partnerCollection').addEventListener('change',()=>{
+    const collection=demo('partnerCollection').value;
+    if(collection!=='all'&&!partnerChoices().length){
+      const available=[1,2,3,4,5].find(tone=>cardCopy[tone].some((_,index)=>partnerMatches(tone,index,collection)));
+      if(available)demo('partnerTone').value=String(available);
+    }
+    populatePartnerOptions();
+  });
   demo('partnerTemplate').addEventListener('change',renderPartner);
   demo('partnerNumbers').addEventListener('change',()=>{demo('partnerStatusBlock').classList.toggle('hidden',!demo('partnerNumbers').checked);renderPartner();});
   demo('partnerStatusTone').addEventListener('change',renderPartner);
@@ -785,13 +814,13 @@
     img.src=customPartnerPhotoUrl;
   };
   demo('partnerSurprise').onclick=()=>{
-    const tone=Number(demo('partnerTone').value),length=cardCopy[tone].length;
-    if(length<2)return;
-    let next=Number(demo('partnerTemplate').value);while(next===Number(demo('partnerTemplate').value))next=Math.floor(Math.random()*length);
+    const choices=partnerChoices();if(choices.length<2)return;
+    const alternatives=choices.filter(index=>index!==Number(demo('partnerTemplate').value));
+    const next=alternatives[Math.floor(Math.random()*alternatives.length)];
     demo('partnerTemplate').value=String(next);renderPartner();
   };
   demo('partnerRandom').onclick=()=>{
-    const choices=Object.entries(cardCopy).flatMap(([tone,items])=>items.map((_,index)=>({tone,index})));
+    const choices=Object.entries(cardCopy).flatMap(([tone,items])=>items.map((_,index)=>({tone,index})).filter(item=>partnerMatches(item.tone,item.index)));
     const currentTone=demo('partnerTone').value,currentIndex=Number(demo('partnerTemplate').value);
     const alternatives=choices.filter(item=>item.tone!==currentTone||item.index!==currentIndex);
     const chosen=alternatives[Math.floor(Math.random()*alternatives.length)];
@@ -878,7 +907,7 @@
   };
   function snapshot(){
     const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
-    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerCollection:demo('partnerCollection').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
       partnerStatusTone:demo('partnerStatusTone').value,partnerCustomEnabled:demo('partnerCustomEnabled').checked,partnerCustomText:demo('partnerCustomText').value,partnerBackground:demo('partnerBackground').value,
       counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
       tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
@@ -908,8 +937,9 @@
       demo('gameEnabled').checked=Boolean(data.gameEnabled);
       demo('partnerStudioEnabled').checked=Boolean(data.partnerStudioEnabled);
       if(['1','2','3','4','5'].includes(data.partnerTone))demo('partnerTone').value=data.partnerTone;
+      if(['all','plumbing','hands','office','vasectomy','date'].includes(data.partnerCollection))demo('partnerCollection').value=data.partnerCollection;
       populatePartnerOptions();
-      if(Number.isInteger(Number(data.partnerTemplate))&&Number(data.partnerTemplate)>=0&&Number(data.partnerTemplate)<cardCopy[Number(demo('partnerTone').value)].length)demo('partnerTemplate').value=String(data.partnerTemplate);
+      if(partnerChoices().includes(Number(data.partnerTemplate)))demo('partnerTemplate').value=String(data.partnerTemplate);
       demo('partnerNumbers').checked=Boolean(data.partnerNumbers);
       if(['1','2','3','4','5'].includes(data.partnerStatusTone))demo('partnerStatusTone').value=data.partnerStatusTone;
       demo('partnerCustomEnabled').checked=Boolean(data.partnerCustomEnabled);
