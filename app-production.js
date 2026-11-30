@@ -55,7 +55,13 @@
   function renderTests(){
     $('testTimeline').replaceChildren();
     addItem('testTimeline','Sample target',`${asDate(sampleDate())} · Review collection instructions with your lab`);
-    for(const item of s.tests.slice(-100).reverse())addItem('testTimeline',item.title,item.detail);
+    s.tests.map((item,index)=>({item,index})).slice(-100).reverse().forEach(({item,index})=>{
+      const li=document.createElement('li'),title=document.createElement('b'),detail=document.createElement('small'),remove=document.createElement('button');
+      title.textContent=item.title;detail.textContent=item.detail;remove.type='button';remove.className='button outline';remove.style.marginTop='8px';remove.textContent='Delete this entry';
+      remove.setAttribute('aria-label',`Delete test-history entry: ${item.title}`);
+      remove.onclick=()=>{if(!confirm(`Delete this test-history entry?\n\n${item.title}\n${item.detail}`))return;s.tests.splice(index,1);if(!s.tests.length&&['retest','review','awaiting'].includes(s.journeyStep)){s.journeyStep='planning';$('journeyStep').value='planning';}save();renderTests();$('labOrder').dispatchEvent(new Event('change'));};
+      li.append(title,detail,remove);$('testTimeline').append(li);
+    });
     $('clinicianConfirmed').checked=s.cleared;$('clearanceDate').disabled=!s.cleared;$('recordClearance').disabled=!s.cleared;
     $('clearanceDate').value=s.clearanceDate||today();
   }
@@ -107,6 +113,18 @@
   $('checklist').addEventListener('change',()=>{s.checks=[...document.querySelectorAll('#checklist input')].map(el=>el.checked);save();});
   $('saveResult').onclick=()=>{const result=$('resultType').value,notes=$('resultNote').value.slice(0,2000);s.tests.push({title:`${asDate(today())} · ${result}`,detail:notes||'No notes'});s.journeyStep=result==='Repeat requested'?'retest':result==='Awaiting result'?'awaiting':'review';save();$('testForm').classList.add('hidden');$('resultNote').value='';renderTests();};
   $('saveRetest').onclick=()=>{if(!$('retestDate').value)return;s.tests.push({title:'Repeat sample planned',detail:asDate($('retestDate').value)});s.nextSampleDate=$('retestDate').value;s.journeyStep='retest';$('journeyDate').value=s.nextSampleDate;save();$('retestForm').classList.add('hidden');renderTests();};
+  $('clearTestingInfo').onclick=()=>{
+    const message='Clear all testing information?\n\nThis removes test-history entries, scheduled sample and follow-up overrides, lab details, sample checklist, and any recorded clinician-clearance confirmation. The sample date will return to your procedure date plus the selected number of weeks.\n\nYour ejaculation log, symptoms, procedure date, personal goal, and notes are NOT deleted.\n\nExport a backup first if you want a recoverable copy.';
+    if(!confirm(message))return;
+    s.tests=[];s.journeyStep='planning';s.nextSampleDate='';s.sampleOverride='';s.testDate='';s.lab={};s.checks=[false,false,false,false];s.cleared=false;s.clearanceDate='';
+    $('sampleOverrideLive').value='';$('followupDate').value='';$('journeyStep').value='planning';$('journeyDate').value=api.sampleDate();
+    for(const id of ['labName','labContact','labInstructions'])$(id).value='';
+    for(const id of ['labOrder','labKit'])$(id).value='unknown';
+    document.querySelectorAll('#checklist input').forEach(input=>input.checked=false);
+    put('checkProgress','0 of 4 complete');$('clinicianConfirmed').checked=false;$('clinicianConfirmed').dispatchEvent(new Event('change'));
+    $('testForm').classList.add('hidden');$('retestForm').classList.add('hidden');$('resultNote').value='';
+    save();render();alert('Testing information cleared. Your ejaculation log and recovery records were preserved.');
+  };
   $('addSymptom').onclick=()=>{const level=Number($('pain').value),details=`${$('location').value} · ${$('activity').value}${$('symptomNote').value?' · '+$('symptomNote').value.slice(0,2000):''}`;s.symptoms.push({title:`${asDate(today())} · Pain ${level}/10`,detail:details});save();$('symptomNote').value='';renderSymptoms();};
   $('clinicianConfirmed').addEventListener('change',()=>{if(!$('clinicianConfirmed').checked){if(s.cleared&&!confirm('Remove the saved clinician-clearance confirmation?')){$('clinicianConfirmed').checked=true;return;}s.cleared=false;s.clearanceDate='';save();}});
   $('recordClearance').addEventListener('click',()=>{if($('clinicianConfirmed').checked&&$('clearanceDate').value){s.cleared=true;s.clearanceDate=$('clearanceDate').value;save();renderEntries();}});
