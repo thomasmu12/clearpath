@@ -299,7 +299,9 @@ window.cpStore=(()=>{
     <label class="check"><input type="checkbox" id="clinicianConfirmed"><span>My clinician has explicitly confirmed that I am cleared</span></label>
     <label for="clearanceDate">Date clinician confirmed clearance</label><input class="input" type="date" id="clearanceDate" value="2027-02-06" disabled>
     <button type="button" id="recordClearance" class="button secondary" disabled>Record clinician confirmation</button>
-    <p class="mini">Only you can record clinician confirmation. ClearPath never interprets a lab value or count as clearance.</p>`;
+    <p class="mini">Only you can record clinician confirmation. ClearPath never interprets a lab value or count as clearance.</p>
+    <hr class="line"><button type="button" class="button outline" id="clearTestingInfo">Clear testing information…</button>
+    <p class="mini">Reset entered testing details if you added them by mistake. Your ejaculation log, recovery symptoms, procedure date and personal goal will stay intact.</p>`;
   pageById.tests.prepend(testJourney);
   const labCard=document.createElement('div');labCard.className='card';
   labCard.innerHTML=`<h2>Sample-day details</h2><p class="lead">Store the instructions you received from your own testing provider. Requirements differ by lab and test method.</p>
