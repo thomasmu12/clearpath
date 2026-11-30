@@ -1,139 +1,996 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102b35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ClearPath"><meta name="description" content="Private post-vasectomy recovery and sample planning tracker"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>ClearPath — Recovery Tracker</title>
-<style>
-:root{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18313b;background:#ecf3f3;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #22a5a2;outline-offset:2px}.shell{max-width:880px;margin:auto;padding:22px 18px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{background:#113b44;color:#fff;border-radius:15px;width:46px;height:46px;display:grid;place-items:center;font-weight:800;font-size:23px}.eyebrow{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:#50737b}.top h1{margin:2px 0 0;font-size:25px;letter-spacing:-.8px}.pill{background:#d4e9e7;color:#17575a;padding:8px 11px;border-radius:100px;font-size:13px;font-weight:750}.hero{color:#fff;background:linear-gradient(120deg,#144653,#174956,#236d6d);border-radius:26px;padding:26px;min-height:220px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background-position:center;background-size:cover}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,28,37,.85),rgba(8,28,37,.05))}.hero>*{position:relative}.hero h2{font-size:clamp(29px,5vw,42px);margin:8px 0}.hero p{color:#dcecec;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.tile,.card{background:white;border-radius:22px;padding:22px;box-shadow:0 6px 24px rgba(20,57,67,.045)}.tile .number{font-size:clamp(39px,7vw,65px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin:8px 0}.card{margin-bottom:15px}.card h2{font-size:20px;letter-spacing:-.4px;margin:0 0 15px}.card p{line-height:1.5}.muted{color:#59717a;font-size:14px}.bigaction{width:100%;background:#087d78;color:white;border:0;border-radius:15px;padding:18px;font-weight:800;font-size:18px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.subaction{border:1px solid #bed3d3;border-radius:11px;background:white;color:#17656a;font-weight:700;padding:10px 12px}.subaction:disabled{opacity:.45;cursor:not-allowed}.progress{height:11px;background:#e0ebeb;border-radius:999px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#008a83;border-radius:999px;transition:width .2s}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}label{display:grid;gap:6px;color:#405b64;font-weight:700;font-size:14px}input,select,textarea{width:100%;padding:12px;border:1px solid #c5d8d9;border-radius:11px;background:#fff;color:#18313b;min-height:46px}input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#087d78}.checkline{display:flex;gap:10px;align-items:center;font-weight:600}.status{border-left:5px solid #c18a38;background:#fff6e6;padding:14px 16px;border-radius:11px;font-size:14px;line-height:1.55}.status.cleared{border-color:#0a8b77;background:#e5f8f3}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{background:#eff6f5;padding:13px;border-radius:14px}.metric strong{display:block;font-size:25px;color:#16525b}.metric span{font-size:13px;color:#59717a}.history{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}.history li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e3eded}.delete{border:0;background:#faeeee;color:#98423e;border-radius:9px;padding:7px 10px}.note{font-size:13px;color:#6c777b;line-height:1.5}.footer{margin-top:22px;font-size:13px;color:#60757b;text-align:center}.hidden{display:none!important}.btnline{display:flex;gap:8px;flex-wrap:wrap}.btnline>*{flex:1}.tiny{font-size:13px}.danger{color:#9b4440}.tag{background:#e8f2f2;color:#315a62;padding:5px 9px;border-radius:100px;font-size:12px;font-weight:800}.divider{border:0;border-top:1px solid #e2eeee;margin:18px 0}@media(max-width:540px){.shell{padding:15px 12px 80px}.card,.tile{padding:17px;border-radius:18px}.form-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.top h1{font-size:23px}.hero{min-height:190px}.row.alignstart{align-items:start}}
-</style>
-<style>
-.recovery-hero{min-height:258px;gap:18px;justify-content:space-between}
-.hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:5px 0}
-.hero-label{text-transform:uppercase;letter-spacing:1px;color:#d0e9e9;font-size:13px;font-weight:750}
-.hero-value{font-size:clamp(42px,8vw,65px);font-weight:850;letter-spacing:-2px;line-height:1.1;margin:7px 0}
-.hero-detail{font-size:13px;color:#d0e9e9}
-.hero-footer{text-align:center;border-top:1px solid rgba(255,255,255,.26);padding-top:15px;font-weight:750;font-size:16px}
-.hero-footer p{font-size:13px;font-weight:450;margin-top:5px}
-.planner-card{padding:0;overflow:hidden}
-.planner-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:22px;min-height:84px}
-.planner-summary::-webkit-details-marker{display:none}
-.planner-summary strong{font-size:20px;color:#18313b;display:block}
-.planner-summary small{display:block;color:#59717a;margin-top:6px;font-size:14px;line-height:1.4}
-.planner-chevron{font-size:27px;color:#52767b;transition:transform .15s}
-details[open] .planner-chevron{transform:rotate(180deg)}
-.planner-body{padding:21px 22px 22px;border-top:1px solid #e2eeee}
-@media(max-width:540px){.recovery-hero{padding:21px;min-height:246px}.hero-metrics{gap:15px}.hero-label{font-size:12px}.planner-summary{padding:18px}.planner-body{padding:18px}}
-</style></head><body><main class="shell">
-<header class="top"><div class="brand"><div class="logo" aria-hidden="true" style="background:none"><img src="icon.svg" alt="" style="width:46px;height:46px;display:block;border-radius:12px"></div><div><div class="eyebrow">Recovery companion</div><h1>ClearPath</h1></div></div><span class="pill">Private tracker</span></header>
-<section class="hero recovery-hero" id="hero">
-  <div class="eyebrow" style="color:#cbe5e5">Your recovery timeline</div>
-  <div class="hero-metrics">
-    <div><div class="hero-label">Days until test</div><div class="hero-value" id="topTestDays">—</div><div class="hero-detail" id="topTestDate">Not scheduled</div></div>
-    <div><div class="hero-label">Ejaculations left</div><div class="hero-value" id="topRemaining">20</div><div class="hero-detail" id="topLogged">0 of 20 logged</div></div>
-  </div>
-  <div class="hero-footer">
-    <div><span id="daysSince">—</span> days since procedure</div>
-    <p id="heroDate">—</p>
-  </div>
-  <span id="heroDays" class="hidden"></span><span id="total" class="hidden"></span>
-</section>
-<section class="card pacing-card" aria-labelledby="pacingTitle">
-  <div class="row"><h2 id="pacingTitle">Pacing to sample</h2><span class="tag">Planning estimates</span></div>
-  <div class="metrics">
-    <div class="metric"><strong id="perDay">—</strong><span>Average per remaining day</span></div>
-    <div class="metric"><strong id="perWeek">—</strong><span>Average per remaining week</span></div>
-    <div class="metric"><strong id="weeksLeft">—</strong><span>Weeks to sample</span></div>
-  </div>
-  <p class="note">These are arithmetic estimates based on your personal goal and sample date, not medical recommendations or proof of sterility. There is no suggested catch-up pace after the target date.</p>
-</section>
-<section class="card"><div class="row"><h2>Ej​​aculation log</h2><span class="tag" id="goalChip">0 / 20</span></div><div class="progress"><div class="bar" id="progress"></div></div><button class="bigaction" id="add">+  Log ejaculation now</button><div class="row"><button class="subaction" id="undo">Undo latest</button><button class="subaction" id="pastToggle">Log a past date</button></div><div id="pastArea" class="hidden" style="margin-top:14px"><label>Date & time<input type="datetime-local" id="pastDate"></label><button class="subaction" id="savePast" style="margin-top:9px">Add this entry</button></div><details style="margin-top:15px"><summary style="cursor:pointer;font-weight:700">View history (<span id="historyCount">0</span>)</summary><ul class="history" id="history"></ul></details></section>
-<section class="card planner-card">
-  <details id="plannerDetails">
-    <summary class="planner-summary">
-      <span><strong>Sample &amp; test planner</strong><small>Sample <span id="summarySample">—</span> · Test <span id="summaryTest">Not scheduled</span></small></span>
-      <span aria-hidden="true" class="planner-chevron">⌄</span>
-    </summary>
-    <div class="planner-body">
-      <div class="form-grid"><label>Weeks after procedure for sample<select id="weeks"><option value="8">8 weeks</option><option value="10">10 weeks</option><option value="12">12 weeks</option><option value="14">14 weeks</option><option value="16">16 weeks</option></select></label><label>Personal ejaculation-count goal<input type="number" id="goal" min="1" max="500" step="1"></label><label>Override sample date (optional)<input type="date" id="sampleOverride"></label><label>Test / follow-up date (optional)<input type="date" id="testDate"></label></div>
-      <div class="grid"><div class="metric"><strong id="sampleDays">—</strong><span>Days until sample</span></div><div class="metric"><strong id="testDays">—</strong><span>Days until test/follow-up</span></div></div>
-      <p class="muted tiny">Sample target: <b id="sampleLabel"></b> · Remaining count: <b id="remaining"></b></p>
-    </div>
-  </details>
-</section>
-<section class="card"><h2>Semen testing & clearance</h2><div class="status" id="status"></div><div class="form-grid" style="margin-top:15px"><label>Test notes / result notes<textarea id="notes" rows="3" placeholder="For your own records only"></textarea></label><div><label class="checkline"><input type="checkbox" id="cleared"> My clinician explicitly confirmed clearance after semen testing</label><p class="note">Only check this after your clinician tells you that backup contraception may be stopped. The app never determines clearance automatically.</p></div></div></section>
-<section class="card"><h2>Personalize & protect your data</h2><div class="form-grid"><label>Procedure date<input type="date" id="procedure"></label><label>Background photo<input type="file" id="photo" accept="image/*"></label></div><div class="btnline" style="margin-top:13px"><button class="subaction" id="removePhoto">Remove photo</button><button class="subaction" id="export">Export backup</button><button class="subaction" id="importButton">Restore backup</button></div><input type="file" id="importFile" accept="application/json,.json" class="hidden"><p class="note">Your entries stay in this browser on this device unless you export them. They do not sync automatically. Browser data can be cleared, so keep a backup. The exported file may contain sensitive health information and your selected photo.</p></section>
-<div class="status">Until your clinician confirms success after post-vasectomy semen testing, continue other contraception. An elapsed-time target or ejaculation count does not establish sterility. Follow your surgeon’s instructions for collection timing and any abstinence period before the sample.</div>
-<footer class="footer">ClearPath · Private personal record · Not medical advice</footer></main>
-<script>
-(()=>{'use strict';const KEY='clearpath-web-v1',today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},defaultState=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],sampleOverride:'',testDate:'',notes:'',cleared:false,photo:''});let state;try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');state=valid(raw)?raw:defaultState()}catch{state=defaultState()}const $=id=>document.getElementById(id);const parse=date=>new Date(`${date}T12:00:00`);const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/86400000);const addDays=(date,count)=>{const d=parse(date);d.setDate(d.getDate()+count);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const readable=s=>s?parse(s).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'Not set';const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{alert('Device storage is full. Please export a backup and consider removing the background photo.')}};function valid(x){return x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.procedure)&&Number.isInteger(x.weeks)&&x.weeks>=1&&x.weeks<=52&&Number.isInteger(x.goal)&&x.goal>=1&&x.goal<=500&&Array.isArray(x.entries)&&x.entries.length<10000&&x.entries.every(e=>typeof e==='string'&&!isNaN(new Date(e).getTime()))&&typeof x.photo==='string'&&x.photo.length<2500000&&typeof x.notes==='string'&&x.notes.length<10000&&typeof x.cleared==='boolean'&&['sampleOverride','testDate'].every(k=>typeof x[k]==='string'&&(x[k]===''||/^\d{4}-\d{2}-\d{2}$/.test(x[k])))}function render(){const now=today(),elapsed=dayDiff(state.procedure,now),sample=state.sampleOverride||addDays(state.procedure,state.weeks*7),sampleLeft=dayDiff(now,sample),testLeft=state.testDate?dayDiff(now,state.testDate):null,remaining=Math.max(0,state.goal-state.entries.length);$('heroDays').textContent=Math.max(0,elapsed);$('daysSince').textContent=Math.max(0,elapsed);$('heroDate').textContent=readable(state.procedure);$('total').textContent=state.entries.length;$('goalChip').textContent=`${state.entries.length} / ${state.goal}`;$('progress').style.width=`${Math.min(100,state.entries.length/state.goal*100)}%`;$('sampleDays').textContent=sampleLeft>=0?sampleLeft:`${Math.abs(sampleLeft)} past`;$('testDays').textContent=testLeft===null?'—':testLeft>=0?testLeft:`${Math.abs(testLeft)} past`;$('sampleLabel').textContent=readable(sample);$('remaining').textContent=remaining;$('perDay').textContent=sampleLeft>0?(remaining/sampleLeft).toFixed(2):'—';$('perWeek').textContent=sampleLeft>0?(remaining*7/sampleLeft).toFixed(1):'—';$('weeksLeft').textContent=sampleLeft>0?(sampleLeft/7).toFixed(1):'—';$('status').classList.toggle('cleared',state.cleared);$('status').textContent=state.cleared?'Clinician-confirmed clearance recorded. This is a record of what you entered, not an interpretation of laboratory results.':'Not yet cleared. Continue other contraception until your clinician confirms success following semen testing.';$('historyCount').textContent=state.entries.length;$('undo').disabled=state.entries.length===0;$('history').replaceChildren();state.entries.map((date,index)=>({date,index})).sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(({date,index})=>{const li=document.createElement('li'),time=document.createElement('span'),btn=document.createElement('button');time.textContent=new Date(date).toLocaleString();btn.textContent='Delete';btn.className='delete';btn.setAttribute('aria-label',`Delete entry from ${time.textContent}`);btn.onclick=()=>{if(confirm('Delete this logged entry?')){state.entries.splice(index,1);save();render()}};li.append(time,btn);$('history').append(li)});$('hero').style.backgroundImage=state.photo?`linear-gradient(0deg,rgba(8,28,37,.35),rgba(8,28,37,.05)),url(${JSON.stringify(state.photo)})`:''};function syncInputs(){$('procedure').value=state.procedure;$('weeks').value=state.weeks;$('goal').value=state.goal;$('sampleOverride').value=state.sampleOverride;$('testDate').value=state.testDate;$('notes').value=state.notes;$('cleared').checked=state.cleared;$('pastDate').max=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}function change(id,key,transform=v=>v){$(id).addEventListener('change',()=>{const value=transform($(id).value);if(key==='procedure'&&value>today()){alert('Procedure date cannot be in the future');syncInputs();return}state[key]=value;save();render()})}change('procedure','procedure');change('weeks','weeks',Number);change('goal','goal',v=>Math.max(1,Math.min(500,Math.trunc(Number(v)||20))));change('sampleOverride','sampleOverride');change('testDate','testDate');$('notes').addEventListener('input',()=>{state.notes=$('notes').value.slice(0,10000);save()});$('cleared').addEventListener('change',()=>{if($('cleared').checked&&!confirm('Has your clinician explicitly confirmed clearance based on semen testing?')){$('cleared').checked=false;return}state.cleared=$('cleared').checked;save();render()});$('add').onclick=()=>{state.entries.push(new Date().toISOString());save();render()};$('undo').onclick=()=>{if(state.entries.length){state.entries.pop();save();render()}};$('pastToggle').onclick=()=>{$('pastArea').classList.toggle('hidden')};$('savePast').onclick=()=>{let date=new Date($('pastDate').value);if(!Number.isFinite(date.getTime())||date>new Date()||date<parse(state.procedure)){alert('Choose a valid date after your procedure and not in the future.');return}state.entries.push(date.toISOString());save();render();$('pastArea').classList.add('hidden');$('pastDate').value=''};$('photo').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const img=await createImageBitmap(file);const canvas=document.createElement('canvas');const scale=Math.min(1,1200/img.width,800/img.height);canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);state.photo=canvas.toDataURL('image/jpeg',.70);img.close();save();render()}catch{alert('Could not read this photo. Try a JPG or PNG.')}};$('removePhoto').onclick=()=>{state.photo='';save();render()};$('export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ClearPath',version:1,exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`clearpath-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(file.size>3500000){alert('Backup is too large.');return}try{const obj=JSON.parse(await file.text());if(obj.app!=='ClearPath'||!valid(obj.data))throw Error('Invalid backup');if(!confirm('Replace the current entries and settings with this backup? Export your current data first if needed.'))return;state=obj.data;save();syncInputs();render()}catch{alert('That file is not a valid ClearPath backup.')}finally{e.target.value=''}};syncInputs();render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));})();
-</script>
-<script>
-// Presentation-only mode selector. The underlying saved sampleOverride field
-// remains unchanged, so existing records and backups stay compatible.
-(() => {
-  const weeks = document.getElementById('weeks');
-  const date = document.getElementById('sampleOverride');
-  const weeksLabel = weeks.closest('label');
-  const dateLabel = date.closest('label');
-  const modeLabel = document.createElement('label');
-  modeLabel.textContent = 'How should we set your sample collection date?';
-  const mode = document.createElement('select');
-  mode.id = 'sampleDateMode';
-  mode.setAttribute('aria-label', 'Sample date calculation method');
-  mode.add(new Option('Calculate from weeks after procedure', 'weeks'));
-  mode.add(new Option('Use a scheduled collection date', 'scheduled'));
-  modeLabel.append(mode);
-  weeksLabel.parentElement.insertBefore(modeLabel, weeksLabel);
-  dateLabel.firstChild.textContent = 'Scheduled sample collection date';
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123e49">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>ClearPath — Recovery Tracker</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#edf4f4;color:#16333d;font-size:16px;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #29a6a0;outline-offset:2px}
+    .wrap{max-width:900px;margin:auto;padding:20px 16px 84px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:11px}.mark{background:#123e49;color:#fff;border-radius:13px;width:45px;height:45px;display:grid;place-items:center;font-size:23px;font-weight:800}.brand h1{font-size:24px;margin:0;letter-spacing:-.7px}.sub{font-size:13px;color:#57747c}.badge{background:#e9d99e;color:#654a14;font-weight:800;border-radius:100px;padding:7px 10px;font-size:12px;white-space:nowrap}
+    .notice{border:1px solid #b4d5d3;background:#ddf1ef;padding:12px 15px;border-radius:15px;color:#28595c;font-size:14px;line-height:1.45;margin-bottom:16px}
+    .hero{background:linear-gradient(130deg,#103b47,#185c62);color:white;padding:24px;border-radius:22px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;color:#b8dedc}.hero-grid,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.hero-grid{margin:20px 0}.hero strong{display:block;font-size:clamp(37px,7vw,61px);line-height:1.1;margin:5px 0}.hero-footer{text-align:center;border-top:1px solid #53777b;padding-top:14px;font-weight:700}.hero-footer small{display:block;color:#bedbd9;margin-top:4px;font-weight:400}
+    .nav{display:flex;gap:8px;overflow-x:auto;padding:17px 1px 12px;scrollbar-width:none}.nav button{border:1px solid #bdd7d7;background:#fff;padding:11px 16px;border-radius:30px;white-space:nowrap;font-weight:750;color:#27565c}.nav button.active{background:#134b54;color:#fff;border-color:#134b54}
+    .card{background:white;border-radius:21px;padding:21px;margin:13px 0;box-shadow:0 5px 18px #123d4908}.card h2{font-size:21px;margin:0 0 7px;letter-spacing:-.4px}.card p{line-height:1.5}.lead{color:#5a747b;font-size:14px;margin:0 0 16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{border-radius:100px;background:#e4f4f0;color:#227568;font-weight:800;font-size:12px;padding:6px 9px}.phase{color:#6a8389;font-size:12px;letter-spacing:1px;font-weight:850;text-transform:uppercase;margin:22px 0 4px}.tile{background:#edf6f5;border-radius:15px;padding:16px}.tile b{display:block;font-size:28px;letter-spacing:-1px}.tile span{font-size:13px;color:#5b757b}.button{border:0;border-radius:12px;background:#0d807a;color:#fff;padding:13px 16px;font-weight:800}.button.secondary{background:#edf5f5;color:#155b5e}.button.outline{background:#fff;color:#145d60;border:1px solid #b7d1d3}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls>*{flex:1;min-width:100px}.line{border:0;border-top:1px solid #e1ebeb;margin:15px 0}.mini{font-size:13px;color:#627b81}.input{padding:10px 12px;min-height:43px;border:1px solid #bbd2d2;border-radius:11px;background:white;width:100%}label{display:block;font-size:14px;font-weight:700;color:#355962;margin:11px 0 6px}.check{display:flex;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid #edf2f1}.check input{width:20px;height:20px;accent-color:#0b837e;flex-shrink:0}.check span{font-size:15px;line-height:1.45}.timeline{list-style:none;padding:0;margin:10px 0}.timeline li{padding:12px 0 12px 24px;border-left:2px solid #bcdad8;position:relative}.timeline li:before{content:"";position:absolute;left:-6px;top:17px;width:10px;height:10px;border-radius:50%;background:#11837c}.timeline small{display:block;color:#678087;margin-top:4px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:15px 0}.day{border:1px solid #e1eceb;border-radius:10px;min-height:50px;background:#f9fbfb;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#375961;font-size:13px}.day.has{background:#d9f2ee;border-color:#8fcac1;font-weight:800}.day .dot{width:6px;height:6px;border-radius:100%;background:#158f82;margin-top:3px}.weekday{font-size:11px;text-align:center;color:#759095;font-weight:750}.bar-list{display:flex;align-items:end;gap:11px;height:130px;border-bottom:1px solid #cbdedd;margin:20px 0 30px}.barcol{flex:1;text-align:center;position:relative}.barcol div{background:linear-gradient(#209c94,#1a6370);border-radius:7px 7px 0 0;min-height:7px}.barcol small{position:absolute;top:100%;left:0;right:0;font-size:12px;color:#5d777d;margin-top:7px}.barcol b{font-size:12px}.warning{background:#fff6e6;border-left:4px solid #c18a38;border-radius:10px;padding:12px;color:#674f2c;font-size:13px;line-height:1.5}.status{background:#eef8f4;border-radius:12px;padding:13px;color:#296f61;font-weight:700}.muted{opacity:.6}.hidden{display:none!important}.section[hidden]{display:none}.toggle{display:inline-flex;align-items:center;gap:8px}.toggle input{accent-color:#0d807a}textarea{min-height:80px;resize:vertical}.stage{font-weight:800;color:#20706a}.chip{border-radius:100px;background:#f1f5f4;padding:6px 9px;font-size:12px;color:#52747a}.foot{color:#748a8f;font-size:12px;text-align:center;padding:24px 0}
+    @media(max-width:520px){.wrap{padding:13px 12px 65px}.hero{padding:19px}.hero-grid{gap:10px}.card{padding:17px}.stats{gap:9px}.tile{padding:12px}.tile b{font-size:25px}.day{min-height:42px}.top h1{font-size:21px}}
+    .app-pages{padding-bottom:14px}.app-page[hidden]{display:none}.app-page h2.page-title{font-size:24px;letter-spacing:-.7px;margin:20px 0 4px}.page-intro{font-size:14px;color:#627b81;margin:0 0 14px;line-height:1.45}
+    .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,100%);z-index:10;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(255,255,255,.96);border-top:1px solid #d4e2e2;box-shadow:0 -7px 25px #193b4415;backdrop-filter:blur(15px)}
+    .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;padding:8px 2px;background:transparent;color:#6a8187;min-height:54px;font-size:12px;font-weight:700}
+    .bottom-nav button .symbol{font-size:21px;line-height:1}.bottom-nav button.active{background:#e5f3f1;color:#0e6c68}
+    .bottom-nav.has-partner{grid-template-columns:repeat(7,minmax(0,1fr))}.bottom-nav.has-partner button{font-size:11px}.bottom-nav.has-partner button .symbol{font-size:19px}button[hidden],.card[hidden]{display:none!important}
+    .home-shortcut{text-align:left;display:block;width:100%;background:white;border:1px solid #e2eeee;border-radius:15px;padding:16px;color:#194d53;margin:9px 0}
+    .home-shortcut b{display:block;font-size:16px}.home-shortcut small{display:block;color:#627b81;font-size:13px;margin-top:4px}
+    .home-action{width:100%;font-size:18px;padding:17px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .home-cards .tile{min-width:0}.app-page .card:first-of-type{margin-top:16px}.wrap{padding-bottom:125px}
+    .badge-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.achievement{border:1px solid #b9d9d5;background:#e9f7f2;border-radius:14px;padding:13px;min-width:0}.achievement.locked{background:#f5f7f7;border-color:#e2e9e9;opacity:.59}.achievement .symbol{font-size:25px}.achievement b{display:block;margin-top:5px;font-size:14px}.achievement small{font-size:12px;color:#5b777d}.game-progress{height:10px;border-radius:100px;background:#e3eceb;overflow:hidden}.game-progress div{height:100%;background:linear-gradient(90deg,#15a697,#66b7a9);transition:width .2s}
+    .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}.pace-result{background:#edf6f5;border-radius:14px;padding:15px;min-width:0}.pace-result strong{display:block;font-size:27px;color:#124c54;letter-spacing:-.7px;margin:5px 0}.pace-result small{font-size:13px;color:#59767c}.pace-note{font-size:13px;color:#596f75;line-height:1.5}.pace-slider{width:100%;accent-color:#14897f}.pace-slider-label{display:flex;justify-content:space-between;gap:8px;align-items:center}.pace-slider-label b{font-size:22px}.pace-table{width:100%;border-collapse:collapse;margin-top:12px}.pace-table th,.pace-table td{padding:10px 8px;text-align:left;border-bottom:1px solid #e0eaea;font-size:14px}.pace-table th{color:#5b777e;font-size:12px;text-transform:uppercase;letter-spacing:.6px}.pace-callout{border-radius:12px;padding:13px;background:#e8f5f2;color:#1c615b;font-size:14px;line-height:1.45}
+    body.discreet .hero-grid strong,body.discreet #mockCount,body.discreet #homeCount,body.discreet #chartTotal{filter:blur(9px);user-select:none}
+    @media(min-width:760px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{border-radius:20px 20px 0 0}}
+    #symptomReport{display:none}
+    @media print{
+      @page{size:auto;margin:15mm}
+      body{background:white;color:#172e34;font:11pt/1.45 Arial,sans-serif}
+      body>main,body>.bottom-nav{display:none!important}
+      #symptomReport{display:block!important;padding:0;margin:0;max-width:none}
+      #symptomReport h1{font-size:21pt;margin:0 0 4mm}
+      #symptomReport .report-sub{font-size:10pt;color:#51656a;margin-bottom:9mm}
+      #symptomReport table{width:100%;border-collapse:collapse;table-layout:fixed}
+      #symptomReport th,#symptomReport td{border:1px solid #b9c8cc;padding:8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+      #symptomReport th{background:#e9f1f1}
+      #symptomReport tr{break-inside:avoid}
+      #symptomReport .report-note{font-size:9pt;color:#526970;margin-top:10mm}
+    }
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="top"><div class="brand"><div class="mark" style="background:none"><img src="icon.svg" alt="" style="width:45px;height:45px;display:block;border-radius:11px"></div><div><h1>ClearPath</h1><div class="sub">Your private recovery companion</div></div></div><span class="badge">PRIVATE</span></header>
+  <div class="notice"><strong>Your records stay on this device.</strong> Save a backup in Settings before clearing Safari website data or changing phones. If you used the earlier ClearPath app on this device, your prior records will be imported automatically.</div>
+  <section class="hero" aria-label="Recovery overview"><div class="eyebrow">Your recovery timeline</div><div class="hero-grid"><div><div class="eyebrow">Days until test</div><strong>67</strong><div class="mini" style="color:#c4e2df">February 4, 2027</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">12</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">8</span> of 20 logged</div></div></div><div class="hero-footer">17 days since procedure<small>November 12, 2026</small></div></section>
+  <nav class="nav" aria-label="Prototype phases"><button class="active" data-view="all">All features</button><button data-view="phase1">Phase 1 · Testing</button><button data-view="phase2">Phase 2 · Recovery</button><button data-view="phase3">Phase 3 · Privacy</button></nav>
 
-  function syncMode() {
-    mode.value = date.value ? 'scheduled' : 'weeks';
-    weeksLabel.classList.toggle('hidden', mode.value !== 'weeks');
-    dateLabel.classList.toggle('hidden', mode.value !== 'scheduled');
-  }
-  mode.addEventListener('change', () => {
-    if (mode.value === 'weeks') {
-      date.value = '';
-    } else {
-      const procedure = document.getElementById('procedure').value;
-      const calculated = new Date(`${procedure}T12:00:00`);
-      calculated.setDate(calculated.getDate() + Number(weeks.value) * 7);
-      date.value = `${calculated.getFullYear()}-${String(calculated.getMonth() + 1).padStart(2, '0')}-${String(calculated.getDate()).padStart(2, '0')}`;
-    }
-    date.dispatchEvent(new Event('change', { bubbles: true }));
-    syncMode();
-  });
-  // Restoring a backup also updates the selection on the next frame.
-  document.getElementById('importFile').addEventListener('change', () => setTimeout(syncMode, 100));
-  syncMode();
+  <section class="section" data-phase="phase1"><div class="phase">Phase 1 · Testing & everyday use</div>
+    <div class="card"><div class="row"><h2>Semen test history</h2><span class="pill">NEW</span></div><p class="lead">Record each sample and what your clinician tells you. The app never interprets results as clearance.</p><ol class="timeline" id="testTimeline"><li><b>First sample planned</b><small>February 4, 2027 · Awaiting collection</small></li></ol><div class="controls"><button class="button" id="newResult">+ Add a test result</button><button class="button secondary" id="newRetest">Schedule repeat test</button></div><div id="testForm" class="hidden"><label for="resultType">Record result</label><select class="input" id="resultType"><option>Awaiting result</option><option>No sperm reported</option><option>Nonmotile sperm reported</option><option>Motile sperm reported</option><option>Repeat requested</option></select><label for="resultNote">Clinician notes</label><textarea class="input" id="resultNote" placeholder="Example: clinician requested another sample"></textarea><button class="button" id="saveResult">Add to test history</button></div><div id="retestForm" class="hidden"><label for="retestDate">Repeat sample date</label><input class="input" type="date" id="retestDate" value="2027-03-04"><button class="button" id="saveRetest">Add repeat appointment</button></div><p class="warning">Contraception status remains “not yet cleared” until you explicitly record confirmation from your clinician.</p></div>
+    <div class="card"><div class="row"><h2>Sample preparation</h2><span class="pill">NEW</span></div><p class="lead">A personalized checklist for your laboratory’s instructions.</p><div id="checklist"><label class="check"><input type="checkbox"><span>Confirm appointment or mail-in kit is ready</span></label><label class="check"><input type="checkbox"><span>Check the lab's collection and abstinence instructions</span></label><label class="check"><input type="checkbox"><span>Confirm sample delivery window and location</span></label><label class="check"><input type="checkbox"><span>Plan how to receive and review results</span></label></div><div class="row" style="margin-top:14px"><span class="mini" id="checkProgress">0 of 4 complete</span><button class="button outline" id="calendarInvite">Download calendar reminder</button></div><p class="mini">The reminder is an .ics calendar file. The checklist does not prescribe a universal abstinence period or transport window.</p></div>
+    <div class="card"><div class="row"><h2>Ejaculation calendar</h2><span class="pill">SAVED</span></div><p class="lead">Select a date to inspect or correct logged entries. The calendar shows the current month.</p><div class="row"><b>Current month</b><span class="chip">On-device log</span></div><div class="calendar" id="ejCalendar"></div><div class="row"><div id="selectedDay" class="mini">Choose a date</div><button id="adjustLog" class="button secondary">Adjust selected</button></div><div class="controls"><button class="button" id="addCount">+ Log an ejaculation</button><button class="button outline" id="undoCount">Undo latest</button></div><p class="mini">Saved total: <strong id="mockCount">0</strong> entries on this device.</p></div>
+  </section>
+
+  <section class="section" data-phase="phase2"><div class="phase">Phase 2 · Recovery & symptoms</div>
+    <div class="card"><div class="row"><h2>Daily symptom check-in</h2><span class="pill">NEW</span></div><p class="lead">A 30-second record you can bring to a follow-up appointment.</p><label for="pain">Pain level: <strong id="painValue">2</strong> / 10</label><input style="width:100%;accent-color:#118a81" id="pain" type="range" min="0" max="10" value="2"><div class="stats"><div><label for="location">Where?</label><select id="location" class="input"><option>Scrotum</option><option>Groin</option><option>Lower abdomen</option><option>Lower back</option><option>Other</option></select></div><div><label for="activity">Activity</label><select id="activity" class="input"><option>Resting</option><option>Light walking</option><option>Normal daily activity</option><option>Exercise</option></select></div></div><label for="symptomNote">Notes</label><textarea id="symptomNote" class="input" placeholder="Describe changes or triggers"></textarea><div class="controls"><button class="button" id="addSymptom">Add mock check-in</button><button class="button secondary" id="copyJournal">Copy symptom summary</button></div><ul class="timeline" id="symptomTimeline"><li><b>Nov 27 · Pain 2/10</b><small>Mild tenderness after walking</small></li><li><b>Nov 25 · Pain 3/10</b><small>Improved with rest</small></li></ul><div class="warning">Seek prompt medical advice for worsening or severe pain, swelling, fever, pus, or other concerning symptoms. This journal is not a diagnostic tool.</div></div>
+    <div class="card"><h2>Recovery timeline</h2><p class="lead">Combine procedure details, symptoms, sample testing, and clinician clearance into one chronological history.</p><ol class="timeline"><li><b>November 12 · Procedure</b><small>Personal procedure date</small></li><li><b>November 25 · Recovery journal</b><small>Symptom notes added</small></li><li><b>February 4 · Sample planned</b><small>Follow your clinician's schedule</small></li><li><b>Clearance</b><small>Not yet confirmed by clinician</small></li></ol></div>
+  </section>
+
+  <section class="section" data-phase="phase3"><div class="phase">Phase 3 · Charts & privacy</div>
+    <div class="card"><div class="row"><h2>Progress insights</h2><span class="pill">NEW</span></div><p class="lead">Weekly counts and milestone history—without predicting sterility.</p><div class="bar-list" id="bars"><div class="barcol"><b>1</b><div style="height:30px"></div><small>Week 1</small></div><div class="barcol"><b>3</b><div style="height:75px"></div><small>Week 2</small></div><div class="barcol"><b>4</b><div style="height:100px"></div><small>Week 3</small></div><div class="barcol"><b>0</b><div style="height:7px"></div><small>Week 4</small></div></div><div class="stats"><div class="tile"><b id="chartTotal">8</b><span>Total logged</span></div><div class="tile"><b>20</b><span>Personal goal</span></div></div><p class="mini">Counts are a personal record, not an indicator of sperm clearance.</p></div>
+    <div class="card"><div class="row"><h2>Privacy & backup</h2><span class="pill">NEW</span></div><p class="lead">Preview choices for a production version.</p><label class="check"><input id="discreet" type="checkbox"><span>Discreet display mode (hide sensitive labels on screen)</span></label><div id="discreetSample" class="tile" style="margin:10px 0">ClearPath · Recovery tracker</div><div class="controls"><button class="button secondary" id="backupMock">Preview backup flow</button><button class="button secondary" id="encryptionMock">Preview encrypted backup</button></div><div class="warning">This prototype stores nothing permanently and does not encrypt or export medical data. Real encrypted backup would require additional implementation and testing. A visual PIN screen alone is not strong encryption.</div></div>
+  </section>
+  <p class="foot">ClearPath · Private on-device tracker · Not medical advice</p>
+</main>
+<script>
+// Version 2 uses a separate storage key; the version 1 record remains intact as a rollback copy.
+window.cpStore=(()=>{
+  const KEY='clearpath-web-v2',OLD='clearpath-web-v1';
+  const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
+  function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
+  let state=defaults();
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),legacy=JSON.parse(localStorage.getItem(OLD)||'null');if(valid(saved))state={...state,...saved};else if(valid(legacy))state={...state,...legacy};}catch{}
+  state.entries=[...new Set(state.entries)].sort();
+  if(!Array.isArray(state.tests))state.tests=[];
+  if(!Array.isArray(state.symptoms))state.symptoms=[];
+  if(!Array.isArray(state.checks))state.checks=[false,false,false,false];
+  if(!state.lab||typeof state.lab!=='object')state.lab={};
+  if(!state.partner||typeof state.partner!=='object')state.partner={};
+  let saveError=false;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));saveError=false;return true;}catch{if(!saveError)alert('ClearPath could not save. Device storage may be full. Export a backup from Settings and reduce large photos.');saveError=true;return false;}}
+  function sampleDate(){if(state.sampleOverride)return state.sampleOverride;const [y,m,d]=state.procedure.split('-').map(Number);const result=new Date(y,m-1,d+Number(state.weeks)*7,12);return `${result.getFullYear()}-${String(result.getMonth()+1).padStart(2,'0')}-${String(result.getDate()).padStart(2,'0')}`;}
+  function dateDiff(a,b){const day=x=>{const [y,m,d]=x.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000;};return Math.round(day(b)-day(a));}
+  function toLocal(iso){const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  function count(date){return state.entries.filter(entry=>toLocal(entry)===date).length;}
+  function exportBackup(){const body=JSON.stringify({app:'ClearPath',version:2,exportedAt:new Date().toISOString(),data:state},null,2);const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`clearpath-backup-${isoDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;Object.assign(state,defaults(),parsed.data);save();return true;}
+  save();return {state,save,valid,today:isoDate,sampleDate,dateDiff,toLocal,count,exportBackup,importBackup};
 })();
 </script>
 <script>
-// Mirror the existing planner calculations into the compact dashboard.
-// No new storage keys are needed, preserving prior local records and backups.
 (() => {
-  const el = id => document.getElementById(id);
-  const format = value => value
-    ? new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-    : 'Not scheduled';
-  function refreshSummary() {
-    // When no separate follow-up date is set, the sample date is the test target.
-    const hasSeparateTest = Boolean(el('testDate').value);
-    const days = hasSeparateTest ? el('testDays').textContent : el('sampleDays').textContent;
-    const targetDate = hasSeparateTest ? format(el('testDate').value) : el('sampleLabel').textContent;
-    if (!hasSeparateTest && el('testDays').textContent !== days) {
-      el('testDays').textContent = days;
+  const $ = id => document.getElementById(id);
+  const views = document.querySelectorAll('[data-view]');
+  function selectView(view) {
+    views.forEach(button => button.classList.toggle('active', button.dataset.view === view));
+    document.querySelectorAll('[data-phase]').forEach(section => section.hidden = view !== 'all' && section.dataset.phase !== view);
+  }
+  views.forEach(button => button.addEventListener('click', () => selectView(button.dataset.view)));
+  const addTimeline = (id, title, text) => {
+    const item = document.createElement('li');
+    const heading = document.createElement('b'); heading.textContent = title;
+    const small = document.createElement('small'); small.textContent = text;
+    item.append(heading,small); $(id).append(item);
+  };
+  $('newResult').onclick = () => { $('testForm').classList.toggle('hidden');$('retestForm').classList.add('hidden'); };
+  $('newRetest').onclick = () => { $('retestForm').classList.toggle('hidden');$('testForm').classList.add('hidden'); };
+  $('saveResult').onclick = () => { addTimeline('testTimeline','Mock result recorded',`${$('resultType').value} · ${$('resultNote').value || 'No notes'}`); $('testForm').classList.add('hidden');$('resultNote').value=''; };
+  $('saveRetest').onclick = () => { if (!$('retestDate').value) return; addTimeline('testTimeline','Repeat sample planned',new Date(`${$('retestDate').value}T12:00:00`).toLocaleDateString()); $('retestForm').classList.add('hidden'); };
+  function updateChecks(){const all=[...document.querySelectorAll('#checklist input')];$('checkProgress').textContent=`${all.filter(x=>x.checked).length} of ${all.length} complete`;}
+  document.querySelectorAll('#checklist input').forEach(input=>input.addEventListener('change',updateChecks));
+  $('calendarInvite').onclick=()=>{
+    const date='20270204',start='20270204T090000',end='20270204T093000';
+    const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClearPath Lab//Preview//EN','BEGIN:VEVENT',`UID:clearpath-lab-${date}@example.invalid`,'DTSTAMP:20261129T120000Z',`DTSTART:${start}`,`DTEND:${end}`,'SUMMARY:Review post-vasectomy semen test instructions','DESCRIPTION:Example reminder only. Verify your real appointment and lab instructions.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const blob=new Blob([text],{type:'text/calendar'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='clearpath-sample-reminder-demo.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
+  const counts={13:1,16:1,18:1,21:1,23:2,25:1,27:1};let selected=27,total=8;
+  const calendar=$('ejCalendar');for(const day of ['S','M','T','W','T','F','S']){const el=document.createElement('span');el.className='weekday';el.textContent=day;calendar.append(el)}
+  for(let i=0;i<30;i++){const el=document.createElement('button');el.className='day';el.type='button';el.textContent=String(i+1);if(counts[i+1]){el.classList.add('has');const dot=document.createElement('span');dot.className='dot';el.append(dot)}el.onclick=()=>{selected=i+1;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`;};calendar.append(el)}
+  function updateCount(){ $('mockCount').textContent=total;if($('loggedTop'))$('loggedTop').textContent=total;if($('remainingTop'))$('remainingTop').textContent=Math.max(0,20-total);$('chartTotal').textContent=total;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`; }
+  $('addCount').onclick=()=>{counts[selected]=(counts[selected]||0)+1;total++;calendar.children[selected+6]?.classList.add('has');updateCount();};
+  $('undoCount').onclick=()=>{if(!counts[selected])return;counts[selected]--;total--;updateCount();};
+  $('adjustLog').onclick=()=>{const value=prompt(`Set example entries for November ${selected}:`,String(counts[selected]||0));if(value===null)return;const number=Number(value);if(!Number.isInteger(number)||number<0||number>20)return alert('Enter a whole number from 0 to 20.');total+=number-(counts[selected]||0);counts[selected]=number;updateCount();};
+  $('pain').oninput=()=>{$('painValue').textContent=$('pain').value;};
+  $('addSymptom').onclick=()=>{addTimeline('symptomTimeline',`Mock check-in · Pain ${$('pain').value}/10`,`${$('location').value} · ${$('activity').value}${$('symptomNote').value?' · '+$('symptomNote').value:''}`);$('symptomNote').value='';};
+  $('copyJournal').onclick=()=>{const text=[...$('symptomTimeline').querySelectorAll('li')].map(li=>li.textContent).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>alert('Demo notes copied.'),()=>alert('Copy unavailable in this browser.'));else alert('Clipboard unavailable in this browser.');};
+  $('discreet').onchange=()=>{$('discreetSample').textContent=$('discreet').checked?'Personal dashboard · Details hidden':'ClearPath · Recovery tracker';};
+  $('backupMock').onclick=()=>alert('Production proposal: export a dated JSON backup and prompt the user to save it in Files. No backup is generated from this demo.');
+  $('encryptionMock').onclick=()=>alert('Production proposal: encrypt backups using a user-supplied passphrase and Web Crypto. This preview does not perform encryption.');
+  window.clearPathDemoCounts=()=>({...counts});
+  window.clearPathSetDemoCounts=next=>{
+    if(!next||typeof next!=='object')return;
+    for(let day=1;day<=30;day++){
+      const n=Number(next[day]||0);
+      if(!Number.isInteger(n)||n<0||n>20)throw new Error('Invalid example log count');
+      counts[day]=n;
+      calendar.children[day+6]?.classList.toggle('has',n>0);
     }
-    el('topTestDays').textContent = days;
-    el('topRemaining').textContent = el('remaining').textContent;
-    const progress = el('goalChip').textContent;
-    el('topLogged').textContent = progress.replace(' / ', ' of ') + ' logged';
-    el('topTestDate').textContent = targetDate;
-    el('summaryTest').textContent = targetDate;
-    el('summarySample').textContent = el('sampleLabel').textContent;
-  }
-  const observer = new MutationObserver(refreshSummary);
-  for (const id of ['testDays', 'sampleDays', 'remaining', 'goalChip', 'sampleLabel']) {
-    observer.observe(el(id), { childList: true, characterData: true, subtree: true });
-  }
-  el('testDate').addEventListener('change', refreshSummary);
-  refreshSummary();
+    total=Object.values(counts).reduce((sum,n)=>sum+n,0);
+    updateCount();
+  };
+  updateCount();
 })();
-</script></body></html>
+</script>
+<script>
+// Reorganize the existing interactive feature demonstrations into five pages.
+// The prototype deliberately never reads or writes the production app's data.
+(() => {
+  const main = document.querySelector('main.wrap');
+  const oldNav = main.querySelector('.nav');
+  const sections = [...main.querySelectorAll('section[data-phase]')];
+  const cards = Object.fromEntries(sections.map((section, index) => [
+    `phase${index + 1}`, [...section.querySelectorAll(':scope > .card')]
+  ]));
+  const hero = main.querySelector('.hero');
+  const notice = main.querySelector('.notice');
+  const foot = main.querySelector('.foot');
+
+  const pageData = [
+    ['home','⌂','Home','The essentials, at a glance'],
+    ['log','☷','Log','Entries, calendar and progress'],
+    ['pace','◷','Pace','Explore personal goals, dates and frequencies'],
+    ['tests','⚗','Tests','Sample preparation, results and retesting'],
+    ['recovery','♡','Recovery','Symptoms and your recovery timeline'],
+    ['partner','💌','Cards','Personalize and share playful partner cards'],
+    ['settings','⚙','Settings','Privacy and personal preferences']
+  ];
+  const pages = document.createElement('div');
+  pages.className = 'app-pages';
+  const pageById = {};
+  for(const [id,icon,title,description] of pageData){
+    const page = document.createElement('section');
+    page.className='app-page'; page.id=`page-${id}`; page.hidden=id!=='home';
+    page.setAttribute('aria-label',title);
+    if(id!=='home'){
+      const heading=document.createElement('h2'); heading.className='page-title';heading.textContent=title;
+      const sub=document.createElement('p');sub.className='page-intro';sub.textContent=description;
+      page.append(heading,sub);
+    }
+    pages.append(page);pageById[id]=page;
+  }
+  pageById.home.append(hero,notice);
+  const nextStepCard=document.createElement('div');nextStepCard.className='card';nextStepCard.id='nextStepCard';
+  nextStepCard.innerHTML=`<div class="row"><h2>What to do next</h2><span class="pill" id="nextStepBadge">Next step</span></div><p class="lead" id="nextStepText">Confirm your lab has the semen-analysis order.</p><button class="button outline" type="button" id="nextStepButton">Open testing checklist</button>`;
+  pageById.home.append(nextStepCard);
+  const abstinenceCard=document.createElement('div');
+  abstinenceCard.className='card';abstinenceCard.id='abstinenceCard';abstinenceCard.hidden=true;
+  abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
+  pageById.home.append(abstinenceCard);
+  const gameCard=document.createElement('div');gameCard.className='card';gameCard.hidden=true;
+  gameCard.innerHTML=`<div class="row"><h2>✨ Your journey badges</h2><span class="pill">Just for fun</span></div><p class="lead">Celebrate what you've logged and organized. These badges are not a measure of sterility or recovery speed.</p><div class="row"><b id="gameScore">0 badges</b><span class="mini">No streaks or deadlines</span></div><div class="game-progress"><div id="gameBar" style="width:0%"></div></div><details style="margin-top:13px"><summary style="cursor:pointer;font-weight:750;color:#196b65">Explore all achievements</summary><div class="badge-shelf" id="gameBadges"></div></details>`;
+  pageById.home.append(gameCard);
+  const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
+  partnerCard.innerHTML=`<div class="row"><h2>💌 Partner card studio</h2><span class="pill">Optional share</span></div>
+    <p class="lead">Explore 105 cards from sweet to shameless. Browse by theme or surprise yourself. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
+    <div id="partnerRecoveryWarning" class="warning hidden">You're still inside the configured post-procedure abstinence period. You can design a card, but sharing and saving are paused until that period ends. Follow your clinician's instructions.</div>
+    <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
+    <label for="partnerCollection">Joke collection</label><select class="input" id="partnerCollection"><option value="all">All themes</option><option value="plumbing">💦 Loads & plumbing</option><option value="hands">✋ Could use a hand</option><option value="office">📋 Office & HR</option><option value="vasectomy">✂️ Vasectomy puns</option><option value="date">💚 Dates & flirting</option></select>
+    <label for="partnerTemplate">Choose a card</label><select class="input" id="partnerTemplate"></select><p class="mini" id="partnerCollectionNote">Browse every card at this level.</p>
+    <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
+    <label class="check"><input id="partnerCustomEnabled" type="checkbox"><span>Write my own message</span></label>
+    <div id="partnerCustomBlock" class="hidden"><label for="partnerCustomText">Custom card wording</label><textarea class="input" id="partnerCustomText" maxlength="260" rows="3" placeholder="Write your own playful note. You can use {left}, {logged}, {goal}, {days}, or {weekly} as optional placeholders."></textarea><p class="mini">You can include emojis. Number placeholders only resolve when you opt in to including stats.</p></div>
+    <label for="partnerBackground">Card background</label><select class="input" id="partnerBackground"><option value="gradient">ClearPath teal gradient</option><option value="roses">Romantic roses (photo)</option><option value="sunset">Sunset coast (photo)</option><option value="after-dark">After-dark neon (photo)</option><option value="custom">My own photo</option></select>
+    <div id="partnerPhotoBlock" class="hidden"><label for="partnerPhoto">Choose a photo on this device</label><input class="input" type="file" accept="image/*" id="partnerPhoto"><p class="mini">The photo stays in your browser while this demo is open. It is not uploaded or stored on GitHub.</p></div>
+    <label class="check"><input id="partnerNumbers" type="checkbox"><span>Include my current counts and pacing in the image</span></label>
+    <div id="partnerStatusBlock" class="hidden"><label for="partnerStatusTone">How should my status sound?</label><select class="input" id="partnerStatusTone"><option value="1">1 · Discreet facts</option><option value="2">2 · Friendly progress</option><option value="3">3 · Flirty challenge</option><option value="4">4 · Dirty joke</option><option value="5">5 · Very raunchy</option></select></div>
+    <p class="mini" id="partnerMetricNote">Numbers are optional and off by default for privacy.</p>
+    <img id="partnerPreview" alt="ClearPath branded graphic reading I'm behind on my progress can you help out" style="display:block;width:100%;max-width:380px;margin:12px auto;border-radius:17px;border:1px solid #bcd9d7;aspect-ratio:1;object-fit:cover">
+    <div class="controls"><button class="button" id="sharePartner" type="button">Share image</button><button class="button outline" id="downloadPartner" type="button">Save image</button></div>
+    <p class="mini">Only share with a willing adult partner. No card promises sterility or recommends a pace; follow recovery and testing instructions. Nothing is sent automatically.</p>`;
+  pageById.partner.append(partnerCard);
+  const paceSnapshot=document.createElement('div');
+  paceSnapshot.className='card';
+  paceSnapshot.innerHTML=`
+    <div class="row"><h2>Pacing snapshot</h2><span class="pill">Personal goal</span></div>
+    <div class="pace-grid">
+      <div class="pace-result"><small>Average per week to goal</small><strong id="homeWeekly">1.3</strong></div>
+      <div class="pace-result"><small>Average per day to goal</small><strong id="homeDaily">0.18</strong></div>
+    </div>
+    <button class="button outline" id="openPace" type="button" style="width:100%">Explore pacing scenarios</button>
+  `;
+  pageById.home.append(paceSnapshot);
+  const homeIntro=document.createElement('div');
+  homeIntro.innerHTML=`
+    <div class="card"><div class="row"><h2>Quick logging</h2><span class="pill">Saved</span></div>
+      <p class="lead">One tap adds a fictional entry. Your real ClearPath records are not changed.</p>
+      <button type="button" class="button home-action" id="homeLog">+ Log ejaculation</button>
+      <p class="mini">Saved total: <strong id="homeCount">0</strong> of 20 logged</p>
+    </div>
+    <div class="card"><h2>Next milestones</h2>
+      <button class="home-shortcut" type="button" data-go="tests"><b>First semen sample · Feb 4</b><small>67 days remaining · Collection checklist and test history</small></button>
+      <button class="home-shortcut" type="button" data-go="log"><b>Review ejaculation history</b><small>Calendar, timestamps and weekly chart</small></button>
+      <button class="home-shortcut" type="button" data-go="recovery"><b>Recovery check-in</b><small>Track discomfort and changes over time</small></button>
+    </div>
+    <div class="warning">Not yet cleared. Continue contraception until your clinician confirms success after semen testing.</div>
+  `;
+  pageById.home.append(homeIntro);
+  pageById.log.append(cards.phase1[2], cards.phase3[0]);
+  const logHistoryCard=document.createElement('div');logHistoryCard.className='card';
+  logHistoryCard.innerHTML=`<h2>Complete ejaculation history</h2><p class="lead">Older entries remain available even when they are outside the current calendar month. You can log a past date or delete an individual entry.</p><label for="pastEntryDate">Log a past date</label><input class="input" type="date" id="pastEntryDate"><button class="button secondary" id="savePastEntry" type="button" style="margin-top:9px">Add past entry</button><details style="margin-top:16px"><summary>View all entries (<span id="historyCount">0</span>)</summary><ul class="timeline" id="logHistory"></ul></details>`;
+  pageById.log.append(logHistoryCard);
+  const paceCard=document.createElement('div');paceCard.className='card';
+  paceCard.innerHTML=`
+    <div class="row"><h2>Personal pacing calculator</h2><span class="pill">What-if scenarios</span></div>
+    <p class="lead">Explore scenarios based on your current settings and actual log. The sliders are what-if calculations; changing the sample-weeks field also saves your sample-planning interval.</p>
+    <label class="pace-slider-label" for="paceGoal"><span>Personal ejaculation goal</span><b id="paceGoalValue">20</b></label>
+    <input class="pace-slider" id="paceGoal" type="range" min="10" max="50" step="1" value="20">
+    <label class="pace-slider-label" for="paceLogged"><span>Already logged in this scenario</span><b id="paceLoggedValue">8</b></label>
+    <input class="pace-slider" id="paceLogged" type="range" min="0" max="50" step="1" value="8">
+    <button type="button" id="paceUseCount" class="button secondary">Use current mock log count</button>
+    <label for="paceSampleWeeks">Sample collection target</label>
+    <select class="input" id="paceSampleWeeks"><option value="8">8 weeks after procedure</option><option value="10">10 weeks after procedure</option><option value="12" selected>12 weeks after procedure</option><option value="14">14 weeks after procedure</option><option value="16">16 weeks after procedure</option></select>
+    <div class="pace-grid">
+      <div class="pace-result"><small>Sample target</small><strong id="paceSampleDate" style="font-size:19px">Feb 4</strong></div>
+      <div class="pace-result"><small>Days remaining</small><strong id="paceDaysLeft">67</strong></div>
+    </div>
+    <div class="pace-grid">
+      <div class="pace-result"><small>Average per day needed for goal</small><strong id="paceRequiredDay">0.18</strong></div>
+      <div class="pace-result"><small>Average per week needed for goal</small><strong id="paceRequiredWeek">1.3</strong></div>
+    </div>
+    <hr class="line">
+    <label for="paceMode">Projection method</label>
+    <select class="input" id="paceMode">
+      <option value="forward">From today forward</option>
+      <option value="week">Account for the current calendar week</option>
+      <option value="history">Based on recent logged activity</option>
+    </select>
+    <p class="pace-note" id="paceModeDescription">A chosen future weekly average, starting today.</p>
+    <div id="paceHistoryOptions" class="hidden"><label for="paceLookback">Historical lookback</label><select class="input" id="paceLookback"><option value="7">Past 7 days</option><option value="14" selected>Past 14 days</option><option value="28">Past 28 days</option></select></div>
+    <div id="paceFrequencyBlock"><label class="pace-slider-label" for="paceFrequency"><span>What if I average this many per week?</span><b id="paceFrequencyValue">2</b></label>
+      <input class="pace-slider" id="paceFrequency" type="range" min="0" max="7" step="0.5" value="2"></div>
+    <div class="pace-callout" id="paceObserved" style="margin:12px 0"></div>
+    <div class="pace-grid">
+      <div class="pace-result"><small>Projected total by sample</small><strong id="paceProjectedTotal">27</strong></div>
+      <div class="pace-result"><small>Projected personal goal date</small><strong id="paceGoalDate" style="font-size:19px">Jan 10</strong></div>
+    </div>
+    <div class="pace-callout" id="paceOutcome" role="status"></div>
+    <h3 style="font-size:17px;margin:22px 0 2px">Compare other weekly averages</h3>
+    <table class="pace-table"><thead><tr><th>Per week</th><th>Projected total</th><th>Goal status</th></tr></thead><tbody id="paceComparisons"></tbody></table>
+    <div class="controls"><button class="button secondary" id="paceReset" type="button">Reset example</button><button class="button outline" id="paceBackHome" type="button">Return Home</button></div>
+    <div class="warning">This is a planning calculator, not a sterility prediction or an instruction to ejaculate at any particular frequency. Follow your clinician's recovery and semen-testing instructions.</div>
+  `;
+  pageById.pace.append(paceCard);
+  pageById.tests.append(cards.phase1[0], cards.phase1[1]);
+  const testJourney=document.createElement('div');testJourney.className='card';
+  testJourney.innerHTML=`<div class="row"><h2>Testing journey</h2><span class="pill" id="journeyStatus">Not scheduled</span></div>
+    <p class="lead">Follow the sample from scheduling through a clinician's clearance decision. Repeating a test never erases earlier records.</p>
+    <label for="journeyStep">Current testing status</label><select class="input" id="journeyStep"><option value="planning">Planning sample</option><option value="scheduled">Sample scheduled</option><option value="submitted">Sample submitted</option><option value="awaiting">Awaiting lab results</option><option value="retest">Retest requested</option><option value="review">Results received, awaiting clinician review</option></select>
+    <label for="journeyDate">Next sample date</label><input class="input" type="date" id="journeyDate" value="2027-02-04">
+    <label for="followupDate">Follow-up appointment date (optional)</label><input class="input" type="date" id="followupDate"><p class="mini">This appointment is separate from the semen sample date.</p>
+    <div class="warning" id="clearanceNotice">Not yet cleared. Continue contraception until your clinician confirms the result.</div>
+    <label class="check"><input type="checkbox" id="clinicianConfirmed"><span>My clinician has explicitly confirmed that I am cleared</span></label>
+    <label for="clearanceDate">Date clinician confirmed clearance</label><input class="input" type="date" id="clearanceDate" value="2027-02-06" disabled>
+    <button type="button" id="recordClearance" class="button secondary" disabled>Record clinician confirmation</button>
+    <p class="mini">Only you can record clinician confirmation. ClearPath never interprets a lab value or count as clearance.</p>`;
+  pageById.tests.prepend(testJourney);
+  const labCard=document.createElement('div');labCard.className='card';
+  labCard.innerHTML=`<h2>Sample-day details</h2><p class="lead">Store the instructions you received from your own testing provider. Requirements differ by lab and test method.</p>
+    <label for="labName">Lab or mail-in provider</label><input class="input" id="labName" placeholder="Example: clinic laboratory">
+    <label for="labContact">Phone, address or website</label><input class="input" id="labContact" placeholder="Contact details">
+    <label for="labOrder">Lab order</label><select class="input" id="labOrder"><option value="unknown">Not confirmed</option><option value="confirmed">Confirmed with provider</option><option value="notneeded">Provider says no order needed</option></select>
+    <label for="labKit">Collection supplies</label><select class="input" id="labKit"><option value="unknown">Not ready</option><option value="ready">Cup / mail-in kit ready</option><option value="onsite">Collect on site</option></select>
+    <label for="labInstructions">Provider-specific instructions</label><textarea class="input" id="labInstructions" placeholder="Collection, timing, storage, transport window, pre-sample abstinence, where to drop off..." rows="3"></textarea>
+    <div class="controls"><button class="button secondary" type="button" id="labReminder">Download sample reminder</button><button class="button outline" type="button" id="labPrint">Copy checklist</button></div>
+    <p class="mini">No universal collection or transportation window is assumed here. Verify instructions directly with the testing provider.</p>`;
+  pageById.tests.insertBefore(labCard,cards.phase1[1]);
+  pageById.recovery.append(...cards.phase2);
+  pageById.settings.append(cards.phase3[1]);
+  const personalCard=document.createElement('div');personalCard.className='card';
+  personalCard.innerHTML=`<h2>Personal settings</h2><p class="lead">Try changing the procedure date or clinician-directed abstinence period. The Home stage updates immediately; this demo does not save settings.</p>
+    <label for="demoProcedure">Procedure date</label><input class="input" type="date" id="demoProcedure" value="2026-11-12">
+    <label for="demoAbstinence">Days to abstain from ejaculation after the procedure</label><input class="input" type="number" min="0" max="60" step="1" value="7" id="demoAbstinence">
+    <p class="mini">Enter the number of full days your clinician recommended. This is separate from any pre-sample collection instructions.</p>
+    <div class="controls"><button class="button secondary" type="button" id="demoEarly">Preview abstinence stage</button><button class="button outline" type="button" id="demoLater">Preview later stage</button></div>
+    <label for="demoGoal">Personal ejaculation goal</label><input class="input" type="number" min="1" max="500" value="20" id="demoGoal">
+    <label for="sampleOverrideLive">Override sample date (optional)</label><input class="input" type="date" id="sampleOverrideLive"><p class="mini">Leave blank to use the procedure date plus the selected number of weeks.</p>
+    <label for="generalNotes">Personal notes</label><textarea class="input" id="generalNotes" maxlength="10000" placeholder="Private notes from your earlier tracker"></textarea>
+    <label for="demoPhoto">Custom dashboard photo</label><input class="input" type="file" accept="image/*" id="demoPhoto">
+    <button class="button outline" id="removeDashboardPhoto" type="button" style="margin-top:9px">Remove dashboard photo</button>
+    <p class="mini">Settings are visual examples only and are not saved in this prototype.</p>`;
+  pageById.settings.prepend(personalCard);
+  const gameSetting=document.createElement('div');gameSetting.className='card';
+  gameSetting.innerHTML=`<h2>🎮 Optional journey mode</h2><p class="lead">A lighter, playful layer on your existing dashboard. Off by default.</p>
+    <label class="check"><input type="checkbox" id="gameEnabled"><span>Enable achievement badges on Home</span></label>
+    <p class="mini">There are no daily streaks, penalties or rewards for rushing recovery or ejaculating more frequently. Lab clearance is never unlocked by a badge.</p>`;
+  const dataCard=document.createElement('div');dataCard.className='card';
+  dataCard.innerHTML=`<h2>Data backup & restore</h2><p class="lead">Download an on-device backup and restore it later. This contains your actual ClearPath records.</p>
+    <div class="controls"><button type="button" class="button secondary" id="exportDemo">Export demo JSON</button><button type="button" class="button outline" id="importDemoButton">Restore demo JSON</button></div>
+    <input class="hidden" type="file" accept="application/json,.json" id="importDemoFile">
+    <div class="warning">Demo exports are unencrypted. Do not enter real health details here or treat this as a secure medical backup.</div>`;
+  pageById.settings.append(dataCard);
+  pageById.settings.insertBefore(gameSetting,dataCard);
+  const partnerSetting=document.createElement('div');partnerSetting.className='card';
+  partnerSetting.innerHTML=`<h2>💌 Partner Card Studio</h2><p class="lead">Add a separate Cards tab for customizable partner images. This feature is completely optional and independent of Journey Mode.</p>
+    <label class="check"><input type="checkbox" id="partnerStudioEnabled"><span>Enable Partner Card Studio tab</span></label>
+    <p class="mini">Off by default. No card is sent without choosing Share yourself. Avoid sharing or encouraging sexual activity during the initial recovery period.</p>`;
+  pageById.settings.insertBefore(partnerSetting,gameSetting);
+
+  main.insertBefore(pages,foot);
+  oldNav.remove();sections.forEach(section=>section.remove());
+  const nav=document.createElement('nav');nav.className='bottom-nav';nav.setAttribute('aria-label','ClearPath sections');
+  for(const [id,icon,title] of pageData){const button=document.createElement('button');button.type='button';button.dataset.page=id;button.innerHTML=`<span class="symbol" aria-hidden="true">${icon}</span><span>${title}</span>`;nav.append(button)}
+  nav.querySelector('[data-page="partner"]').hidden=true;
+  document.body.append(nav);
+  function openPage(id){
+    if(id==='partner'&&!document.getElementById('partnerStudioEnabled').checked)id='home';
+    for(const [key,page] of Object.entries(pageById))page.hidden=key!==id;
+    nav.querySelectorAll('button').forEach(button=>{
+      const active=button.dataset.page===id;button.classList.toggle('active',active);
+      if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    });
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  nav.addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(button)openPage(button.dataset.page)});
+  pageById.home.addEventListener('click',event=>{const button=event.target.closest('button[data-go]');if(button)openPage(button.dataset.go)});
+  document.getElementById('homeLog').onclick=()=>{
+    document.getElementById('addCount').click();
+    document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;
+  };
+  // Also keep Home's demonstration total in step with Log page actions.
+  const countObserver=new MutationObserver(()=>{document.getElementById('homeCount').textContent=document.getElementById('mockCount').textContent;updateHomeStage();renderGame();});
+  countObserver.observe(document.getElementById('mockCount'),{childList:true});
+
+  const paceFields=['paceGoal','paceLogged','paceSampleWeeks','paceFrequency','paceMode','paceLookback'];
+  const paceEl=id=>document.getElementById(id);
+  const paceToday=new Date();paceToday.setHours(12,0,0,0);
+  function dateDay(value){const [year,month,day]=value.split('-').map(Number);return Date.UTC(year,month-1,day)/86400000;}
+  function updateHomeStage(){
+    const procedure=paceEl('demoProcedure').value;
+    const procedureDay=procedure&&/^\d{4}-\d{2}-\d{2}$/.test(procedure)?dateDay(procedure):NaN;
+    const current=new Date(),today=Date.UTC(current.getFullYear(),current.getMonth(),current.getDate())/86400000;
+    const days=Number.isFinite(procedureDay)?Math.max(0,today-procedureDay):0;
+    const abstinence=Math.max(0,Math.min(60,Math.trunc(Number(paceEl('demoAbstinence').value)||0)));
+    const remaining=Math.max(0,abstinence-days),waiting=remaining>0;
+    const formatted=procedure?new Date(`${procedure}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Choose a date';
+    const sampleValue=paceEl('journeyDate').value;
+    const sampleDays=sampleValue?Math.max(0,dateDay(sampleValue)-today):0;
+    const sampleText=sampleValue?new Date(`${sampleValue}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Choose a sample date';
+    hero.querySelector(':scope > .eyebrow').textContent=waiting?'Initial recovery period':'Your recovery timeline';
+    const count=Number(paceEl('mockCount').textContent),goal=Number(paceEl('demoGoal').value)||20;
+    hero.querySelector('.hero-grid').innerHTML=waiting
+      ?`<div><div class="eyebrow">Days since procedure</div><strong>${days}</strong><div class="mini" style="color:#c4e2df">${formatted}</div></div><div><div class="eyebrow">Abstinence days left</div><strong>${remaining}</strong><div class="mini" style="color:#c4e2df">${abstinence}-day plan</div></div>`
+      :`<div><div class="eyebrow">Days until test</div><strong>${sampleDays}</strong><div class="mini" style="color:#c4e2df">${sampleText}</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">${Math.max(0,goal-count)}</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">${count}</span> of ${goal} logged</div></div>`;
+    hero.querySelector('.hero-footer').replaceChildren();
+    hero.querySelector('.hero-footer').append(waiting?'Follow your clinician’s instructions':`${days} days since procedure`);
+    const footerSmall=document.createElement('small');footerSmall.textContent=waiting?'Before resuming ejaculation':formatted;
+    hero.querySelector('.hero-footer').append(footerSmall);
+    abstinenceCard.hidden=!waiting;paceSnapshot.hidden=waiting;homeIntro.hidden=waiting;
+    const firstShortcut=homeIntro.querySelector('button[data-go="tests"]');
+    firstShortcut.querySelector('b').textContent=`Next semen sample · ${sampleText}`;
+    firstShortcut.querySelector('small').textContent=`${sampleDays} days remaining · Collection checklist and test history`;
+  }
+  ['demoProcedure','demoAbstinence','demoGoal'].forEach(id=>paceEl(id).addEventListener('input',updateHomeStage));
+  paceEl('demoEarly').onclick=()=>{alert('The recovery stage is determined by your saved procedure date and abstinence days.');};
+  paceEl('demoLater').onclick=()=>{openPage('home');};
+  function paceSample(){const [y,m,d]=paceEl('demoProcedure').value.split('-').map(Number);return new Date(y,m-1,d+Number(paceEl('paceSampleWeeks').value)*7,12);}
+  function dateDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
+  function formatDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  function demoCountInRange(first,last){
+    let total=0;
+    for(let n=first;n<=last;n++){const d=new Date(paceToday);d.setDate(d.getDate()+n);const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;total+=window.cpStore.count(date);}
+    return total;
+  }
+  function effectiveWeeklyRate(){
+    const lookback=Number(paceEl('paceLookback').value);
+    return demoCountInRange(-lookback+1,0)*7/lookback;
+  }
+  function futureAdditions(rate,days,method){
+    if(days<=0||rate<=0)return 0;
+    if(method!=='week')return Math.floor(rate*days/7);
+    const daysToSunday=7-((paceToday.getDay()+6)%7),currentWeekRemaining=Math.min(days,daysToSunday);
+    const currentWeekLogged=demoCountInRange(-((paceToday.getDay()+6)%7),0);
+    const currentWeekExtra=Math.min(Math.max(0,rate-currentWeekLogged),rate*currentWeekRemaining/7);
+    return Math.floor(currentWeekExtra+rate*Math.max(0,days-currentWeekRemaining)/7);
+  }
+  function updateHomePace(){
+    const days=Math.max(0,dateDiff(paceToday,new Date(`${paceEl('journeyDate').value||window.cpStore.sampleDate()}T12:00:00`)));
+    const count=Number(paceEl('mockCount').textContent);
+    const goal=Number(paceEl('demoGoal').value)||20;
+    const remaining=Math.max(0,goal-count);
+    paceEl('homeWeekly').textContent=days>0?(remaining*7/days).toFixed(1):'—';
+    paceEl('homeDaily').textContent=days>0?(remaining/days).toFixed(2):'—';
+  }
+  function updatePace(){
+    const goal=Number(paceEl('paceGoal').value),logged=Number(paceEl('paceLogged').value);
+    const mode=paceEl('paceMode').value;
+    const frequency=mode==='history'?effectiveWeeklyRate():Number(paceEl('paceFrequency').value),sample=paceSample();
+    const days=Math.max(0,dateDiff(paceToday,sample)),remaining=Math.max(0,goal-logged);
+    const projectedAdditional=futureAdditions(frequency,days,mode);
+    const predicted=logged+projectedAdditional;
+    const goalDays=remaining===0?0:frequency>0&&mode==='week'
+      ?(1+Math.ceil(Math.max(0,remaining-futureAdditions(frequency,1,'week'))*7/frequency))
+      :frequency>0?Math.ceil(remaining*7/frequency):Infinity;
+    const goalDate=remaining===0?'Already met':Number.isFinite(goalDays)?formatDate(new Date(paceToday.getFullYear(),paceToday.getMonth(),paceToday.getDate()+goalDays,12)):'No projection';
+    paceEl('paceGoalValue').textContent=goal;
+    paceEl('paceLoggedValue').textContent=logged;
+    paceEl('paceFrequencyValue').textContent=paceEl('paceFrequency').value;
+    paceEl('paceFrequencyBlock').classList.toggle('hidden',mode==='history');
+    paceEl('paceHistoryOptions').classList.toggle('hidden',mode!=='history');
+    const weekday=(paceToday.getDay()+6)%7,weeklyCount=demoCountInRange(-weekday,0),lookback=Number(paceEl('paceLookback').value);
+    paceEl('paceModeDescription').textContent=mode==='forward'
+      ?'Projects from today using your selected future weekly average.'
+      :mode==='week'
+      ?'Accounts for entries already logged Monday through Sunday this week, then models future weeks.'
+      :`Uses the ${lookback}-day average from your saved Log calendar, then projects that rate forward.`;
+    paceEl('paceObserved').textContent=mode==='week'
+      ?`Current week: ${weeklyCount} entries already logged since Monday.`
+      :mode==='history'
+      ?`Recent activity: ${demoCountInRange(-lookback+1,0)} entries in ${lookback} days = ${frequency.toFixed(2)} per week.`
+      :`Hypothetical forward rate: ${frequency} per week, beginning today.`;
+    paceEl('paceSampleDate').textContent=formatDate(sample);
+    paceEl('paceDaysLeft').textContent=days;
+    paceEl('paceRequiredDay').textContent=days>0?(remaining/days).toFixed(2):'—';
+    paceEl('paceRequiredWeek').textContent=days>0?(remaining*7/days).toFixed(1):'—';
+    paceEl('paceProjectedTotal').textContent=predicted;
+    paceEl('paceGoalDate').textContent=goalDate;
+    paceEl('paceOutcome').textContent=predicted>=goal
+      ?`Using the ${mode==='history'?'observed':'selected'} rate of ${frequency.toFixed(2)} per week, the modeled count reaches your personal goal by the target date.`
+      :`Using the ${mode==='history'?'observed':'selected'} rate of ${frequency.toFixed(2)} per week, the modeled count is ${goal-predicted} below your personal goal on the target date.`;
+    const body=paceEl('paceComparisons');body.replaceChildren();
+    for(const weekly of [1,2,3,4]){
+      const projected=logged+futureAdditions(weekly,days,mode==='week'?'week':'forward'),row=document.createElement('tr');
+      for(const value of [String(weekly),String(projected),projected>=goal?'Goal reached':'Below goal']){
+        const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+      }
+      body.append(row);
+    }
+    updateHomePace();
+  }
+  paceFields.forEach(id=>paceEl(id).addEventListener('input',updatePace));
+  paceEl('paceUseCount').onclick=()=>{paceEl('paceLogged').value=Math.min(500,Number(paceEl('mockCount').textContent));updatePace();};
+  paceEl('paceReset').onclick=()=>{
+    paceEl('paceGoal').value=20;paceEl('paceLogged').value=8;
+    paceEl('paceSampleWeeks').value=12;paceEl('paceFrequency').value=2;
+    paceEl('paceMode').value='forward';paceEl('paceLookback').value=14;updatePace();
+  };
+  paceEl('openPace').onclick=()=>openPage('pace');
+  paceEl('paceBackHome').onclick=()=>openPage('home');
+  countObserver.observe(paceEl('mockCount'),{characterData:true,subtree:true});
+  paceEl('addCount').addEventListener('click',updateHomePace);
+  paceEl('undoCount').addEventListener('click',updateHomePace);
+  paceEl('adjustLog').addEventListener('click',()=>setTimeout(updateHomePace,0));
+  paceEl('addCount').addEventListener('click',updatePace);
+  paceEl('undoCount').addEventListener('click',updatePace);
+  paceEl('adjustLog').addEventListener('click',()=>setTimeout(updatePace,0));
+  updatePace();
+  updateHomeStage();
+
+  // Provider-facing symptom report: printing supports Save as PDF on iPhone.
+  // Only symptom entries are included, never the ejaculation log or other pages.
+  const reportButton=document.createElement('button');
+  reportButton.type='button';reportButton.className='button outline';
+  reportButton.textContent='Export Medical Report (PDF)';
+  document.getElementById('copyJournal').textContent='Copy for Message';
+  const journalButtons=document.getElementById('copyJournal').closest('.controls');
+  journalButtons.append(reportButton);
+  const report=document.createElement('section');
+  report.id='symptomReport';report.setAttribute('aria-label','Printable symptom report');
+  document.body.append(report);
+  reportButton.addEventListener('click',()=>{
+    report.replaceChildren();
+    const title=document.createElement('h1');title.textContent='ClearPath — Symptom History';
+    const subtitle=document.createElement('div');subtitle.className='report-sub';
+    subtitle.textContent=`Generated ${new Date().toLocaleDateString()} · Procedure date: ${demo('demoProcedure').value}`;
+    const table=document.createElement('table');
+    const head=document.createElement('thead');
+    const headerRow=document.createElement('tr');
+    for(const label of ['Entry','Symptoms and notes']){
+      const cell=document.createElement('th');cell.textContent=label;headerRow.append(cell);
+    }
+    head.append(headerRow);table.append(head);
+    const body=document.createElement('tbody');
+    for(const item of document.querySelectorAll('#symptomTimeline li')){
+      const row=document.createElement('tr');
+      const date=document.createElement('td');date.textContent=item.querySelector('b')?.textContent||'';
+      const note=document.createElement('td');note.textContent=item.querySelector('small')?.textContent||'';
+      row.append(date,note);body.append(row);
+    }
+    table.append(body);
+    const foot=document.createElement('p');foot.className='report-note';
+    foot.textContent='Patient-reported observations only. This is not a clinical diagnosis or medical clearance.';
+    report.append(title,subtitle,table,foot);
+    window.print();
+  });
+  // Journey and logistics are intentionally session-only demonstration data.
+  let confirmedClearance=window.cpStore.state.cleared;
+  const demo=id=>document.getElementById(id);
+  function updateJourney(){
+    updateHomeStage();
+    const step=demo('journeyStep').value;
+    const names={planning:'Planning',scheduled:'Scheduled',submitted:'Submitted',awaiting:'Awaiting results',retest:'Retest needed',review:'Provider review'};
+    demo('journeyStatus').textContent=confirmedClearance?'Clinician-confirmed clear':names[step];
+    demo('clearanceNotice').textContent=confirmedClearance
+      ?`Clinician confirmation recorded for ${demo('clearanceDate').value||'the selected date'}. This is a record of your confirmation, not a clinical determination by the app.`
+      :'Not yet cleared. Continue contraception until your clinician confirms the result.';
+    const current=new Date(),early=Date.UTC(current.getFullYear(),current.getMonth(),current.getDate())/86400000-dateDay(demo('demoProcedure').value)<Number(demo('demoAbstinence').value);
+    nextStepCard.hidden=early||confirmedClearance;
+    if(confirmedClearance){demo('nextStepText').textContent='Clinician confirmation recorded.';return;}
+    let headline='Confirm your lab order',details='Before sample day, verify the lab can perform your test and has the necessary order.';
+    if(demo('labOrder').value!=='unknown'){
+      headline=step==='planning'?'Schedule your semen sample':step==='retest'?'Arrange the repeat test':step==='scheduled'?'Prepare your sample':step==='submitted'||step==='awaiting'?'Await and review your results':'Review your results with your clinician';
+      details=step==='scheduled'?'Review collection instructions, supplies, and transport requirements.':step==='retest'?'Follow your clinician’s new sampling instructions and date.':'Your testing checklist and results are available on the Tests tab.';
+    }
+    demo('nextStepBadge').textContent=headline;
+    demo('nextStepText').textContent=details;
+    renderGame();
+  }
+  function renderGame(){
+    const enabled=demo('gameEnabled').checked;
+    gameCard.hidden=!enabled;
+    if(demo('partnerStudioEnabled').checked)renderPartner();
+    if(!enabled)return;
+    const count=Number(demo('mockCount').textContent),goal=Math.max(1,Number(demo('demoGoal').value)||20);
+    const recovered=window.cpStore.dateDiff(window.cpStore.state.procedure,window.cpStore.today())>=Number(demo('demoAbstinence').value);
+    const checks=[...document.querySelectorAll('#checklist input')];
+    const badges=[
+      ['🌿','Recovery note','A symptom check-in recorded',demo('symptomTimeline').children.length>0],
+      ...[1,3,5,10,15,20,25,30,50].map((target,index)=>[
+        ['📝','🌱','⭐','🌟','🚀','🎯','🏅','🏆','👑'][index],
+        target===1?'First entry':`${target} logged`,
+        `${target} personal tracking ${target===1?'entry':'entries'} recorded`,
+        recovered&&count>=target
+      ]),
+      ['🧭','Halfway marker','Half of your personal count goal',recovered&&count>=Math.ceil(goal/2)],
+      ['🏁','Count goal logged','Personal target tracked (not clearance)',recovered&&count>=goal],
+      ['🧰','Sample prepared','All four checklist items completed',checks.length===4&&checks.every(input=>input.checked)],
+      ['📬','Sample submitted','Your testing status was updated',['submitted','awaiting','review'].includes(demo('journeyStep').value)]
+    ];
+    demo('gameScore').textContent=`${badges.filter(item=>item[3]).length} of ${badges.length} badges`;
+    demo('gameBar').style.width=`${100*badges.filter(item=>item[3]).length/badges.length}%`;
+    demo('gameBadges').replaceChildren();
+    for(const [symbol,title,detail,unlocked] of badges){
+      const tile=document.createElement('div');tile.className='achievement'+(unlocked?'':' locked');
+      const emblem=document.createElement('span');emblem.className='symbol';emblem.textContent=unlocked?symbol:'🔒';
+      const heading=document.createElement('b');heading.textContent=title;
+      const description=document.createElement('small');description.textContent=detail;
+      tile.append(emblem,heading,description);demo('gameBadges').append(tile);
+    }
+  }
+  demo('gameEnabled').addEventListener('change',renderGame);
+  demo('demoGoal').addEventListener('input',renderGame);
+  demo('demoProcedure').addEventListener('input',renderGame);
+  demo('demoAbstinence').addEventListener('input',renderGame);
+  demo('checklist').addEventListener('change',renderGame);
+  demo('addSymptom').addEventListener('click',renderGame);
+  const cardCopy={
+    1:[
+      ['A little nudge','I’m behind on my progress. Can you help out? 💚','I have {left} to go. Want to be my favorite teammate? 💚'],
+      ['Teamwork','Some goals are better together. Want to be on my team?','{logged} down, {left} to go. Teamwork makes the dream work.'],
+      ['Date night','Can we pencil in some quality time? No pressure, just us.','My planner says {weekly} per week. I vote for some quality time together.'],
+      ['Tiny print','The fine print says I should flirt with you more. 💚','My tracker has {left} to go. The fine print says I should flirt with you more.'],
+      ['Friendly reminder','Just a reminder: I really like spending time with you.','{days} days to my test. You’re still my favorite date.'],
+      ['Little celebration','Every tiny milestone deserves a celebration together.','{logged} logged! Shall we celebrate a little milestone together?'],
+      ['Weekend plans','I’ve got an idea for a cozy weekend in.','This week’s plan says {weekly}. My favorite plan is time with you.'],
+      ['Cheering section','I could use my favorite person in the cheering section.','{left} left on my personal goal. Will you cheer me on?'],
+      ['Lend a hand','I could use a hand with my progress. Yours is my favorite. ✋💚','{left} to go. Could you lend me a hand? ✋💚'],
+      ['Terms of endearment','I read the terms and conditions. Apparently, I owe you a kiss.','{logged} logged, {left} left. Clause 1: you are owed a kiss.'],
+      ['Checkpoint coffee','My next checkpoint could use coffee and your company. ☕','{left} to go. Coffee and a hug would make this checkpoint nicer.'],
+      ['Favorite teammate','You’re my favorite part of every progress report. 🥰','{logged}/{goal} logged. You remain my favorite teammate.'],
+      ['Five-star review','Review of my favorite person: five stars, would cuddle again. ⭐','{logged} logged. Your cuddle-support rating remains five stars. ⭐'],
+      ['A little encouragement','I could use an encouraging text from my favorite human. 💬','{days} days until the test. Send me a little encouragement? 💚'],
+      ['Team huddle','Quick team huddle? I’ve got a cuddle-shaped idea. 🤗','Goal {goal}, current {logged}. Team huddle and a cuddle?']
+    ],
+    2:[
+      ['Extra credit','My recovery homework could use a study buddy. 😉','{left} more on the tracker. Want to help with my extra credit? 😉'],
+      ['Calendar invite','Are you free for some very private teamwork?','{days} days till testing. Want to help make my calendar more interesting?'],
+      ['Co-op mode','I’ve unlocked the co-op version of this challenge. Interested?','I’m at {logged}/{goal}. Co-op mode unlocked. Interested?'],
+      ['VIP invitation','One exclusive invitation to some private fun. RSVP optional. 😉','{left} to go. One VIP invitation for some private fun. 😉'],
+      ['Bonus round','I may have found a bonus level we can play together.','{logged} points on the board. Want to unlock a bonus round?'],
+      ['Optional workout','My fitness tracker is getting suspiciously personal. Want to laugh about it?','My planner says {weekly}/week. The fitness tracker has questions. 😉'],
+      ['Schedule conflict','My calendar says progress. My heart says date night.','{days} days to the test. Let’s schedule something more fun.'],
+      ['Extra motivation','A little flirting would be excellent motivation right now.','{left} left. A little flirting might improve morale.'],
+      ['Could use a hand','I could use a hand… and I know exactly whose. 😉✋','My tracker says {left} left. Could use a hand… yours? 😉✋'],
+      ['Out-of-office','My dignity is out of office. My flirting department is not. 😉','{left} left. Dignity: out of office. Flirting department: open. 😉'],
+      ['Flirt alert','Breaking news: your partner is officially in a flirty mood. 🚨😉','{left} left on the tracker. Flirt alert: morale could use a boost.'],
+      ['Special appointment','Could I book an exclusive appointment with my favorite person? 💌','{days} days to test. Can I book a special appointment before then?'],
+      ['Secret mission','Your mission, if you choose to accept it: make me blush. 🕵️','{left} to go. Secret mission: make the tracker blush.'],
+      ['Private screening','Two tickets to a very private screening. The movie is optional. 🍿','My plan says {weekly}/week. Movie night? The movie is optional. 🍿'],
+      ['Cute consultant','Looking for an adorable consultant with flexible evening hours.','I’ve logged {logged}. Consultant needed for fun evening planning.']
+    ],
+    3:[
+      ['Hands-on learning','Apparently this assignment is very hands-on. Want in? 😏','I’ve got {left} to go. This assignment is very hands-on. 😏'],
+      ['Productivity boost','My productivity needs a little bedroom-based consulting.','Goal: {goal}. Logged: {logged}. Seeking a bedroom productivity consultant.'],
+      ['Quality assurance','ClearPath needs a volunteer for after-hours quality assurance.','At {weekly} a week, I may need some after-hours quality assurance.'],
+      ['Vas deferens','I tried to write a mature vasectomy joke. It made no vas deferens. 😏','{left} left. My vasectomy jokes still make no vas deferens.'],
+      ['Bedroom forecast','Tonight’s forecast: a strong chance of very good company.','{weekly} per week on the tracker. Bedroom forecast looks promising.'],
+      ['After-hours support','Is after-hours support included in this relationship?','{logged}/{goal} so far. I may need some after-hours support.'],
+      ['Hands-on workshop','The next workshop is definitely not a webinar. 😏','I’ve got {left} to go. Care to join a hands-on workshop?'],
+      ['Mission control','Mission control requests a very attractive co-pilot.','{days} days until sample day. Mission control requests a co-pilot.'],
+      ['Helping hand wanted','I need a helping hand with a very private project. ✋😏','{left} left to go. This is an official request for a helping hand. ✋😏'],
+      ['Technical support','My downstairs software keeps opening a flirtation pop-up. 😏','{left} left. Technical support says the flirting pop-up is a feature.'],
+      ['Bedroom board meeting','Calling an emergency board meeting. Dress code: optional. 😏','{left} left. Emergency bedroom board meeting requested.'],
+      ['Performance incentive','I respond very well to positive reinforcement. Especially yours. 😉','{weekly} per week on the planner. Positive reinforcement welcomed.'],
+      ['After dark','Tonight’s agenda is looking increasingly interesting. 🌙','{days} days until test. Let’s make a more interesting evening agenda.'],
+      ['Plot twist','The plot twist is that my recovery spreadsheet became a dating app for two.','{logged}/{goal} logged. Plot twist: this spreadsheet is flirting with you.'],
+      ['Progress with benefits','This tracker has surprisingly attractive employee benefits. 😉','{left} to go. Apparently this project comes with very good benefits.'],
+      ['Plumbing inspection','The plumber says my pipes need regular attention. I think he meant the sink. 😏','{left} entries left. Can we schedule a very unofficial plumbing inspection?'],
+      ['Load balancing','My productivity app recommends better load balancing. I have questions. 😉','{weekly}/week is the plan. Who knew load balancing could sound so flirty?'],
+      ['Flow report','Good news: the flow chart is working. Bad news: it is extremely suggestive.','{logged}/{goal} logged. My flow chart has become deeply unprofessional.'],
+      ['Pipe dream','I had a pipe dream about you. The plumber refuses to comment. 🔧','{left} to go. The plumbing department says you are my pipe dream.'],
+      ['Maintenance window','There is an opening in my maintenance schedule. No tools required. 😉','{days} days until test. Interested in a private maintenance window?']
+    ],
+    4:[
+      ['Balls & spreadsheets','My balls have a spreadsheet. Yes, this is your invitation. 😈','My balls have a spreadsheet: {left} left. Care to audit my performance? 😈'],
+      ['Performance review','My annual review has one finding: insufficient making out. 😈','The tracker has {left} entries left. My review recommends more making out.'],
+      ['Backlog','There’s a backlog downstairs. Are you accepting special projects?','The downstairs backlog is {left} loads deep. Accepting special-project volunteers.'],
+      ['Release notes','Version 2.0: fixed the plumbing. Still beta-testing the flirting. 😈','Release notes: {left} log entries to go. Flirting module: working overtime. 😈'],
+      ['Hotline','The downstairs department has opened a private hotline.','My progress hotline reports {left} unfinished jobs. Operators standing by?'],
+      ['Risk assessment','The bedroom risk assessment says we should probably kiss first.','{left} to go. A thorough bedroom risk assessment is overdue.'],
+      ['Factory notice','The baby-making factory had maintenance. The gift shop remains open. 😈','Factory notice: {left} entries left to log. Gift shop: open by invitation. 😈'],
+      ['Compliance review','I’m overdue for a very inappropriate compliance review.','Tracker says {logged}/{goal}. Time for a very inappropriate compliance review.'],
+      ['Government form','Form 69-B: Request for Consensual Mischief. Signature optional. 😈','Form 69-B lists {left} outstanding items. Participation entirely voluntary. 😈'],
+      ['Hands tied','My hands are tied… unless you want to volunteer yours. 😉💦','{weekly} per week is the target. My hands are tied. Are yours available? 😈'],
+      ['Spreadsheet after dark','My spreadsheet has conditional formatting. The condition is you flirting back. 📊😈','{logged}/{goal} tracked. Conditional formatting says: flirt responsibly. 😈'],
+      ['Bedroom help desk','The bedroom help desk has one open ticket. You are the preferred technician.','Ticket #{left}: requesting hands-on bedroom assistance.'],
+      ['Unscheduled maintenance','The downstairs machinery could use some unscheduled maintenance. 🔧','{left} tasks remain. The downstairs machinery requests maintenance.'],
+      ['Audit findings','Finding: not enough date nights. Corrective action: you and me.','Finding: {left} outstanding. Corrective action: some very private teamwork.'],
+      ['Late-night shift','Offering one extremely cushy late-night shift. Uniform optional.','{weekly}/week on the plan. Late-night shift is open. Uniform optional.'],
+      ['Load capacity','My load capacity report says there is room for improvement. 😈','{left} loads left on the sheet. Load capacity assessment: ongoing. 😈'],
+      ['Pipe clearance','The pipes are not going to clear themselves. Well, technically they could. 😏','{left} left. The pipe-clearance committee welcomes amusing proposals.'],
+      ['Drainage department','The drainage department called. Apparently I am behind on my discharge paperwork. 💦','{left} entries outstanding. The drainage department has flagged my paperwork. 😈'],
+      ['Clogged calendar','My pipes are fine. It is my calendar that needs unclogging. 😈','{weekly}/week on the plan. Can we unclog a little private calendar time?'],
+      ['Pressure release','The plumber recommended relieving pressure. I immediately thought of you.','{left} left. Pressure-release plan: flirt first, improvise later. 😈'],
+      ['Load forecast','Tonight’s forecast: scattered flirting with a chance of heavy loads. 💦','{left} loads remain. The extended forecast is looking wonderfully inappropriate.'],
+      ['Preventive maintenance','Who knew preventive maintenance would involve this many dirty jokes? 🔧','{logged}/{goal} logged. Preventive maintenance has become a suspiciously fun project.'],
+      ['Pipe inspection notice','NOTICE: A very cheeky pipe inspection has been requested. Access by invitation only.','{left} left. Pipe inspection request pending your enthusiastic approval. 😈'],
+      ['Work order 69','Work order 69: clear the pipes, then pretend this is a normal household chore.','Work order 69: {left} remaining. The household maintenance budget is blushing.'],
+      ['Plumbing invoice','The plumber charged extra for laughing at my load-management spreadsheet.','{weekly}/week on my load schedule. Apparently that is not standard plumbing terminology.']
+    ],
+    5:[
+      ['After-dark audit','The auditor found excessive paperwork and insufficient pants. 😈','Audit finding: {left} entries remaining. Proposed remedy: fewer pants, if mutually approved. 😈'],
+      ['Overtime request','I filed for overtime in the bedroom. HR asked me to stop calling it a load-bearing role.','{left} ejaculations left on the goal. HR has concerns about my overtime proposal. 😈'],
+      ['Pipeline incident','The plumbing department has filed a report titled: Unexpected Enthusiasm. 💦','Planner target: {weekly}/week. Plumbing department requests a private debrief. 😈'],
+      ['Unholy spreadsheet','I made a spreadsheet about orgasms. Please come corrupt the data.','{logged}/{goal} orgasms entered. Come help me make this spreadsheet indecent.'],
+      ['Dirty desk job','I’ve got an outrageously inappropriate desk job, but the office is the bedroom.','The bedroom department has {left} jobs open. Interested in a dirty desk job?'],
+      ['Shameless request','I have exhausted my supply of subtlety. Would you care to be wildly inappropriate together?','{left} ejaculations on my personal goal remain. Subtlety has left the chat. 😈'],
+      ['Load management','I’m taking load management way too literally. Want to laugh about it in bed?','{left} loads left in the tracker. My load management consultant is you. 😈'],
+      ['Explicitly optional','My incredibly indecent proposal comes with one very sexy clause: only if you want to. 😈','{left} left on my goal. My scandalous proposal is strictly opt-in. 😈'],
+      ['Hand required','I could use a hand with this cheeky little assignment. Preferably yours. ✋💦😈','{left} loads left. Could use a hand. Your application has been preapproved. ✋💦'],
+      ['Adult supervision','My group project needs adult supervision. Unfortunately, we are the adults. 💦😈','{logged}/{goal} logged. {left} left. The adult supervision committee is just us. 😈'],
+      ['No pants policy','The after-hours department has adopted a strict no-pants policy. 😈','{left} left. Official memo: no-pants department is accepting volunteers.'],
+      ['Very adult homework','My homework is rated 18+. The extra-credit question involves a closed bedroom door. 💦','{left} ejaculations remain on my goal. The extra-credit assignment is adults only. 😈'],
+      ['Naughty spreadsheet','My spreadsheet is innocent. The ways I want to improve it are not.','{logged}/{goal} on the sheet. The proposed extracurriculars are highly inappropriate. 😈'],
+      ['Undercover operation','I’m conducting a very hands-on undercover operation. Want to join?','Operation {left}-to-go needs one willing undercover accomplice. 💦'],
+      ['Do not disturb','I would like to schedule a do-not-disturb session with very flexible rules.','{weekly} a week in the planner. I’m proposing some very adult DND time. 😈'],
+      ['Drain the system','I told the plumber I needed to drain the system. He asked why I was winking. 💦😈','{left} loads left. The plumber says this is the weirdest work order of his career.'],
+      ['Load-bearing partner','Looking for a partner who can handle heavy loads and absolutely terrible jokes. 😈','{left} loads outstanding. Seeking a consenting load-bearing partner. 💦'],
+      ['Clear the pipes','Clear the pipes? Darling, I have a spreadsheet, a deadline, and zero dignity left. 💦','{left} entries left, {weekly}/week planned. Pipe-clearing operations are open to suggestions. 😈'],
+      ['Pipe-cleaning crew','The pipe-cleaning crew is one person short. The uniforms are wildly impractical. 🔧😈','Pipe-cleaning assignment: {left} loads. Crew membership is entirely optional.'],
+      ['Load shedding','The utility company recommends load shedding. My interpretation is not on their website. 💦','{left} loads on the tracker. I propose a very nonstandard load-shedding plan.'],
+      ['Maximum throughput','My plumbing dashboard is tracking maximum throughput. Please do not tell IT. 😈','Throughput target: {weekly}/week. Remaining loads: {left}. IT has revoked my dashboard privileges.'],
+      ['Flush the backlog','The backlog is getting out of hand. Time to flush the system and close some tickets. 💦','{left} loads in the backlog. My very indecent ticket queue needs attention.'],
+      ['Pipe dream team','You, me, and a completely inappropriate pipe-clearing strategy. Dream team. 😈','{left} left. Recruiting one willing teammate for Operation Clear the Pipes.'],
+      ['Heavy load warning','WARNING: Excessive load-related puns may cause uncontrollable eye-rolling. 💦','{left} loads remaining. Warning: the next joke will somehow be even worse.'],
+      ['Plumbing emergency','This is not a plumbing emergency. I just wanted an excuse to say “release the pressure.” 😈','{weekly}/week on the plan. The so-called plumbing emergency is mostly flirting.'],
+      ['Pipe maintenance memo','MEMO: Clear the pipes. SECOND MEMO: Stop sending these memos to your spouse. 💦','Memo #69: {left} entries left. The pipe-maintenance email chain is now NSFW.'],
+      ['Industrial discharge','My progress log has become an industrial discharge report. The EPA has questions. 😈','{logged}/{goal} loads logged. The imaginary environmental review is getting very awkward.'],
+      ['Unload the schedule','I need to unload my schedule. Unfortunately I have made that phrase incredibly dirty. 💦','{left} loads left. I would like to discuss unloading the schedule in private.'],
+      ['Full-service plumbing','Apparently I booked full-service plumbing. The appointment is actually date night. 😈','{weekly}/week is the plan. The full-service appointment is, naturally, optional.'],
+      ['Pipe-clearing certification','I am not licensed to clear pipes. I am, however, highly committed to continuing education. 💦','{left} left. Working toward a totally fictional pipe-clearing certification. 😈']
+    ]
+  };
+  const partnerThemes={
+    plumbing:/load|pipe|plumb|drain|flow|pressure|flush|pipeline|throughput|discharge|maintenance|backlog|capacity|hotline|work order|factory|clear the system/i,
+    hands:/hand|workshop|trainer|specialist|private appointment|coach|support|extra credit|homework|help desk/i,
+    office:/office|spreadsheet|audit|review|report|HR|overtime|department|government|form|memo|ticket|compliance|work order|board meeting|consultant|productivity|forecast|release notes|quality assurance|desk job|shift|quota|performance|software/i,
+    vasectomy:/vas deferens|vasectomy|factory|swim|plumb|pipe|recovery|downstairs|balls|clear the pipes/i,
+    date:/date|flirt|kiss|cuddle|favorite|team|weekend|movie|invitation|romantic|love|sweet|coffee|celebration|encouragement/i
+  };
+  function partnerMatches(tone,index,collection=demo('partnerCollection').value){
+    if(collection==='all')return true;
+    const item=cardCopy[tone][index];return partnerThemes[collection].test(item[0]);
+  }
+  function partnerChoices(tone=Number(demo('partnerTone').value)){
+    return cardCopy[tone].map((_,index)=>index).filter(index=>partnerMatches(tone,index));
+  }
+  function partnerValues(){
+    const goal=Math.max(1,Number(demo('demoGoal').value)||20),logged=Number(demo('mockCount').textContent);
+    const current=new Date(),left=Math.max(0,goal-logged),today=Date.UTC(current.getFullYear(),current.getMonth(),current.getDate())/86400000;
+    const days=demo('journeyDate').value?Math.max(0,dateDay(demo('journeyDate').value)-today):0;
+    return {goal,logged,left,days,weekly:days>0?(left*7/days).toFixed(1):'—'};
+  }
+  function currentPartnerMessage(){
+    const selection=cardCopy[Number(demo('partnerTone').value)][Number(demo('partnerTemplate').value)||0];
+    const values=partnerValues(),withNumbers=demo('partnerNumbers').checked;
+    const custom=demo('partnerCustomEnabled').checked&&demo('partnerCustomText').value.trim();
+    const raw=custom?demo('partnerCustomText').value.trim():selection[withNumbers?2:1];
+    const privateWords={goal:'my goal',logged:'some',left:'a few',days:'some',weekly:'my own pace'};
+    return {title:custom?'Your own words':selection[0],message:raw.replace(/\{(goal|logged|left|days|weekly)\}/g,(_,key)=>withNumbers?String(values[key]):privateWords[key]),values,withNumbers};
+  }
+  function populatePartnerOptions(){
+    const options=demo('partnerTemplate'),previous=Number(options.value);options.replaceChildren();
+    const tone=Number(demo('partnerTone').value),matches=partnerChoices(tone);
+    for(const index of matches){const item=cardCopy[tone][index];const option=document.createElement('option');option.value=String(index);option.textContent=item[0];options.append(option);}
+    if(matches.includes(previous))options.value=String(previous);
+    demo('partnerCollectionNote').textContent=matches.length
+      ?`${matches.length} cards in this collection at level ${tone}. Random Card respects your selected theme.`
+      :'No cards in this theme at this level. Choose a different raunchiness level or All themes.';
+    demo('partnerSurprise').disabled=matches.length<2;
+    demo('partnerTemplate').disabled=matches.length===0;
+    if(!matches.length){demo('partnerCollection').value='all';populatePartnerOptions();return;}
+    renderPartner();
+  }
+  const partnerPhotos={};
+  let customPartnerPhoto=null,customPartnerPhotoUrl='';
+  function makePartnerImage(){
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;
+    const ctx=canvas.getContext('2d');
+    const selected=currentPartnerMessage(),tone=Number(demo('partnerTone').value);
+    const gradient=ctx.createLinearGradient(0,0,1080,1080);
+    gradient.addColorStop(0,'#123e49');gradient.addColorStop(1,['#0c7873','#0e6872','#235d72','#4f3564','#5c2348'][tone-1]);
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
+    const background=demo('partnerBackground').value;
+    const photo=background==='custom'?customPartnerPhoto:partnerPhotos[background];
+    if(photo?.complete&&photo.naturalWidth){
+      const w=photo.naturalWidth,h=photo.naturalHeight,scale=Math.max(1080/w,1080/h);
+      const drawW=w*scale,drawH=h*scale;
+      ctx.drawImage(photo,(1080-drawW)/2,(1080-drawH)/2,drawW,drawH);
+      ctx.fillStyle='rgba(4,20,27,.55)';ctx.fillRect(0,0,1080,1080);
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.055)';
+      for(const [x,y,r] of [[925,105,230],[120,940,260],[740,800,150]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.save();ctx.translate(95,105);ctx.scale(100/192,100/192);
+    ctx.fillStyle='#06444d';ctx.beginPath();ctx.roundRect(0,0,192,192,39);ctx.fill();
+    ctx.strokeStyle='#05a9a0';ctx.lineWidth=25;ctx.lineCap='butt';ctx.beginPath();
+    ctx.moveTo(151,47);ctx.bezierCurveTo(134,29,111,23,89,29);ctx.bezierCurveTo(52,38,34,65,34,97);ctx.bezierCurveTo(34,130,55,156,89,163);ctx.bezierCurveTo(112,168,136,159,152,142);ctx.stroke();
+    ctx.fillStyle='#d6ffeb';ctx.beginPath();ctx.moveTo(50,147);ctx.bezierCurveTo(77,123,124,132,104,106);ctx.bezierCurveTo(97,97,76,93,87,85);ctx.bezierCurveTo(99,76,124,75,143,68);ctx.bezierCurveTo(126,78,101,79,95,91);ctx.bezierCurveTo(90,101,126,109,117,124);ctx.bezierCurveTo(109,142,77,142,61,157);ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(148,67);ctx.rotate(-17*Math.PI/180);ctx.beginPath();ctx.ellipse(0,0,8.5,5.7,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
+    ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.font='700 49px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath',220,177);
+    ctx.fillStyle='#b8e6df';ctx.font='600 30px -apple-system,system-ui,sans-serif';ctx.fillText(`${['SWEET','FLIRTY','SUGGESTIVE','DIRTY JOKE','VERY RAUNCHY'][tone-1]} · ${selected.title.toUpperCase()}`,98,325);
+    ctx.fillStyle='#ffffff';
+    function wrap(message,fontSize){
+      ctx.font=`bold ${fontSize}px -apple-system,system-ui,sans-serif`;
+      const lines=[];let current='';
+      for(const word of message.split(' ')){
+        const next=current?current+' '+word:word;
+        if(ctx.measureText(next).width>890&&current){lines.push(current);current=word;}else current=next;
+      }
+      if(current)lines.push(current);return lines;
+    }
+    let size=73,lines=wrap(selected.message,size);
+    while(lines.length>5&&size>45){size-=4;lines=wrap(selected.message,size);}
+    const lineHeight=size*1.28;
+    for(let i=0;i<Math.min(6,lines.length);i++)ctx.fillText(lines[i],98,440+i*lineHeight);
+    if(selected.withNumbers){
+      const v=selected.values;
+      ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.roundRect(80,865,920,95,19);ctx.fill();
+      const statusTone=Number(demo('partnerStatusTone').value);
+      const statusLines=[
+        `${v.logged}/${v.goal} logged · ${v.left} left · ${v.days} days to test`,
+        `${v.left} little steps left 💚 · ${v.weekly}/week planned`,
+        `${v.left} cheeky missions left 😏 · ${v.weekly}/week`,
+        `${v.left} cheeky entries left 😈 · ${v.weekly}/week`,
+        `${v.left} loads on the to-do list 💦😈 · ${v.weekly}/week`
+      ];
+      ctx.fillStyle='#f0fffa';let statusSize=30;
+      ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;
+      while(ctx.measureText(statusLines[statusTone-1]).width>860&&statusSize>21){statusSize-=2;ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;}
+      ctx.fillText(statusLines[statusTone-1],102,922);
+    }else{
+      ctx.fillStyle='#c1e7e1';ctx.font='29px -apple-system,system-ui,sans-serif';ctx.fillText('Just for fun. Always your call.',98,930);
+    }
+    ctx.fillStyle='#b9ded9';ctx.font='25px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath · Private progress tracker',98,1035);
+    return canvas.toDataURL('image/png');
+  }
+  let partnerPng='';
+  function renderPartner(){
+    partnerPng=makePartnerImage();demo('partnerPreview').src=partnerPng;
+    const v=partnerValues();demo('partnerMetricNote').textContent=demo('partnerNumbers').checked
+      ?`Image includes demo data: ${v.logged}/${v.goal} logged, ${v.left} left, ${v.days} days until test, ${v.weekly}/week needed. Review before sharing.`
+      :'Numbers are hidden for privacy. Turn on to include your saved counts and pacing.';
+    demo('partnerPreview').alt=`ClearPath card: ${currentPartnerMessage().message}`;
+  }
+  demo('partnerTone').addEventListener('change',populatePartnerOptions);
+  demo('partnerCollection').addEventListener('change',()=>{
+    const collection=demo('partnerCollection').value;
+    if(collection!=='all'&&!partnerChoices().length){
+      const available=[1,2,3,4,5].find(tone=>cardCopy[tone].some((_,index)=>partnerMatches(tone,index,collection)));
+      if(available)demo('partnerTone').value=String(available);
+    }
+    populatePartnerOptions();
+  });
+  demo('partnerTemplate').addEventListener('change',renderPartner);
+  demo('partnerNumbers').addEventListener('change',()=>{demo('partnerStatusBlock').classList.toggle('hidden',!demo('partnerNumbers').checked);renderPartner();});
+  demo('partnerStatusTone').addEventListener('change',renderPartner);
+  demo('partnerCustomEnabled').addEventListener('change',()=>{demo('partnerCustomBlock').classList.toggle('hidden',!demo('partnerCustomEnabled').checked);renderPartner();});
+  demo('partnerCustomText').addEventListener('input',renderPartner);
+  demo('partnerBackground').addEventListener('change',()=>{demo('partnerPhotoBlock').classList.toggle('hidden',demo('partnerBackground').value!=='custom');renderPartner();});
+  for(const name of ['roses','sunset','after-dark']){
+    const img=new Image();img.onload=renderPartner;img.src=`test/assets/${name}.jpg`;partnerPhotos[name]=img;
+  }
+  demo('partnerPhoto').onchange=event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')||file.size>10000000)return alert('Choose an image smaller than 10 MB.');
+    const oldUrl=customPartnerPhotoUrl;
+    customPartnerPhotoUrl=URL.createObjectURL(file);
+    const img=new Image();img.onload=()=>{customPartnerPhoto=img;renderPartner();if(oldUrl)URL.revokeObjectURL(oldUrl);};
+    img.onerror=()=>{alert('Could not read this image.');URL.revokeObjectURL(customPartnerPhotoUrl);customPartnerPhotoUrl=oldUrl;};
+    img.src=customPartnerPhotoUrl;
+  };
+  demo('partnerSurprise').onclick=()=>{
+    const choices=partnerChoices();if(choices.length<2)return;
+    const alternatives=choices.filter(index=>index!==Number(demo('partnerTemplate').value));
+    const next=alternatives[Math.floor(Math.random()*alternatives.length)];
+    demo('partnerTemplate').value=String(next);renderPartner();
+  };
+  demo('partnerRandom').onclick=()=>{
+    const choices=Object.entries(cardCopy).flatMap(([tone,items])=>items.map((_,index)=>({tone,index})).filter(item=>partnerMatches(item.tone,item.index)));
+    const currentTone=demo('partnerTone').value,currentIndex=Number(demo('partnerTemplate').value);
+    const alternatives=choices.filter(item=>item.tone!==currentTone||item.index!==currentIndex);
+    const chosen=alternatives[Math.floor(Math.random()*alternatives.length)];
+    demo('partnerTone').value=chosen.tone;populatePartnerOptions();
+    demo('partnerTemplate').value=String(chosen.index);renderPartner();
+  };
+  populatePartnerOptions();
+  function partnerFile(){
+    const raw=atob(partnerPng.split(',')[1]),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return new File([bytes],`ClearPath-card-${demo('partnerTone').value}.png`,{type:'image/png'});
+  }
+  function savePartnerImage(){const link=document.createElement('a');link.href=partnerPng;link.download=`ClearPath-card-${demo('partnerTone').value}.png`;link.click();}
+  demo('downloadPartner').onclick=savePartnerImage;
+  demo('sharePartner').onclick=()=>{
+    const file=partnerFile();
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      navigator.share({files:[file]}).catch(error=>{if(error.name!=='AbortError')alert('Sharing was unavailable. Try Save image instead.');});
+    }else{savePartnerImage();alert('Your device does not support sharing this file directly. The image was downloaded so you can attach it to a message.');}
+  };
+  function updatePartnerStudioAccess(){
+    const enabled=demo('partnerStudioEnabled').checked;
+    nav.querySelector('[data-page="partner"]').hidden=!enabled;
+    nav.classList.toggle('has-partner',enabled);
+    partnerCard.hidden=!enabled;
+    const elapsed=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
+    const waiting=elapsed<Number(demo('demoAbstinence').value);
+    demo('partnerRecoveryWarning').classList.toggle('hidden',!waiting);
+    demo('sharePartner').disabled=waiting;
+    demo('downloadPartner').disabled=waiting;
+    if(!enabled&&!pageById.partner.hidden)openPage('home');
+    if(enabled)renderPartner();
+  }
+  demo('partnerStudioEnabled').addEventListener('change',updatePartnerStudioAccess);
+  ['demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('input',updatePartnerStudioAccess));
+  demo('nextStepButton').onclick=()=>openPage('tests');
+  ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
+  demo('clinicianConfirmed').onchange=()=>{
+    const checked=demo('clinicianConfirmed').checked;
+    demo('clearanceDate').disabled=!checked;demo('recordClearance').disabled=!checked;
+    if(!checked)confirmedClearance=false;
+    updateJourney();
+  };
+  demo('recordClearance').onclick=()=>{
+    if(!demo('clinicianConfirmed').checked||!demo('clearanceDate').value)return;
+    if(!confirm('Record that your clinician explicitly confirmed clearance based on semen testing?'))return;
+    confirmedClearance=true;updateJourney();
+  };
+  demo('saveResult').addEventListener('click',()=>{
+    demo('journeyStep').value=demo('resultType').value==='Repeat requested'?'retest':demo('resultType').value==='Awaiting result'?'awaiting':'review';
+    updateJourney();
+  });
+  demo('saveRetest').addEventListener('click',()=>{
+    if(demo('retestDate').value){demo('journeyDate').value=demo('retestDate').value;demo('journeyStep').value='retest';updateJourney();}
+  });
+  function downloadDemo(name,content,type){
+    const blob=new Blob([content],{type}),link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+  function safeCalendarText(value){return String(value).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
+  demo('labReminder').onclick=()=>{
+    const date=demo('journeyDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Choose a sample date first.');
+    const day=date.replace(/-/g,'');
+    const summary='Check post-vasectomy semen sample instructions';
+    const description=`Provider: ${demo('labName').value||'Not specified'}. Confirm the lab order, supplies, timing and collection requirements.`;
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClearPath Lab//Sample reminder//EN','BEGIN:VEVENT',`UID:clearpath-demo-${day}@example.invalid`,`DTSTART;VALUE=DATE:${day}`,`DTEND;VALUE=DATE:${day}`,'SUMMARY:'+safeCalendarText(summary),'DESCRIPTION:'+safeCalendarText(description),'END:VEVENT','END:VCALENDAR'];
+    downloadDemo('clearpath-sample-day-demo.ics',lines.join('\r\n'),'text/calendar');
+  };
+  demo('calendarInvite').onclick=()=>demo('labReminder').click();
+  demo('labPrint').onclick=()=>{
+    const lines=['ClearPath sample checklist (demo)',`Date: ${demo('journeyDate').value}`,`Provider: ${demo('labName').value}`,`Contact: ${demo('labContact').value}`,`Order: ${demo('labOrder').selectedOptions[0].textContent}`,`Kit: ${demo('labKit').selectedOptions[0].textContent}`,`Provider instructions: ${demo('labInstructions').value}`,'Confirm appointment, collection instructions, transport window, and result follow-up.'];
+    if(navigator.clipboard)navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('Checklist copied.'),()=>alert('Could not copy checklist.'));
+    else alert('Clipboard unavailable.');
+  };
+  function symptomSummary(){
+    const entries=[...demo('symptomTimeline').querySelectorAll('li')];
+    const levels=entries.map(li=>Number(li.querySelector('b')?.textContent.match(/Pain (\d+)\/10/)?.[1])).filter(Number.isFinite);
+    const trend=levels.length>=2?`Recorded pain range: ${Math.min(...levels)}–${Math.max(...levels)}/10.`:'No pain trend available.';
+    return [`ClearPath symptom history`,`Procedure date: ${demo('demoProcedure').value}`,`Entries: ${entries.length}. ${trend}`,...entries.map(li=>`${li.querySelector('b')?.textContent||''}: ${li.querySelector('small')?.textContent||''}`),'Patient-reported notes, not a diagnosis.'].join('\n');
+  }
+  demo('copyJournal').onclick=()=>{
+    if(!navigator.clipboard)return alert('Clipboard unavailable in this browser.');
+    navigator.clipboard.writeText(symptomSummary()).then(()=>alert('Provider-friendly demo summary copied.'),()=>alert('Could not copy summary.'));
+  };
+  function snapshot(){
+    const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerCollection:demo('partnerCollection').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
+      partnerStatusTone:demo('partnerStatusTone').value,partnerCustomEnabled:demo('partnerCustomEnabled').checked,partnerCustomText:demo('partnerCustomText').value,partnerBackground:demo('partnerBackground').value,
+      counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
+      tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
+      symptoms:[...demo('symptomTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||''])};
+  }
+  demo('exportDemo').onclick=()=>downloadDemo('clearpath-fictional-session.json',JSON.stringify(snapshot(),null,2),'application/json');
+  demo('importDemoButton').onclick=()=>demo('importDemoFile').click();
+  demo('importDemoFile').onchange=async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    if(file.size>100000){alert('Demo file is too large.');return;}
+    try{
+      const data=JSON.parse(await file.text());
+      if(data.format!=='clearpath-demo'||data.version!==1||!data.fields||!data.counts||!Array.isArray(data.tests)||!Array.isArray(data.symptoms)||data.tests.length>100||data.symptoms.length>100)throw Error('Unsupported demo format');
+      const allowed=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
+      for(const id of allowed)if(typeof data.fields[id]==='string'&&data.fields[id].length<1000)demo(id).value=data.fields[id];
+      window.clearPathSetDemoCounts(data.counts);
+      document.querySelectorAll('#checklist input').forEach((input,i)=>input.checked=Boolean(data.checks?.[i]));
+      demo('checkProgress').textContent=`${[...document.querySelectorAll('#checklist input')].filter(input=>input.checked).length} of 4 complete`;
+      for(const [id,entries] of [['testTimeline',data.tests],['symptomTimeline',data.symptoms]]){
+        const list=demo(id);list.replaceChildren();
+        for(const item of entries){if(!Array.isArray(item)||item.some(v=>typeof v!=='string'||v.length>1000))continue;
+          const li=document.createElement('li'),b=document.createElement('b'),small=document.createElement('small');
+          b.textContent=item[0]||'';small.textContent=item[1]||'';li.append(b,small);list.append(li);
+        }
+      }
+      confirmedClearance=Boolean(data.confirmedClearance);
+      demo('gameEnabled').checked=Boolean(data.gameEnabled);
+      demo('partnerStudioEnabled').checked=Boolean(data.partnerStudioEnabled);
+      if(['1','2','3','4','5'].includes(data.partnerTone))demo('partnerTone').value=data.partnerTone;
+      if(['all','plumbing','hands','office','vasectomy','date'].includes(data.partnerCollection))demo('partnerCollection').value=data.partnerCollection;
+      populatePartnerOptions();
+      if(partnerChoices().includes(Number(data.partnerTemplate)))demo('partnerTemplate').value=String(data.partnerTemplate);
+      demo('partnerNumbers').checked=Boolean(data.partnerNumbers);
+      if(['1','2','3','4','5'].includes(data.partnerStatusTone))demo('partnerStatusTone').value=data.partnerStatusTone;
+      demo('partnerCustomEnabled').checked=Boolean(data.partnerCustomEnabled);
+      demo('partnerCustomText').value=typeof data.partnerCustomText==='string'?data.partnerCustomText.slice(0,260):'';
+      demo('partnerBackground').value=['gradient','roses','sunset','after-dark'].includes(data.partnerBackground)?data.partnerBackground:'gradient';
+      demo('partnerStatusBlock').classList.toggle('hidden',!demo('partnerNumbers').checked);
+      demo('partnerCustomBlock').classList.toggle('hidden',!demo('partnerCustomEnabled').checked);
+      demo('partnerPhotoBlock').classList.toggle('hidden',demo('partnerBackground').value!=='custom');
+      demo('clinicianConfirmed').checked=confirmedClearance;demo('clearanceDate').disabled=!confirmedClearance;demo('recordClearance').disabled=!confirmedClearance;
+      updateHomeStage();updatePace();updateJourney();renderGame();updatePartnerStudioAccess();alert('Fictional demo session restored.');
+    }catch(error){alert('Could not restore this demonstration file: '+error.message);}
+    finally{event.target.value='';}
+  };
+  updateJourney();
+  renderGame();
+  updatePartnerStudioAccess();
+  openPage('home');
+})();
+</script>
+<script src="app-production.js"></script>
+</body></html>
