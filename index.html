@@ -855,7 +855,7 @@ window.cpStore=(()=>{
   });
   demo('partnerMiniCollection').addEventListener('change',()=>{
     const mini=demo('partnerMiniCollection').value;
-    if(mini!=='all'&&['all','plumbing'].includes(demo('partnerCollection').value))demo('partnerCollection').value='plumbing';
+    if(mini!=='all')demo('partnerCollection').value='plumbing';
     populatePartnerOptions();
   });
   demo('partnerTemplate').addEventListener('change',renderPartner);
