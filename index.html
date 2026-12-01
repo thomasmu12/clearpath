@@ -199,15 +199,16 @@ window.cpStore=(()=>{
   pageById.home.append(gameCard);
   const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
   partnerCard.innerHTML=`<div class="row"><h2>💌 Partner card studio</h2><span class="pill">Optional share</span></div>
-    <p class="lead">Explore 105 cards from sweet to shameless. Browse by theme or surprise yourself. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
+    <p class="lead">Explore 160 cards from sweet to shameless. Browse by theme or surprise yourself. Preview before sharing; the fictional demo can use its example counts, dates, and pacing.</p>
     <div id="partnerRecoveryWarning" class="warning hidden">You're still inside the configured post-procedure abstinence period. You can design a card, but sharing and saving are paused until that period ends. Follow your clinician's instructions.</div>
     <label for="partnerTone">Raunchiness level</label><select class="input" id="partnerTone"><option value="1">1 · Mild & sweet</option><option value="2">2 · Flirty</option><option value="3">3 · Suggestive</option><option value="4">4 · Dirty joke</option><option value="5">5 · Extremely raunchy</option></select>
     <label for="partnerCollection">Joke collection</label><select class="input" id="partnerCollection"><option value="all">All themes</option><option value="plumbing">💦 Loads & plumbing</option><option value="hands">✋ Could use a hand</option><option value="office">📋 Office & HR</option><option value="vasectomy">✂️ Vasectomy puns</option><option value="date">💚 Dates & flirting</option></select>
+    <div id="partnerMiniBlock"><label for="partnerMiniCollection">Delivery mini-collection</label><select class="input" id="partnerMiniCollection"><option value="all">All delivery & plumbing cards</option><option value="dropoff">📦 Drop-Off Notices</option><option value="delivery">🚚 Delivery Service</option><option value="pipes">🔧 Pipe Clearing</option><option value="traffic">🚦 Traffic Control</option></select><p class="mini">Choose a mini-collection to browse the new delivery series. Select All to see the full theme.</p></div>
     <label for="partnerTemplate">Choose a card</label><select class="input" id="partnerTemplate"></select><p class="mini" id="partnerCollectionNote">Browse every card at this level.</p>
     <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
     <label class="check"><input id="partnerCustomEnabled" type="checkbox"><span>Write my own message</span></label>
     <div id="partnerCustomBlock" class="hidden"><label for="partnerCustomText">Custom card wording</label><textarea class="input" id="partnerCustomText" maxlength="260" rows="3" placeholder="Write your own playful note. You can use {left}, {logged}, {goal}, {days}, or {weekly} as optional placeholders."></textarea><p class="mini">You can include emojis. Number placeholders only resolve when you opt in to including stats.</p></div>
-    <label for="partnerBackground">Card background</label><select class="input" id="partnerBackground"><option value="gradient">ClearPath teal gradient</option><option value="roses">Romantic roses (photo)</option><option value="sunset">Sunset coast (photo)</option><option value="after-dark">After-dark neon (photo)</option><option value="custom">My own photo</option></select>
+    <label for="partnerBackground">Card background</label><select class="input" id="partnerBackground"><option value="gradient">ClearPath teal gradient</option><option value="dispatch">📦 Delivery shipping label</option><option value="roses">Romantic roses (photo)</option><option value="sunset">Sunset coast (photo)</option><option value="after-dark">After-dark neon (photo)</option><option value="custom">My own photo</option></select>
     <div id="partnerPhotoBlock" class="hidden"><label for="partnerPhoto">Choose a photo on this device</label><input class="input" type="file" accept="image/*" id="partnerPhoto"><p class="mini">The photo stays in your browser while this demo is open. It is not uploaded or stored on GitHub.</p></div>
     <label class="check"><input id="partnerNumbers" type="checkbox"><span>Include my current counts and pacing in the image</span></label>
     <div id="partnerStatusBlock" class="hidden"><label for="partnerStatusTone">How should my status sound?</label><select class="input" id="partnerStatusTone"><option value="1">1 · Discreet facts</option><option value="2">2 · Friendly progress</option><option value="3">3 · Flirty challenge</option><option value="4">4 · Dirty joke</option><option value="5">5 · Very raunchy</option></select></div>
@@ -709,6 +710,10 @@ window.cpStore=(()=>{
       ['Pipe-clearing certification','I am not licensed to clear pipes. I am, however, highly committed to continuing education. 💦','{left} left. Working toward a totally fictional pipe-clearing certification. 😈']
     ]
   };
+
+  // Delivery dispatch series: optional numbers, saved locally, never shared automatically.
+  const dispatchCards={"2":[["Delivery heads-up","Just a heads-up: {left} loads remain undelivered. Thought you should know. 😉","Just a heads-up: {left} loads remain undelivered. Thought you should know. 😉","dropoff"],["Delivery suggestions","ClearPath update: {left} loads remaining. Accepting suggestions on drop-off location. 💚","ClearPath update: {left} loads remaining. Accepting suggestions on drop-off location. 💚","dropoff"],["Logistics assistant","I’ve got {left} loads left to handle. Care to assist with logistics? 😉","I’ve got {left} loads left to handle. Care to assist with logistics? 😉","delivery"],["Friendly delivery","Still have {left} loads on my list. Want to help with delivery? 😏","Still have {left} loads on my list. Want to help with delivery? 😏","delivery"],["Delivery coordinator","Still carrying {left} loads. Thought I should consult the cutest drop-off coordinator I know. 😏","Still carrying {left} loads. Thought I should consult the cutest drop-off coordinator I know. 😏","delivery"],["Missed delivery","Sorry we missed you! Your package is still loaded and ready for another delivery attempt. 😉","Sorry we missed you! Your package is still loaded and ready for another delivery attempt. 😉","delivery"],["Delivery window","Your delivery window is whenever you're interested. I offer flexible scheduling. 😉","Your delivery window is whenever you're interested. I offer flexible scheduling. 😉","delivery"],["Route optimization","My delivery route needs optimization. I know a very attractive logistics coordinator. 😉","My delivery route needs optimization. I know a very attractive logistics coordinator. 😉","traffic"],["Destination unknown","GPS says destination unavailable. Guess you'll have to tell me where to go. 😏","GPS says destination unavailable. Guess you'll have to tell me where to go. 😏","traffic"],["Customer satisfaction","I'm seeking a five-star review of my unloading services. Repeat appointments encouraged. 😏","I'm seeking a five-star review of my unloading services. Repeat appointments encouraged. 😏","delivery"]],"3":[["Choose the destination","I have {left} loads left. You can choose where I drop them off. 😉","I have {left} loads left. You can choose where I drop them off. 😉","dropoff"],["Location requested","I’ve got {left} loads left to drop off. Feel free to pick the destination. 😏","I’ve got {left} loads left to drop off. Feel free to pick the destination. 😏","dropoff"],["Recipient's choice","{left} loads awaiting delivery. The recipient gets to choose the destination. 😈","{left} loads awaiting delivery. The recipient gets to choose the destination. 😈","dropoff"],["Delivery consultation","I’m behind on unloading. Want to help me pick the destination? 😉","I’m behind on unloading. Want to help me pick the destination? 😉","delivery"],["Drop-off suggestions","{left} loads left and I’m open to drop-off suggestions. 😘","{left} loads left and I’m open to drop-off suggestions. 😘","dropoff"],["Fully loaded","Current status: fully loaded, {left} deliveries remaining. 😏","Current status: fully loaded, {left} deliveries remaining. 😏","delivery"],["Drop-off plan","I’ve got {left} loads left to drop off. You can decide where they go. 😉","I’ve got {left} loads left to drop off. You can decide where they go. 😉","dropoff"],["Private delivery plan","I’m carrying {left} loads and in need of a very hands-on delivery plan. 😏","I’m carrying {left} loads and in need of a very hands-on delivery plan. 😏","delivery"],["Destination request","There are {left} loads left in my system. Seems only fair you help plan the release. 😏","There are {left} loads left in my system. Seems only fair you help plan the release. 😏","pipes"],["Load deadline","I’m trying to stay on schedule, but I still need to drop off {left} loads. 😉","I’m trying to stay on schedule, but I still need to drop off {left} loads. 😉","dropoff"],["Special delivery","I have {left} loads left to deliver. You pick the drop-off location. 😉💦","I have {left} loads left to deliver. You pick the drop-off location. 😉💦","dropoff"],["Signature required","Your special delivery requires a signature. Clothing optional. 😏","Your special delivery requires a signature. Clothing optional. 😏","delivery"],["Express shipping","{left} deliveries remaining. Express service available upon mutual request. 💦","{left} deliveries remaining. Express service available upon mutual request. 💦","delivery"],["Priority package","You've been upgraded to VIP delivery. Your package is extremely personal. 😈","You've been upgraded to VIP delivery. Your package is extremely personal. 😈","delivery"],["Traffic advisory","Heavy loads expected. Please advise your preferred unloading destination. 🚧","Heavy loads expected. Please advise your preferred unloading destination. 🚧","traffic"],["Routine maintenance","The maintenance schedule calls for {left} more releases. Management welcomes suggestions. 😉","The maintenance schedule calls for {left} more releases. Management welcomes suggestions. 😉","pipes"]],"4":[["Drop-off point","I’ve got {left} loads left. You choose the drop-off point. I’ll handle the follow-through. 😈","I’ve got {left} loads left. You choose the drop-off point. I’ll handle the follow-through. 😈","dropoff"],["Unloading zone","There are {left} loads left on the agenda. Kindly direct me to the proper unloading zone. 😉💦","There are {left} loads left on the agenda. Kindly direct me to the proper unloading zone. 😉💦","traffic"],["Unload consultation","{left} loads remaining. I’d love your professional opinion on where to unload. 😉","{left} loads remaining. I’d love your professional opinion on where to unload. 😉","dropoff"],["Drainage assignment","Still need to dump {left} more loads. Interested in supervising the drop-off? 💦","Still need to dump {left} more loads. Interested in supervising the drop-off? 💦","pipes"],["Pipes backed up","My pipes are backed up with {left} loads still to go. Pick a place and I’ll get to work. 😈","My pipes are backed up with {left} loads still to go. Pick a place and I’ll get to work. 😈","pipes"],["Traffic control","I need to unload {left} more times. If you want to direct traffic, I won’t complain. 😏💦","I need to unload {left} more times. If you want to direct traffic, I won’t complain. 😏💦","traffic"],["Drop-off instructions","Please provide detailed drop-off instructions. I have {left} loads and absolutely no sense of professionalism. 💦","Please provide detailed drop-off instructions. I have {left} loads and absolutely no sense of professionalism. 💦","dropoff"],["Tracking number 69","Your tracking number is 69. Current status: Loaded and awaiting instructions. 📦💦","Your tracking number is 69. Current status: Loaded and awaiting instructions. 📦💦","delivery"],["Emergency plumber","My pipes need clearing, and I've got {left} loads on the work order. Interested in a service call? 🔧💦","My pipes need clearing, and I've got {left} loads on the work order. Interested in a service call? 🔧💦","pipes"],["Pressure warning","WARNING: Pressure building. Recommended action: consult my favorite plumbing specialist. 😈","WARNING: Pressure building. Recommended action: consult my favorite plumbing specialist. 😈","pipes"],["Plumbing inspection","My pipes passed inspection. Now I'm looking for somewhere to send the output. 💦","My pipes passed inspection. Now I'm looking for somewhere to send the output. 💦","pipes"],["Drainage report","The pipes are operational, the system is ready, and the discharge department has lost all professionalism. 😏","The pipes are operational, the system is ready, and the discharge department has lost all professionalism. 😏","pipes"],["Tower clearance","Tower, this is ClearPath. Requesting clearance to deliver one of {left} remaining loads. 🛬😉","Tower, this is ClearPath. Requesting clearance to deliver one of {left} remaining loads. 🛬😉","traffic"],["Choose the landing zone","I have {left} deliveries pending. You're officially in charge of selecting the landing zone. 😈💦","I have {left} deliveries pending. You're officially in charge of selecting the landing zone. 😈💦","traffic"],["Dispatch hotline","ClearPath Dispatch: {left} loads awaiting assignment. Press 1 for flirting. Press 2 for a private consultation. 💦","ClearPath Dispatch: {left} loads awaiting assignment. Press 1 for flirting. Press 2 for a private consultation. 💦","delivery"],["Unloading permit","Application for an after-hours unloading permit: pending your enthusiastic approval. 😉💦","Application for an after-hours unloading permit: pending your enthusiastic approval. 😉💦","traffic"],["Delivery guarantee","I can't guarantee same-day delivery, but I can guarantee an absolutely ridiculous amount of flirting. 😏","I can't guarantee same-day delivery, but I can guarantee an absolutely ridiculous amount of flirting. 😏","delivery"]],"5":[["Landing zone choice","My progress report says {left} loads remain. You can absolutely choose the landing zone. 😉💦","My progress report says {left} loads remain. You can absolutely choose the landing zone. 😉💦","traffic"],["Drop-off instructions VIP","I’ve got {left} loads left. Tell me where you want them dropped off. 💦😉","I’ve got {left} loads left. Tell me where you want them dropped off. 💦😉","dropoff"],["Drop-off priority","Still owe ClearPath {left} loads. Lucky for you, I’m accepting destination requests. 😈💦","Still owe ClearPath {left} loads. Lucky for you, I’m accepting destination requests. 😈💦","dropoff"],["Choose the unloading spot","I need to unload {left} more times. If you want to direct traffic, I won’t complain. 😏💦","I need to unload {left} more times. If you want to direct traffic, I won’t complain. 😏💦","traffic"],["Landing zone authorized","My progress report says {left} loads remain. You can choose the landing zone. 😉💦","My progress report says {left} loads remain. You can choose the landing zone. 😉💦","traffic"],["Pipeline delivery","There are {left} loads left in the tank. Say the word and I’ll start making deliveries. 😈💦","There are {left} loads left in the tank. Say the word and I’ll start making deliveries. 😈💦","pipes"],["Drop-off supervisor","Still need to drop off {left} loads. Want to choose the location? 😉💦","Still need to drop off {left} loads. Want to choose the location? 😉💦","dropoff"],["ClearPath deliveries","There are {left} loads left on my ClearPath. You can decide where they get delivered. 😈","There are {left} loads left on my ClearPath. You can decide where they get delivered. 😈","dropoff"],["Sitting on deliveries","I’m sitting on {left} loads left. Thought you might want a say in where they end up. 😉","I’m sitting on {left} loads left. Thought you might want a say in where they end up. 😉","dropoff"],["Extra delivery effort","I have {left} loads left and a strong desire to make at least one of them your problem. 😏","I have {left} loads left and a strong desire to make at least one of them your problem. 😏","dropoff"],["Load management dispatch","My load-management department has officially declared you its favorite consultant. 😈","My load-management department has officially declared you its favorite consultant. 😈","delivery"],["Final delivery notice","FINAL NOTICE: {left} loads remain outstanding. No late fees, but your favorite delivery driver is getting impatient to flirt. 💦😉","FINAL NOTICE: {left} loads remain outstanding. No late fees, but your favorite delivery driver is getting impatient to flirt. 💦😉","delivery"]]};
+  for(const [level,items] of Object.entries(dispatchCards))cardCopy[level].push(...items);
   const partnerThemes={
     plumbing:/load|pipe|plumb|drain|flow|pressure|flush|pipeline|throughput|discharge|maintenance|backlog|capacity|hotline|work order|factory|clear the system/i,
     hands:/hand|workshop|trainer|specialist|private appointment|coach|support|extra credit|homework|help desk/i,
@@ -717,8 +722,12 @@ window.cpStore=(()=>{
     date:/date|flirt|kiss|cuddle|favorite|team|weekend|movie|invitation|romantic|love|sweet|coffee|celebration|encouragement/i
   };
   function partnerMatches(tone,index,collection=demo('partnerCollection').value){
+    const item=cardCopy[tone][index],mini=demo('partnerMiniCollection').value;
+    if(mini!=='all'&&item[3]!==mini)return false;
     if(collection==='all')return true;
-    const item=cardCopy[tone][index];return partnerThemes[collection].test(item[0]);
+    // Delivery mini-collections are included in the original Loads & Plumbing theme.
+    if(collection==='plumbing'&&item[3])return true;
+    return partnerThemes[collection].test(item[0]);
   }
   function partnerChoices(tone=Number(demo('partnerTone').value)){
     return cardCopy[tone].map((_,index)=>index).filter(index=>partnerMatches(tone,index));
@@ -747,7 +756,11 @@ window.cpStore=(()=>{
       :'No cards in this theme at this level. Choose a different raunchiness level or All themes.';
     demo('partnerSurprise').disabled=matches.length<2;
     demo('partnerTemplate').disabled=matches.length===0;
-    if(!matches.length){demo('partnerCollection').value='all';populatePartnerOptions();return;}
+    if(!matches.length){
+      const another=[1,2,3,4,5].find(level=>partnerChoices(level).length);
+      if(another){demo('partnerTone').value=String(another);populatePartnerOptions();return;}
+      demo('partnerMiniCollection').value='all';demo('partnerCollection').value='all';populatePartnerOptions();return;
+    }
     renderPartner();
   }
   const partnerPhotos={};
@@ -761,7 +774,17 @@ window.cpStore=(()=>{
     ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
     const background=demo('partnerBackground').value;
     const photo=background==='custom'?customPartnerPhoto:partnerPhotos[background];
-    if(photo?.complete&&photo.naturalWidth){
+    if(background==='dispatch'){
+      ctx.fillStyle='#f6f1e7';ctx.fillRect(42,240,996,774);
+      ctx.fillStyle='#164954';ctx.fillRect(42,240,996,112);
+      ctx.fillStyle='#ffffff';ctx.font='bold 44px system-ui,sans-serif';ctx.fillText('CLEARPATH DISPATCH',80,312);
+      ctx.fillStyle='#c2eae3';ctx.font='24px system-ui,sans-serif';ctx.fillText('PRIVATE DELIVERY • RECIPIENT CHOOSES',98,383);
+      ctx.strokeStyle='#9db3b4';ctx.lineWidth=3;ctx.setLineDash([14,12]);ctx.beginPath();ctx.moveTo(80,804);ctx.lineTo(998,804);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#274a50';ctx.fillRect(80,947,920,55);
+      ctx.fillStyle='#ffffff';ctx.font='bold 22px system-ui,sans-serif';ctx.fillText('TRACKING: CP-69  •  STATUS: AWAITING DESTINATION',99,981);
+      // Stylized barcode is decorative: no real shipment or identifying information.
+      ctx.fillStyle='#294a51';for(let x=100;x<980;x+=8){if((x*13)%19>5)ctx.fillRect(x,827,2+(x%5),62);}
+    }else if(photo?.complete&&photo.naturalWidth){
       const w=photo.naturalWidth,h=photo.naturalHeight,scale=Math.max(1080/w,1080/h);
       const drawW=w*scale,drawH=h*scale;
       ctx.drawImage(photo,(1080-drawW)/2,(1080-drawH)/2,drawW,drawH);
@@ -777,8 +800,8 @@ window.cpStore=(()=>{
     ctx.fillStyle='#d6ffeb';ctx.beginPath();ctx.moveTo(50,147);ctx.bezierCurveTo(77,123,124,132,104,106);ctx.bezierCurveTo(97,97,76,93,87,85);ctx.bezierCurveTo(99,76,124,75,143,68);ctx.bezierCurveTo(126,78,101,79,95,91);ctx.bezierCurveTo(90,101,126,109,117,124);ctx.bezierCurveTo(109,142,77,142,61,157);ctx.closePath();ctx.fill();
     ctx.save();ctx.translate(148,67);ctx.rotate(-17*Math.PI/180);ctx.beginPath();ctx.ellipse(0,0,8.5,5.7,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
     ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.font='700 49px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath',220,177);
-    ctx.fillStyle='#b8e6df';ctx.font='600 30px -apple-system,system-ui,sans-serif';ctx.fillText(`${['SWEET','FLIRTY','SUGGESTIVE','DIRTY JOKE','VERY RAUNCHY'][tone-1]} · ${selected.title.toUpperCase()}`,98,325);
-    ctx.fillStyle='#ffffff';
+    ctx.fillStyle=background==='dispatch'?'#164954':'#b8e6df';ctx.font='600 30px -apple-system,system-ui,sans-serif';ctx.fillText(`${['SWEET','FLIRTY','SUGGESTIVE','DIRTY JOKE','VERY RAUNCHY'][tone-1]} · ${selected.title.toUpperCase()}`,98,background==='dispatch'?415:325);
+    ctx.fillStyle=background==='dispatch'?'#173d47':'#ffffff';
     function wrap(message,fontSize){
       ctx.font=`bold ${fontSize}px -apple-system,system-ui,sans-serif`;
       const lines=[];let current='';
@@ -788,13 +811,13 @@ window.cpStore=(()=>{
       }
       if(current)lines.push(current);return lines;
     }
-    let size=73,lines=wrap(selected.message,size);
-    while(lines.length>5&&size>45){size-=4;lines=wrap(selected.message,size);}
-    const lineHeight=size*1.28;
-    for(let i=0;i<Math.min(6,lines.length);i++)ctx.fillText(lines[i],98,440+i*lineHeight);
+    let size=background==='dispatch'?55:73,lines=wrap(selected.message,size);
+    while((lines.length>(background==='dispatch'?5:5)||lines.length*size*1.28>(background==='dispatch'?320:390))&&size>32){size-=3;lines=wrap(selected.message,size);}
+    const lineHeight=size*1.24;
+    for(let i=0;i<Math.min(6,lines.length);i++)ctx.fillText(lines[i],98,(background==='dispatch'?495:440)+i*lineHeight);
     if(selected.withNumbers){
       const v=selected.values;
-      ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.roundRect(80,865,920,95,19);ctx.fill();
+      ctx.fillStyle=background==='dispatch'?'#d4e8e3':'rgba(255,255,255,.13)';ctx.beginPath();ctx.roundRect(80,background==='dispatch'?875:865,920,background==='dispatch'?63:95,19);ctx.fill();
       const statusTone=Number(demo('partnerStatusTone').value);
       const statusLines=[
         `${v.logged}/${v.goal} logged · ${v.left} left · ${v.days} days to test`,
@@ -803,12 +826,12 @@ window.cpStore=(()=>{
         `${v.left} cheeky entries left 😈 · ${v.weekly}/week`,
         `${v.left} loads on the to-do list 💦😈 · ${v.weekly}/week`
       ];
-      ctx.fillStyle='#f0fffa';let statusSize=30;
+      ctx.fillStyle=background==='dispatch'?'#15444a':'#f0fffa';let statusSize=background==='dispatch'?27:30;
       ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;
       while(ctx.measureText(statusLines[statusTone-1]).width>860&&statusSize>21){statusSize-=2;ctx.font=`600 ${statusSize}px -apple-system,system-ui,sans-serif`;}
-      ctx.fillText(statusLines[statusTone-1],102,922);
+      ctx.fillText(statusLines[statusTone-1],102,background==='dispatch'?916:922);
     }else{
-      ctx.fillStyle='#c1e7e1';ctx.font='29px -apple-system,system-ui,sans-serif';ctx.fillText('Just for fun. Always your call.',98,930);
+      ctx.fillStyle=background==='dispatch'?'#315b5e':'#c1e7e1';ctx.font='29px -apple-system,system-ui,sans-serif';ctx.fillText('Just for fun. Always your call.',98,background==='dispatch'?911:930);
     }
     ctx.fillStyle='#b9ded9';ctx.font='25px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath · Private progress tracker',98,1035);
     return canvas.toDataURL('image/png');
@@ -828,6 +851,11 @@ window.cpStore=(()=>{
       const available=[1,2,3,4,5].find(tone=>cardCopy[tone].some((_,index)=>partnerMatches(tone,index,collection)));
       if(available)demo('partnerTone').value=String(available);
     }
+    populatePartnerOptions();
+  });
+  demo('partnerMiniCollection').addEventListener('change',()=>{
+    const mini=demo('partnerMiniCollection').value;
+    if(mini!=='all'&&['all','plumbing'].includes(demo('partnerCollection').value))demo('partnerCollection').value='plumbing';
     populatePartnerOptions();
   });
   demo('partnerTemplate').addEventListener('change',renderPartner);
@@ -942,7 +970,7 @@ window.cpStore=(()=>{
   };
   function snapshot(){
     const fields=['demoProcedure','demoAbstinence','demoGoal','journeyStep','journeyDate','labName','labContact','labOrder','labKit','labInstructions','clearanceDate'];
-    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerCollection:demo('partnerCollection').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
+    return {format:'clearpath-demo',version:1,fields:Object.fromEntries(fields.map(id=>[id,demo(id).value])),confirmedClearance,gameEnabled:demo('gameEnabled').checked,partnerStudioEnabled:demo('partnerStudioEnabled').checked,partnerTone:demo('partnerTone').value,partnerCollection:demo('partnerCollection').value,partnerMiniCollection:demo('partnerMiniCollection').value,partnerTemplate:demo('partnerTemplate').value,partnerNumbers:demo('partnerNumbers').checked,
       partnerStatusTone:demo('partnerStatusTone').value,partnerCustomEnabled:demo('partnerCustomEnabled').checked,partnerCustomText:demo('partnerCustomText').value,partnerBackground:demo('partnerBackground').value,
       counts:window.clearPathDemoCounts(),checks:[...document.querySelectorAll('#checklist input')].map(input=>input.checked),
       tests:[...demo('testTimeline').querySelectorAll('li')].map(li=>[li.querySelector('b')?.textContent||'',li.querySelector('small')?.textContent||'']),
@@ -973,6 +1001,7 @@ window.cpStore=(()=>{
       demo('partnerStudioEnabled').checked=Boolean(data.partnerStudioEnabled);
       if(['1','2','3','4','5'].includes(data.partnerTone))demo('partnerTone').value=data.partnerTone;
       if(['all','plumbing','hands','office','vasectomy','date'].includes(data.partnerCollection))demo('partnerCollection').value=data.partnerCollection;
+      if(['all','dropoff','delivery','pipes','traffic'].includes(data.partnerMiniCollection))demo('partnerMiniCollection').value=data.partnerMiniCollection;
       populatePartnerOptions();
       if(partnerChoices().includes(Number(data.partnerTemplate)))demo('partnerTemplate').value=String(data.partnerTemplate);
       demo('partnerNumbers').checked=Boolean(data.partnerNumbers);
