@@ -131,7 +131,7 @@
   $('gameEnabled').addEventListener('change',()=>{s.gameEnabled=$('gameEnabled').checked;save();});
   $('partnerStudioEnabled').addEventListener('change',()=>{s.partnerStudioEnabled=$('partnerStudioEnabled').checked;save();});
   $('discreet').addEventListener('change',()=>{s.discreet=$('discreet').checked;save();});
-  for(const id of ['partnerTone','partnerCollection','partnerTemplate','partnerNumbers','partnerStatusTone','partnerCustomEnabled','partnerCustomText','partnerBackground'])$(id).addEventListener('change',()=>{s.partner[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;save();});
+  for(const id of ['partnerTone','partnerCollection','partnerMiniCollection','partnerTemplate','partnerNumbers','partnerStatusTone','partnerCustomEnabled','partnerCustomText','partnerBackground'])$(id).addEventListener('change',()=>{s.partner[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;save();});
   $('partnerCollection').addEventListener('change',()=>{s.partner.partnerTone=$('partnerTone').value;s.partner.partnerTemplate=$('partnerTemplate').value;save();});
   for(const id of ['partnerRandom','partnerSurprise'])$(id).addEventListener('click',()=>{s.partner.partnerTone=$('partnerTone').value;s.partner.partnerTemplate=$('partnerTemplate').value;save();});
   $('partnerCustomText').addEventListener('input',()=>{s.partner.partnerCustomText=$('partnerCustomText').value;save();});
