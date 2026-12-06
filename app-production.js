@@ -4,7 +4,7 @@
   const asDate=value=>value?new Date(`${value}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not scheduled';
   const today=api.today;
   function put(id,value){const el=$(id);if(el)el.textContent=String(value);}
-  function save(){api.save();}
+  function save(){return api.save();}
   function addItem(listId,title,description){const li=document.createElement('li'),b=document.createElement('b'),small=document.createElement('small');b.textContent=title;small.textContent=description;li.append(b,small);$(listId).append(li);}
   function sampleDate(){return $('journeyDate').value||s.nextSampleDate||api.sampleDate();}
   function keepDateInSync(){if(!s.sampleOverride&&!s.testDate)$('journeyDate').value=api.sampleDate();}
@@ -13,6 +13,10 @@
   const showingShareable=()=>s.countDisplayMode==='shareable';
   const displayEntries=()=>showingShareable()?s.entries.length:totalEntries();
   const displayDayCount=date=>(showingShareable()?s.entries:[...s.entries,...s.privateEntries]).filter(e=>api.toLocal(e)===date).length;
+  function confirmLogged(action,datetime,privateEntry){
+    const detail=`${new Date(datetime).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${privateEntry?'Private (excluded from Partner Cards)':'Shareable'}`;
+    for(const id of ['entrySavedNotice','homeSavedNotice']){const el=$(id);if(el){el.textContent=`✓ ${action}: ${detail}`;el.hidden=false;}}
+  }
   const isoToLocalInput=value=>{const d=new Date(value),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;};
   const toTimestamp=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?null:d;};
   function changeForm(entry=null){
@@ -114,7 +118,14 @@
   function render(){renderEntries();renderTests();renderSymptoms();$('demoProcedure').dispatchEvent(new Event('input'));$('demoAbstinence').dispatchEvent(new Event('input'));$('demoGoal').dispatchEvent(new Event('input'));$('labOrder').dispatchEvent(new Event('change'));$('paceGoal').dispatchEvent(new Event('input'));}
   $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';$('paceLogged').value=displayEntries();save();render();});
   // Replace all fictional log actions with actual timestamped, locally saved entries.
-  const quickLog=()=>{if($('addCount').disabled)return;s.entries.push(new Date().toISOString());save();render();};
+  const quickLog=()=>{
+    if($('addCount').disabled)return;
+    const date=new Date().toISOString();
+    s.entries.push(date);
+    if(!save()){s.entries.pop();return;}
+    render();
+    confirmLogged('Entry saved',date,false);
+  };
   $('addCount').onclick=quickLog;
   $('homeLog').onclick=quickLog;
   $('openDetailedLog').onclick=()=>changeForm();
@@ -122,17 +133,29 @@
   $('cancelDetailedLog').onclick=()=>{$('detailedLogForm').classList.add('hidden');delete $('detailedLogForm').dataset.editIndex;};
   $('saveDetailedLog').onclick=()=>{
     const dt=toTimestamp($('entryDateTime').value);
-    if(!dt||api.toLocal(dt.toISOString())<s.procedure||dt>new Date())return alert('Choose a valid date and time between the procedure and now.');
-    const form=$('detailedLogForm'),editing=form.dataset.editIndex!=='',privateEntry=$('entryPrivate').checked;
-    const next=dt.toISOString();
-    if(editing){
-      const index=Number(form.dataset.editIndex),previousPrivate=form.dataset.editPrivate==='true',source=previousPrivate?s.privateEntries:s.entries;
-      if(!Number.isInteger(index)||index<0||index>=source.length)return alert('This entry no longer exists. Reopen it from history.');
-      source.splice(index,1);
+    if(!dt||api.toLocal(dt.toISOString())<s.procedure||dt>new Date()){
+      return alert('Choose a valid date and time between the procedure and now.');
     }
-    (privateEntry?s.privateEntries:s.entries).push(next);
-    if(!save())return;
-    form.classList.add('hidden');form.dataset.editIndex='';render();
+    const form=$('detailedLogForm'),editing=form.dataset.editIndex!=='',privateEntry=$('entryPrivate').checked;
+    const next=dt.toISOString(),target=privateEntry?s.privateEntries:s.entries;
+    let removed=null,source=null,index=-1;
+    if(editing){
+      index=Number(form.dataset.editIndex);
+      const previousPrivate=form.dataset.editPrivate==='true';
+      source=previousPrivate?s.privateEntries:s.entries;
+      if(!Number.isInteger(index)||index<0||index>=source.length)return alert('This entry no longer exists. Reopen it from history.');
+      removed=source.splice(index,1)[0];
+    }
+    target.push(next);
+    if(!save()){
+      target.pop();
+      if(editing)source.splice(index,0,removed);
+      return;
+    }
+    form.classList.add('hidden');
+    form.dataset.editIndex='';
+    render();
+    confirmLogged(editing?'Entry updated':'Entry saved',next,privateEntry);
   };
   $('undoCount').onclick=()=>{
     const newest=allEntries().sort((a,b)=>Date.parse(b.value)-Date.parse(a.value))[0];
