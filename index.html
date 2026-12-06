@@ -800,7 +800,7 @@ window.cpStore=(()=>{
     ctx.fillStyle='#d6ffeb';ctx.beginPath();ctx.moveTo(50,147);ctx.bezierCurveTo(77,123,124,132,104,106);ctx.bezierCurveTo(97,97,76,93,87,85);ctx.bezierCurveTo(99,76,124,75,143,68);ctx.bezierCurveTo(126,78,101,79,95,91);ctx.bezierCurveTo(90,101,126,109,117,124);ctx.bezierCurveTo(109,142,77,142,61,157);ctx.closePath();ctx.fill();
     ctx.save();ctx.translate(148,67);ctx.rotate(-17*Math.PI/180);ctx.beginPath();ctx.ellipse(0,0,8.5,5.7,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
     ctx.fillStyle='#ffffff';ctx.textAlign='left';ctx.font='700 49px -apple-system,system-ui,sans-serif';ctx.fillText('ClearPath',220,177);
-    ctx.fillStyle=background==='dispatch'?'#164954':'#b8e6df';ctx.font='600 30px -apple-system,system-ui,sans-serif';ctx.fillText(`${['SWEET','FLIRTY','SUGGESTIVE','DIRTY JOKE','VERY RAUNCHY'][tone-1]} · ${selected.title.toUpperCase()}`,98,background==='dispatch'?415:325);
+    ctx.fillStyle=background==='dispatch'?'#164954':'#b8e6df';ctx.font='600 30px -apple-system,system-ui,sans-serif';ctx.fillText(selected.title.toUpperCase(),98,background==='dispatch'?415:325);
     ctx.fillStyle=background==='dispatch'?'#173d47':'#ffffff';
     function wrap(message,fontSize){
       ctx.font=`bold ${fontSize}px -apple-system,system-ui,sans-serif`;
