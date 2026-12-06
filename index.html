@@ -55,7 +55,7 @@
   <section class="section" data-phase="phase1"><div class="phase">Phase 1 · Testing & everyday use</div>
     <div class="card"><div class="row"><h2>Semen test history</h2><span class="pill">NEW</span></div><p class="lead">Record each sample and what your clinician tells you. The app never interprets results as clearance.</p><ol class="timeline" id="testTimeline"><li><b>First sample planned</b><small>February 4, 2027 · Awaiting collection</small></li></ol><div class="controls"><button class="button" id="newResult">+ Add a test result</button><button class="button secondary" id="newRetest">Schedule repeat test</button></div><div id="testForm" class="hidden"><label for="resultType">Record result</label><select class="input" id="resultType"><option>Awaiting result</option><option>No sperm reported</option><option>Nonmotile sperm reported</option><option>Motile sperm reported</option><option>Repeat requested</option></select><label for="resultNote">Clinician notes</label><textarea class="input" id="resultNote" placeholder="Example: clinician requested another sample"></textarea><button class="button" id="saveResult">Add to test history</button></div><div id="retestForm" class="hidden"><label for="retestDate">Repeat sample date</label><input class="input" type="date" id="retestDate" value="2027-03-04"><button class="button" id="saveRetest">Add repeat appointment</button></div><p class="warning">Contraception status remains “not yet cleared” until you explicitly record confirmation from your clinician.</p></div>
     <div class="card"><div class="row"><h2>Sample preparation</h2><span class="pill">NEW</span></div><p class="lead">A personalized checklist for your laboratory’s instructions.</p><div id="checklist"><label class="check"><input type="checkbox"><span>Confirm appointment or mail-in kit is ready</span></label><label class="check"><input type="checkbox"><span>Check the lab's collection and abstinence instructions</span></label><label class="check"><input type="checkbox"><span>Confirm sample delivery window and location</span></label><label class="check"><input type="checkbox"><span>Plan how to receive and review results</span></label></div><div class="row" style="margin-top:14px"><span class="mini" id="checkProgress">0 of 4 complete</span><button class="button outline" id="calendarInvite">Download calendar reminder</button></div><p class="mini">The reminder is an .ics calendar file. The checklist does not prescribe a universal abstinence period or transport window.</p></div>
-    <div class="card"><div class="row"><h2>Ejaculation calendar</h2><span class="pill">SAVED</span></div><p class="lead">Select a date to inspect or correct logged entries. The calendar shows the current month.</p><div class="row"><b>Current month</b><span class="chip">On-device log</span></div><div class="calendar" id="ejCalendar"></div><div class="row"><div id="selectedDay" class="mini">Choose a date</div><button id="adjustLog" class="button secondary">Adjust selected</button></div><div class="controls"><button class="button" id="addCount">+ Log an ejaculation</button><button class="button outline" id="undoCount">Undo latest</button></div><p class="mini">Saved total: <strong id="mockCount">0</strong> entries on this device.</p></div>
+    <div class="card"><div class="row"><h2>Ejaculation calendar</h2><span class="pill">SAVED</span></div><p class="lead">Select a date to inspect or correct logged entries. The calendar shows the current month.</p><div class="row"><b>Current month</b><span class="chip">On-device log</span></div><div class="calendar" id="ejCalendar"></div><div class="row"><div id="selectedDay" class="mini">Choose a date</div><button id="adjustLog" class="button secondary">Adjust selected</button></div><div class="controls"><button class="button" id="addCount">+ Quick log now</button><button class="button secondary" id="openDetailedLog">Choose time & privacy</button><button class="button outline" id="undoCount">Undo latest</button></div><p class="mini">Saved total: <strong id="mockCount">0</strong> entries on this device.</p></div>
   </section>
 
   <section class="section" data-phase="phase2"><div class="phase">Phase 2 · Recovery & symptoms</div>
@@ -74,11 +74,13 @@
 window.cpStore=(()=>{
   const KEY='clearpath-web-v2',OLD='clearpath-web-v1';
   const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
+  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
   function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
   let state=defaults();
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),legacy=JSON.parse(localStorage.getItem(OLD)||'null');if(valid(saved))state={...state,...saved};else if(valid(legacy))state={...state,...legacy};}catch{}
   state.entries=[...new Set(state.entries)].sort();
+  if(!Array.isArray(state.privateEntries))state.privateEntries=[];
+  state.privateEntries=state.privateEntries.filter(x=>typeof x==='string'&&!Number.isNaN(Date.parse(x)));
   if(!Array.isArray(state.tests))state.tests=[];
   if(!Array.isArray(state.symptoms))state.symptoms=[];
   if(!Array.isArray(state.checks))state.checks=[false,false,false,false];
@@ -89,9 +91,9 @@ window.cpStore=(()=>{
   function sampleDate(){if(state.sampleOverride)return state.sampleOverride;const [y,m,d]=state.procedure.split('-').map(Number);const result=new Date(y,m-1,d+Number(state.weeks)*7,12);return `${result.getFullYear()}-${String(result.getMonth()+1).padStart(2,'0')}-${String(result.getDate()).padStart(2,'0')}`;}
   function dateDiff(a,b){const day=x=>{const [y,m,d]=x.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000;};return Math.round(day(b)-day(a));}
   function toLocal(iso){const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-  function count(date){return state.entries.filter(entry=>toLocal(entry)===date).length;}
+  function count(date){return [...state.entries,...state.privateEntries].filter(entry=>toLocal(entry)===date).length;}
   function exportBackup(){const body=JSON.stringify({app:'ClearPath',version:2,exportedAt:new Date().toISOString(),data:state},null,2);const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`clearpath-backup-${isoDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;Object.assign(state,defaults(),parsed.data);save();return true;}
+  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;Object.assign(state,defaults(),parsed.data);if(!Array.isArray(state.privateEntries))state.privateEntries=[];save();return true;}
   save();return {state,save,valid,today:isoDate,sampleDate,dateDiff,toLocal,count,exportBackup,importBackup};
 })();
 </script>
@@ -232,8 +234,8 @@ window.cpStore=(()=>{
   homeIntro.innerHTML=`
     <div class="card"><div class="row"><h2>Quick logging</h2><span class="pill">Saved</span></div>
       <p class="lead">One tap adds a fictional entry. Your real ClearPath records are not changed.</p>
-      <button type="button" class="button home-action" id="homeLog">+ Log ejaculation</button>
-      <p class="mini">Saved total: <strong id="homeCount">0</strong> of 20 logged</p>
+      <button type="button" class="button home-action" id="homeLog">+ Quick log now</button><button type="button" class="button secondary" id="homeDetailedLog" style="width:100%;margin-top:9px">Choose time & privacy</button>
+      <p class="mini">Personal total: <strong id="homeCount">0</strong> of 20 logged (including private entries)</p>
     </div>
     <div class="card"><h2>Next milestones</h2>
       <button class="home-shortcut" type="button" data-go="tests"><b>First semen sample · Feb 4</b><small>67 days remaining · Collection checklist and test history</small></button>
@@ -245,7 +247,13 @@ window.cpStore=(()=>{
   pageById.home.append(homeIntro);
   pageById.log.append(cards.phase1[2], cards.phase3[0]);
   const logHistoryCard=document.createElement('div');logHistoryCard.className='card';
-  logHistoryCard.innerHTML=`<h2>Complete ejaculation history</h2><p class="lead">Older entries remain available even when they are outside the current calendar month. You can log a past date or delete an individual entry.</p><label for="pastEntryDate">Log a past date</label><input class="input" type="date" id="pastEntryDate"><button class="button secondary" id="savePastEntry" type="button" style="margin-top:9px">Add past entry</button><details style="margin-top:16px"><summary>View all entries (<span id="historyCount">0</span>)</summary><ul class="timeline" id="logHistory"></ul></details>`;
+  logHistoryCard.innerHTML=`<h2>Complete ejaculation history</h2><p class="lead">All entries, including private ones, stay visible to you here. Edit an entry's date, time or privacy, or delete it.</p><div id="detailedLogForm" class="hidden" style="background:#eef7f6;padding:15px;border-radius:14px;margin:12px 0">
+    <h3 id="detailedLogTitle" style="margin:0 0 6px">Log with date and time</h3>
+    <label for="entryDateTime">Date and time</label><input class="input" type="datetime-local" id="entryDateTime">
+    <label class="check"><input type="checkbox" id="entryPrivate"><span><strong>Private entry</strong><small style="display:block;font-weight:400;color:#557379">Counts toward my personal progress but is excluded from shareable Partner Card statistics.</small></span></label>
+    <div class="controls"><button class="button" id="saveDetailedLog" type="button">Save entry</button><button class="button outline" id="cancelDetailedLog" type="button">Cancel</button></div>
+    </div>
+    <p class="mini" id="privacyLogNote">Quick Log saves the current time and is shareable by default. Use “Choose time & privacy” for a private or backdated entry; use Edit beside any saved entry to correct it.</p><details style="margin-top:16px"><summary>View all entries (<span id="historyCount">0</span>)</summary><ul class="timeline" id="logHistory"></ul></details>`;
   pageById.log.append(logHistoryCard);
   const paceCard=document.createElement('div');paceCard.className='card';
   paceCard.innerHTML=`
@@ -733,7 +741,7 @@ window.cpStore=(()=>{
     return cardCopy[tone].map((_,index)=>index).filter(index=>partnerMatches(tone,index));
   }
   function partnerValues(){
-    const goal=Math.max(1,Number(demo('demoGoal').value)||20),logged=Number(demo('mockCount').textContent);
+    const goal=Math.max(1,Number(demo('demoGoal').value)||20),logged=window.cpStore.state.entries.length;
     const current=new Date(),left=Math.max(0,goal-logged),today=Date.UTC(current.getFullYear(),current.getMonth(),current.getDate())/86400000;
     const days=demo('journeyDate').value?Math.max(0,dateDay(demo('journeyDate').value)-today):0;
     return {goal,logged,left,days,weekly:days>0?(left*7/days).toFixed(1):'—'};
@@ -840,7 +848,7 @@ window.cpStore=(()=>{
   function renderPartner(){
     partnerPng=makePartnerImage();demo('partnerPreview').src=partnerPng;
     const v=partnerValues();demo('partnerMetricNote').textContent=demo('partnerNumbers').checked
-      ?`Image includes demo data: ${v.logged}/${v.goal} logged, ${v.left} left, ${v.days} days until test, ${v.weekly}/week needed. Review before sharing.`
+      ?`Image includes shareable entries only: ${v.logged}/${v.goal} logged, ${v.left} left, ${v.days} days until test, ${v.weekly}/week needed. Private entries are excluded. Review before sharing.`
       :'Numbers are hidden for privacy. Turn on to include your saved counts and pacing.';
     demo('partnerPreview').alt=`ClearPath card: ${currentPartnerMessage().message}`;
   }
