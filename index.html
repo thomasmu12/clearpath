@@ -238,7 +238,7 @@ window.cpStore=(()=>{
   homeIntro.innerHTML=`
     <div class="card"><div class="row"><h2>Quick logging</h2><span class="pill">Saved</span></div>
       <p class="lead">One tap adds a fictional entry. Your real ClearPath records are not changed.</p>
-      <button type="button" class="button home-action" id="homeLog">+ Quick log now</button><button type="button" class="button secondary" id="homeDetailedLog" style="width:100%;margin-top:9px">Choose time & privacy</button>
+      <button type="button" class="button home-action" id="homeLog">+ Quick log now</button><button type="button" class="button secondary" id="homeDetailedLog" style="width:100%;margin-top:9px">Choose time & privacy</button><p id="homeSavedNotice" class="status" role="status" aria-live="polite" hidden style="margin-top:10px"></p>
       <p class="mini">Personal total: <strong id="homeCount">0</strong> of 20 logged (including private entries)</p>
     </div>
     <div class="card"><h2>Next milestones</h2>
@@ -257,6 +257,7 @@ window.cpStore=(()=>{
     <label class="check"><input type="checkbox" id="entryPrivate"><span><strong>Private entry</strong><small style="display:block;font-weight:400;color:#557379">Counts toward my personal progress but is excluded from shareable Partner Card statistics.</small></span></label>
     <div class="controls"><button class="button" id="saveDetailedLog" type="button">Save entry</button><button class="button outline" id="cancelDetailedLog" type="button">Cancel</button></div>
     </div>
+    <p id="entrySavedNotice" class="status" role="status" aria-live="polite" hidden style="margin:12px 0"></p>
     <p class="mini" id="privacyLogNote">Quick Log saves the current time and is shareable by default. Use “Choose time & privacy” for a private or backdated entry; use Edit beside any saved entry to correct it.</p><details style="margin-top:16px"><summary>View all entries (<span id="historyCount">0</span>)</summary><ul class="timeline" id="logHistory"></ul></details>`;
   pageById.log.append(logHistoryCard);
   const paceCard=document.createElement('div');paceCard.className='card';
