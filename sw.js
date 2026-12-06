@@ -1,4 +1,4 @@
-const CACHE = 'clearpath-static-v12';
+const CACHE = 'clearpath-static-v13';
 const ASSETS = ['./', './index.html', './app-production.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
