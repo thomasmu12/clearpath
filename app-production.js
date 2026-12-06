@@ -112,7 +112,7 @@
     $('discreet').dispatchEvent(new Event('change'));
   }
   function render(){renderEntries();renderTests();renderSymptoms();$('demoProcedure').dispatchEvent(new Event('input'));$('demoAbstinence').dispatchEvent(new Event('input'));$('demoGoal').dispatchEvent(new Event('input'));$('labOrder').dispatchEvent(new Event('change'));$('paceGoal').dispatchEvent(new Event('input'));}
-  $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';save();render();});
+  $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';$('paceLogged').value=displayEntries();save();render();});
   // Replace all fictional log actions with actual timestamped, locally saved entries.
   const quickLog=()=>{if($('addCount').disabled)return;s.entries.push(new Date().toISOString());save();render();};
   $('addCount').onclick=quickLog;
