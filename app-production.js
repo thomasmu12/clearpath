@@ -10,6 +10,9 @@
   function keepDateInSync(){if(!s.sampleOverride&&!s.testDate)$('journeyDate').value=api.sampleDate();}
   const allEntries=()=>[...s.entries.map((value,index)=>({value,index,private:false})),...s.privateEntries.map((value,index)=>({value,index,private:true}))];
   const totalEntries=()=>s.entries.length+s.privateEntries.length;
+  const showingShareable=()=>s.countDisplayMode==='shareable';
+  const displayEntries=()=>showingShareable()?s.entries.length:totalEntries();
+  const displayDayCount=date=>(showingShareable()?s.entries:[...s.entries,...s.privateEntries]).filter(e=>api.toLocal(e)===date).length;
   const isoToLocalInput=value=>{const d=new Date(value),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;};
   const toTimestamp=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?null:d;};
   function changeForm(entry=null){
@@ -28,18 +31,18 @@
     for(const name of ['S','M','T','W','T','F','S']){const span=document.createElement('span');span.className='weekday';span.textContent=name;cal.append(span);}
     for(let i=0;i<new Date(year,month,1).getDay();i++){const empty=document.createElement('span');cal.append(empty);}
     for(let day=1;day<=days;day++){
-      const date=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,number=api.count(date);
+      const date=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,number=displayDayCount(date);
       const button=document.createElement('button');button.type='button';button.className='day'+(number?' has':'');button.textContent=String(day);
       if(number){const dot=document.createElement('span');dot.className='dot';button.append(dot);}
       button.onclick=()=>{cal.dataset.selected=date;put('selectedDay',`${asDate(date)}: ${number} logged`);};cal.append(button);
     }
     cal.dataset.selected=cal.dataset.selected?.slice(0,7)===today().slice(0,7)?cal.dataset.selected:today();
-    put('selectedDay',`${asDate(cal.dataset.selected)}: ${api.count(cal.dataset.selected)} logged`);
-    put('mockCount',totalEntries());put('homeCount',totalEntries());put('chartTotal',totalEntries());
-    const left=Math.max(0,s.goal-totalEntries()),target=sampleDate(),daysLeft=Math.max(0,api.dateDiff(today(),target));
-    put('remainingTop',left);put('loggedTop',totalEntries());
-    const homeCount=$('homeCount').parentElement;homeCount.lastChild.textContent=` of ${s.goal} logged (including private entries)`;
-    const note=$('mockCount').closest('p');note.firstChild.textContent='Saved total: ';note.lastChild.textContent=' entries on this device.';
+    put('selectedDay',`${asDate(cal.dataset.selected)}: ${displayDayCount(cal.dataset.selected)} logged`);
+    put('mockCount',displayEntries());put('homeCount',displayEntries());put('chartTotal',displayEntries());
+    const left=Math.max(0,s.goal-displayEntries()),target=sampleDate(),daysLeft=Math.max(0,api.dateDiff(today(),target));
+    put('remainingTop',left);put('loggedTop',displayEntries());
+    const homeCount=$('homeCount').parentElement;homeCount.lastChild.textContent=` of ${s.goal} logged (${showingShareable()?'shareable only':'all entries'})`;
+    const note=$('mockCount').closest('p');note.firstChild.textContent='Displayed total: ';note.lastChild.textContent=showingShareable()?' shareable entries.':' entries including private.';
     $('undoCount').disabled=totalEntries()===0;
     put('historyCount',totalEntries());
     const history=$('logHistory');history.replaceChildren();
@@ -54,12 +57,13 @@
       li.append(label,document.createElement('div'),edit,remove);history.append(li);
     });
     const chart=$('bars');chart.replaceChildren();
-    const weekly=[];for(let week=3;week>=0;week--){const end=new Date(now);end.setHours(12,0,0,0);end.setDate(end.getDate()-week*7);const start=new Date(end);start.setDate(end.getDate()-6);weekly.push([...s.entries,...s.privateEntries].filter(e=>{const d=new Date(e);return d>=start&&d<=new Date(end.getTime()+86399999);}).length);}
+    const weekly=[];for(let week=3;week>=0;week--){const end=new Date(now);end.setHours(12,0,0,0);end.setDate(end.getDate()-week*7);const start=new Date(end);start.setDate(end.getDate()-6);weekly.push((showingShareable()?s.entries:[...s.entries,...s.privateEntries]).filter(e=>{const d=new Date(e);return d>=start&&d<=new Date(end.getTime()+86399999);}).length);}
     const max=Math.max(1,...weekly);
     weekly.forEach((n,i)=>{const col=document.createElement('div');col.className='barcol';const b=document.createElement('b');b.textContent=n;const bar=document.createElement('div');bar.style.height=`${Math.max(7,n/max*100)}px`;const label=document.createElement('small');label.textContent=i===3?'This week':`${3-i}w ago`;col.append(b,bar,label);chart.append(col);});
     const tiles=$('chartTotal').closest('.stats').querySelectorAll('.tile b');if(tiles[1])tiles[1].textContent=s.goal;
     put('paceGoalValue',$('paceGoal').value);put('paceLoggedValue',$('paceLogged').value);
     $('ejCalendar').previousElementSibling.querySelector('b').textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    $('countDisplayMode').value=showingShareable()?'shareable':'all';
     const daysAfter=api.dateDiff(s.procedure,today()),waiting=daysAfter<s.abstinence;
     $('addCount').disabled=waiting;$('homeLog').disabled=waiting;$('openDetailedLog').disabled=waiting;$('homeDetailedLog').disabled=waiting;
     const guidance=waiting?`Recovery period: ${s.abstinence-daysAfter} days remain under your configured abstinence plan.`:'Use the Log tab to correct dates and counts.';
@@ -108,6 +112,7 @@
     $('discreet').dispatchEvent(new Event('change'));
   }
   function render(){renderEntries();renderTests();renderSymptoms();$('demoProcedure').dispatchEvent(new Event('input'));$('demoAbstinence').dispatchEvent(new Event('input'));$('demoGoal').dispatchEvent(new Event('input'));$('labOrder').dispatchEvent(new Event('change'));$('paceGoal').dispatchEvent(new Event('input'));}
+  $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';save();render();});
   // Replace all fictional log actions with actual timestamped, locally saved entries.
   const quickLog=()=>{if($('addCount').disabled)return;s.entries.push(new Date().toISOString());save();render();};
   $('addCount').onclick=quickLog;
