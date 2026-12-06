@@ -74,7 +74,7 @@
 window.cpStore=(()=>{
   const KEY='clearpath-web-v2',OLD='clearpath-web-v1';
   const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
+  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
   function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
   let state=defaults();
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),legacy=JSON.parse(localStorage.getItem(OLD)||'null');if(valid(saved))state={...state,...saved};else if(valid(legacy))state={...state,...legacy};}catch{}
@@ -189,6 +189,10 @@ window.cpStore=(()=>{
     pages.append(page);pageById[id]=page;
   }
   pageById.home.append(hero,notice);
+  const countView=document.createElement('div');
+  countView.className='card';countView.style.marginTop='12px';
+  countView.innerHTML=`<div class="row" style="flex-wrap:wrap"><div><strong style="display:block">Count display</strong><small style="color:#59767c">Choose which total appears on this device</small></div><select class="input" id="countDisplayMode" aria-label="Choose which count to show" style="max-width:200px"><option value="all">All entries</option><option value="shareable">Shareable only</option></select></div><p class="mini" id="countPrivacyNote">All entries includes private entries. Partner Cards always exclude private entries.</p>`;
+  pageById.home.insertBefore(countView,notice);
   const nextStepCard=document.createElement('div');nextStepCard.className='card';nextStepCard.id='nextStepCard';
   nextStepCard.innerHTML=`<div class="row"><h2>What to do next</h2><span class="pill" id="nextStepBadge">Next step</span></div><p class="lead" id="nextStepText">Confirm your lab has the semen-analysis order.</p><button class="button outline" type="button" id="nextStepButton">Open testing checklist</button>`;
   pageById.home.append(nextStepCard);
