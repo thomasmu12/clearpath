@@ -13,9 +13,16 @@
   const showingShareable=()=>s.countDisplayMode==='shareable';
   const displayEntries=()=>showingShareable()?s.entries.length:totalEntries();
   const displayDayCount=date=>(showingShareable()?s.entries:[...s.entries,...s.privateEntries]).filter(e=>api.toLocal(e)===date).length;
+  let notificationTimer;
   function confirmLogged(action,datetime,privateEntry){
     const detail=`${new Date(datetime).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${privateEntry?'Private (excluded from Partner Cards)':'Shareable'}`;
-    for(const id of ['entrySavedNotice','homeSavedNotice']){const el=$(id);if(el){el.textContent=`✓ ${action}: ${detail}`;el.hidden=false;}}
+    const message=`✓ ${action}: ${detail}`;
+    for(const id of ['entrySavedNotice','homeSavedNotice']){const el=$(id);if(el){el.textContent=message;el.hidden=false;}}
+    const status=$('editLogStatus');if(status){status.textContent=message;status.style.color='#176a56';}
+    let toast=$('logSaveToast');
+    if(!toast){toast=document.createElement('div');toast.id='logSaveToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);}
+    toast.textContent=message;toast.hidden=false;
+    clearTimeout(notificationTimer);notificationTimer=setTimeout(()=>{toast.hidden=true;},7000);
   }
   const isoToLocalInput=value=>{const d=new Date(value),pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;};
   const toTimestamp=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?null:d;};
@@ -27,6 +34,7 @@
     $('entryDateTime').value=isoToLocalInput(entry?.value||new Date());
     $('entryPrivate').checked=entry?.private||false;
     $('saveDetailedLog').textContent=entry?'Save changes':'Save entry';
+    if($('editLogStatus'))$('editLogStatus').textContent='';
     $('entryDateTime').focus();
   }
   function renderEntries(){
@@ -154,8 +162,9 @@
     }
     form.classList.add('hidden');
     form.dataset.editIndex='';
-    render();
     confirmLogged(editing?'Entry updated':'Entry saved',next,privateEntry);
+    try{render();}catch(error){console.error('ClearPath display refresh error after saving:',error);}
+    // Confirmation is independent of history and remains visible at the top of the screen.
   };
   $('undoCount').onclick=()=>{
     const newest=allEntries().sort((a,b)=>Date.parse(b.value)-Date.parse(a.value))[0];
