@@ -74,7 +74,7 @@
 window.cpStore=(()=>{
   const KEY='clearpath-web-v2',OLD='clearpath-web-v1';
   const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
+  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',paceIncludePrivate:false,sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
   function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
   let state=defaults();
   try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),legacy=JSON.parse(localStorage.getItem(OLD)||'null');if(valid(saved))state={...state,...saved};else if(valid(legacy))state={...state,...legacy};}catch{}
@@ -267,6 +267,8 @@ window.cpStore=(()=>{
     <p class="lead">Explore scenarios based on your current settings and actual log. The sliders are what-if calculations; changing the sample-weeks field also saves your sample-planning interval.</p>
     <label class="pace-slider-label" for="paceGoal"><span>Personal ejaculation goal</span><b id="paceGoalValue">20</b></label>
     <input class="pace-slider" id="paceGoal" type="range" min="10" max="50" step="1" value="20">
+    <label class="check" style="margin:12px 0"><input type="checkbox" id="paceIncludePrivate"><span><strong>Include private entries in pacing calculations</strong><small style="display:block;font-weight:400;color:#59767c">Off: shareable entries only. On: all entries. This does not change your dashboard display or what Partner Cards share.</small></span></label>
+    <p class="mini" id="pacePrivacySummary" role="status" aria-live="polite"></p>
     <label class="pace-slider-label" for="paceLogged"><span>Already logged in this scenario</span><b id="paceLoggedValue">8</b></label>
     <input class="pace-slider" id="paceLogged" type="range" min="0" max="50" step="1" value="8">
     <button type="button" id="paceUseCount" class="button secondary">Use current mock log count</button>
@@ -422,7 +424,8 @@ window.cpStore=(()=>{
   function formatDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
   function demoCountInRange(first,last){
     let total=0;
-    for(let n=first;n<=last;n++){const d=new Date(paceToday);d.setDate(d.getDate()+n);const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;total+=window.cpStore.count(date);}
+    const entries=window.cpStore.state.paceIncludePrivate?[...window.cpStore.state.entries,...window.cpStore.state.privateEntries]:window.cpStore.state.entries;
+    for(let n=first;n<=last;n++){const d=new Date(paceToday);d.setDate(d.getDate()+n);const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;total+=entries.filter(e=>window.cpStore.toLocal(e)===date).length;}
     return total;
   }
   function effectiveWeeklyRate(){
@@ -456,6 +459,7 @@ window.cpStore=(()=>{
       ?(1+Math.ceil(Math.max(0,remaining-futureAdditions(frequency,1,'week'))*7/frequency))
       :frequency>0?Math.ceil(remaining*7/frequency):Infinity;
     const goalDate=remaining===0?'Already met':Number.isFinite(goalDays)?formatDate(new Date(paceToday.getFullYear(),paceToday.getMonth(),paceToday.getDate()+goalDays,12)):'No projection';
+    paceEl('pacePrivacySummary').textContent=window.cpStore.state.paceIncludePrivate?'Including private entries in observed activity and starting count.':'Excluding private entries from observed activity and starting count.';
     paceEl('paceGoalValue').textContent=goal;
     paceEl('paceLoggedValue').textContent=logged;
     paceEl('paceFrequencyValue').textContent=paceEl('paceFrequency').value;
