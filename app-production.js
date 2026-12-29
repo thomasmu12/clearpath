@@ -10,6 +10,8 @@
   function keepDateInSync(){if(!s.sampleOverride&&!s.testDate)$('journeyDate').value=api.sampleDate();}
   const allEntries=()=>[...s.entries.map((value,index)=>({value,index,private:false})),...s.privateEntries.map((value,index)=>({value,index,private:true}))];
   const totalEntries=()=>s.entries.length+s.privateEntries.length;
+  const pacingEntries=()=>s.entries.length+(s.paceIncludePrivate?s.privateEntries.length:0);
+  const syncPaceCount=()=>{const n=pacingEntries();$('paceLogged').max=Math.max(50,n,s.goal);$('paceLogged').value=n;$('paceGoal').dispatchEvent(new Event('input'));};
   const showingShareable=()=>s.countDisplayMode==='shareable';
   const displayEntries=()=>showingShareable()?s.entries.length:totalEntries();
   const displayDayCount=date=>(showingShareable()?s.entries:[...s.entries,...s.privateEntries]).filter(e=>api.toLocal(e)===date).length;
@@ -109,11 +111,12 @@
     $('demoProcedure').value=s.procedure;$('demoAbstinence').value=s.abstinence;$('demoGoal').value=s.goal;
     $('sampleOverrideLive').value=s.sampleOverride||'';$('generalNotes').value=s.notes||'';
     $('journeyStep').value=s.journeyStep;$('journeyDate').value=s.nextSampleDate||s.sampleOverride||api.sampleDate();$('followupDate').value=s.testDate||'';
+    $('paceIncludePrivate').checked=!!s.paceIncludePrivate;
     $('gameEnabled').checked=!!s.gameEnabled;$('partnerStudioEnabled').checked=!!s.partnerStudioEnabled;$('discreet').checked=!!s.discreet;
     for(const id of ['labName','labContact','labOrder','labKit','labInstructions'])if(s.lab[id]!=null)$(id).value=s.lab[id];
     [...document.querySelectorAll('#checklist input')].forEach((el,i)=>el.checked=!!s.checks[i]);
     put('checkProgress',`${s.checks.filter(Boolean).length} of 4 complete`);
-    $('paceGoal').value=s.goal;$('paceLogged').max=Math.max(50,totalEntries(),s.goal);$('paceLogged').value=Math.min(Number($('paceLogged').max),totalEntries());
+    $('paceGoal').value=s.goal;$('paceLogged').max=Math.max(50,pacingEntries(),s.goal);$('paceLogged').value=pacingEntries();
     $('paceSampleWeeks').value=String(s.weeks);
     for(const [id,value] of Object.entries(s.partner))if($(id)&&value!=null){const el=$(id);if(el.type==='checkbox')el.checked=!!value;else if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===String(value)))el.value=value;else if(el.tagName!=='SELECT')el.value=value;}
     $('partnerTone').dispatchEvent(new Event('change'));
@@ -221,8 +224,9 @@
   for(const id of ['partnerRandom','partnerSurprise'])$(id).addEventListener('click',()=>{s.partner.partnerTone=$('partnerTone').value;s.partner.partnerTemplate=$('partnerTemplate').value;save();});
   $('partnerCustomText').addEventListener('input',()=>{s.partner.partnerCustomText=$('partnerCustomText').value;save();});
   $('paceSampleWeeks').addEventListener('change',()=>{s.weeks=Number($('paceSampleWeeks').value);s.sampleOverride='';s.nextSampleDate='';$('journeyDate').value=api.sampleDate();save();render();});
-  $('paceReset').textContent='Use my current goal and count';$('paceReset').onclick=()=>{$('paceGoal').value=s.goal;$('paceLogged').value=Math.min(500,s.entries.length);$('paceSampleWeeks').value=s.weeks;$('paceMode').value='forward';$('paceFrequency').value=2;$('paceGoal').dispatchEvent(new Event('input'));};
-  $('paceUseCount').textContent='Use my logged count';
+  $('paceIncludePrivate').addEventListener('change',()=>{s.paceIncludePrivate=$('paceIncludePrivate').checked;if(save())syncPaceCount();});
+  $('paceReset').textContent='Use my current goal and count';$('paceReset').onclick=()=>{$('paceGoal').value=s.goal;syncPaceCount();$('paceSampleWeeks').value=s.weeks;$('paceMode').value='forward';$('paceFrequency').value=2;$('paceGoal').dispatchEvent(new Event('input'));};
+  $('paceUseCount').textContent='Use logged count (according to checkbox)';$('paceUseCount').onclick=syncPaceCount;
   $('exportDemo').textContent='Export ClearPath backup';$('exportDemo').onclick=api.exportBackup;
   $('importDemoButton').textContent='Restore ClearPath backup';
   $('importDemoFile').onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{if(await api.importBackup(file))location.reload();}catch(error){alert(`Backup import failed: ${error.message}`);}finally{event.target.value='';}};
