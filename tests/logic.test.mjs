@@ -112,3 +112,8 @@ test('offline lists match the files, and the clinic edition has no card code', (
     if (sw.includes('clinic')) assert.ok(!list.some(f => /cards|extras|render|partner|open-card/.test(f)));
   }
 });
+
+test('the version shown in Settings matches the offline cache', async () => {
+  const { VERSION } = await import('../js/version.js');
+  assert.ok(readFileSync(new URL('../sw.js', import.meta.url), 'utf8').includes(`'clearpath-app-v${VERSION}'`));
+});

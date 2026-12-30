@@ -3,6 +3,7 @@ import { h, $, button, info, field, input, select, textarea, check, card, ask, t
 import { store, save, today, backupText, readBackup, restore, eraseAll, hasOldCopies, deleteOldCopies } from './store.js';
 import { isDay, hashPasscode } from './logic.js';
 import { app } from './context.js';
+import { VERSION } from './version.js';
 
 const done = () => { save(); app.render(); };
 const row = (control, title, text) => h('div', { class: 'label-row' }, control, info(title, text));
@@ -116,4 +117,5 @@ function providerCard() {
     button('Make and copy link', make, '', { id: 'makePatientLink' }), out));
 }
 
-export const settingsView = () => [profileCard(), privacyCard(), app.extras?.settingsCard?.() || null, displayCard(), backupCard(), app.edition === 'clinic' ? providerCard() : null];
+export const settingsView = () => [profileCard(), privacyCard(), app.extras?.settingsCard?.() || null, displayCard(), backupCard(), app.edition === 'clinic' ? providerCard() : null,
+  h('p', { class: 'mini version', id: 'version' }, `ClearPath version ${VERSION}${app.edition === 'clinic' ? ' · clinic' : ''}`)];

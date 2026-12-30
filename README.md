@@ -10,7 +10,7 @@ A post-vasectomy tracker that keeps records on the device. No build step, no ser
     npm test                    # logic, data and offline-list tests
 
 ## Release
-Bump `VERSION` in `sw.js` (and `clinic/sw.js`), then merge to `main`. GitHub Pages publishes it.
+Bump the number in `js/version.js` and `sw.js` (and the cache name in `clinic/sw.js`), then merge to `main`. GitHub Pages publishes it.
 
 ## Layout
 `js/logic.js` pure logic (tested) · `js/store.js` persistence · `js/*.js` one file per screen · `js/cards-data.js` card copy
