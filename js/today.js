@@ -1,5 +1,5 @@
 // Today: status, one big log button, one next action, progress.
-import { h, button, check, card, niceDay } from './dom.js';
+import { h, button, info, check, card, niceDay } from './dom.js';
 import { store, save, today } from './store.js';
 import { phase, listFor } from './logic.js';
 import { app } from './context.js';
@@ -42,7 +42,7 @@ export function progressCard() {
   return card(null, h('div', { class: 'progress sensitive' },
     s.goal ? ring(done, s.goal) : null,
     h('div', {},
-      h('p', { class: 'big', id: 'progressText' }, s.goal ? `${done} of ${s.goal}` : `${done} logged`),
+      h('div', { class: 'label-row' }, h('p', { class: 'big', id: 'progressText' }, s.goal ? `${done} of ${s.goal}` : `${done} logged`), info('Your count', 'Entries logged since your procedure, compared with the target count you set in Settings. It is only a personal record. It does not show whether you are cleared.')),
       h('p', { class: 'mini' }, s.goal ? `Toward your personal target${label}. Not a measure of clearance.` : `Logged so far${label}. No target set.`))));
 }
 

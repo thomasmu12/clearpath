@@ -1,5 +1,5 @@
 // Care: testing journey, clearance, results, symptoms, questions, reminders and reports.
-import { h, $, button, field, input, select, textarea, check, card, sheet, ask, tell, toast, niceDay, download, copyText, shrinkImage } from './dom.js';
+import { h, $, button, info, field, input, select, textarea, check, card, sheet, ask, tell, toast, niceDay, download, copyText, shrinkImage } from './dom.js';
 import { store, save, today } from './store.js';
 import { RESULT_TYPES, sampleDate, calendar, symptomWarning, uid, listFor, addDays, diffDays } from './logic.js';
 import { app } from './context.js';
@@ -12,9 +12,9 @@ const byDate = (a, b) => (a.date || '').localeCompare(b.date || '');
 function journeyCard() {
   const s = store.state;
   const steps = [['planning', 'Planning sample'], ['scheduled', 'Sample scheduled'], ['submitted', 'Sample submitted'], ['awaiting', 'Awaiting lab results'], ['retest', 'Retest requested'], ['review', 'Results in, awaiting clinician review']];
-  return card('Testing journey',
+  return card(['Testing journey', info('Testing journey', 'Your own note of where you are with semen testing. It changes the suggested next step on Today. It never records clearance.')],
     field('Status', select(steps, s.journeyStep, { id: 'journeyStep', onchange: e => { s.journeyStep = e.target.value; done(); } })),
-    field('Next sample date', input('date', sampleDate(s), { id: 'journeyDate', onchange: e => { s.nextSampleDate = e.target.value; done(); } })),
+    field('Next sample date', input('date', sampleDate(s), { id: 'journeyDate', onchange: e => { s.nextSampleDate = e.target.value; done(); } }), 'When you plan to give your next sample. Countdowns, the pace calculator and calendar reminders use it.'),
     field('Follow-up appointment (optional)', input('date', s.testDate, { onchange: e => { s.testDate = e.target.value; done(); } })));
 }
 

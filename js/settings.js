@@ -42,10 +42,10 @@ function profileCard() {
   const s = store.state;
   return card('My plan',
     field('Procedure date', input('date', s.procedure, { id: 'procedure', max: today(), onchange: e => { const v = e.target.value; if (isDay(v) && v <= today()) { s.procedure = v; done(); } else e.target.value = s.procedure; } })),
-    field('Days to abstain after the procedure', input('number', s.abstinence, { min: '0', max: '60', id: 'abstinence', onchange: e => { s.abstinence = clamp(e.target.value, 0, 60, s.abstinence); done(); } })),
-    field('Weeks until sample', input('number', s.weeks, { min: '1', max: '52', onchange: e => { s.weeks = clamp(e.target.value, 1, 52, s.weeks); done(); } })),
-    field('Sample date override (optional)', input('date', s.sampleOverride, { onchange: e => { s.sampleOverride = e.target.value; s.nextSampleDate = ''; done(); } })),
-    field('Personal target count (0 for none)', input('number', s.goal, { min: '0', max: '500', id: 'goal', onchange: e => { s.goal = clamp(e.target.value, 0, 500, s.goal); done(); } })),
+    field('Days to abstain after the procedure', input('number', s.abstinence, { min: '0', max: '60', id: 'abstinence', onchange: e => { s.abstinence = clamp(e.target.value, 0, 60, s.abstinence); done(); } }), 'How long your clinician told you to wait before ejaculating. The app shows a recovery countdown for this period.'),
+    field('Weeks until sample', input('number', s.weeks, { min: '1', max: '52', onchange: e => { s.weeks = clamp(e.target.value, 1, 52, s.weeks); done(); } }), 'How many weeks after the procedure your clinician wants the semen sample. It sets your sample date.'),
+    field('Sample date override (optional)', input('date', s.sampleOverride, { onchange: e => { s.sampleOverride = e.target.value; s.nextSampleDate = ''; done(); } }), 'Use this if you have an actual date. It replaces the weeks calculation.'),
+    field('Personal target count (0 for none)', input('number', s.goal, { min: '0', max: '500', id: 'goal', onchange: e => { s.goal = clamp(e.target.value, 0, 500, s.goal); done(); } }), 'A number to track yourself against, ideally one your clinician gave you. Reaching it does not mean you are cleared.'),
     field('Personal notes', textarea(s.notes, { maxlength: '10000', onchange: e => { s.notes = e.target.value; save(); } })),
     h('p', { class: 'mini' }, 'Use your clinician’s instructions for timing.'));
 }
@@ -56,7 +56,7 @@ function privacyCard() {
     check('Discreet mode', s.discreet, v => { s.discreet = v; done(); }, 'Blurs records on screen. Tap once to reveal.'),
     personal ? check('Neutral mode', s.neutral, v => { s.neutral = v; done(); }, 'Shows the app as “Notes”, uses plain calendar titles and adds a quick-hide button. For the Home Screen name, turn this on before adding the app.') : null,
     personal ? check('New entries are private', s.defaultPrivate, v => { s.defaultPrivate = v; done(); }) : null,
-    personal ? field('Count shown on this device', select([['all', 'All entries'], ['shareable', 'Shareable only']], s.countDisplayMode, { id: 'countMode', onchange: e => { s.countDisplayMode = e.target.value; done(); } })) : null,
+    personal ? field('Count shown on this device', select([['all', 'All entries'], ['shareable', 'Shareable only']], s.countDisplayMode, { id: 'countMode', onchange: e => { s.countDisplayMode = e.target.value; done(); } }), '“All entries” includes private ones in the count and calendar on your screen. “Shareable only” hides them from those, which helps if someone else may look.') : null,
     s.lock
       ? button('Remove passcode', async () => { const code = await prompt('Remove passcode', 'Current passcode'); if (code === null) return; if ((await hashPasscode(code, s.lock.salt)).hash !== s.lock.hash) return tell('Wrong passcode', 'Nothing changed.'); s.lock = null; done(); }, 'quiet')
       : button('Set a passcode', async () => {
