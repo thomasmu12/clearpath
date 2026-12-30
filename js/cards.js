@@ -1,13 +1,13 @@
 // Partner card studio and couple extras. Loaded only in the personal edition.
 import { h, button, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
 import { store, save, today } from './store.js';
-import { sampleDate, diffDays, cardMessage, fillText, addDays } from './logic.js';
-import { cards, themes, collections, replies, coupons, bingo } from './cards-data.js';
+import { sampleDate, diffDays, fillText, addDays } from './logic.js';
+import { cards, themes, replies, coupons, bingo } from './cards-data.js';
 import { drawCard, toFile, LAYOUTS } from './render.js';
 import { app } from './context.js';
 
 const PHOTOS = { roses: 'Roses', sunset: 'Sunset coast', 'after-dark': 'After-dark neon', custom: 'My own photo' };
-const studio = { id: null, theme: 'all', collection: 'all', level: null, layout: 'auto', size: 'square', photo: 'roses', numbers: false, stats: 'facts', brand: true, emoji: true, subtitle: '', custom: false, text: '' };
+const studio = { id: null, theme: 'all', favorites: false, level: null, layout: 'auto', size: 'square', photo: 'roses', numbers: false, stats: 'facts', brand: true, emoji: true, subtitle: '', custom: false, text: '' };
 let customImage = null;
 const images = {};
 
@@ -25,7 +25,7 @@ export function available(card) {
   const p = prefs();
   const { max, blocked } = limits();
   const words = (p.blockedWords || '').toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
-  const wording = `${card.title} ${card.plain} ${card.num}`.toLowerCase();
+  const wording = `${card.title} ${card.text}`.toLowerCase();
   return !words.some(w => wording.includes(w)) && card.level <= max && !card.themes.some(t => blocked.has(t)) && !prefs().hidden.includes(card.id) && (!card.needsClearance || store.state.cleared);
 }
 const inRecovery = () => diffDays(store.state.procedure, today()) < store.state.abstinence;
@@ -34,7 +34,7 @@ const shareable = c => !inRecovery() || !!c?.safe;
 function choices() {
   return cards.filter(c => available(c)
     && (studio.theme === 'all' || c.themes.includes(studio.theme))
-    && (studio.collection === 'all' || (studio.collection === 'favorites' ? prefs().favorites.includes(c.id) : c.collection === studio.collection))
+    && (!studio.favorites || prefs().favorites.includes(c.id))
     && (studio.level === null || c.level === studio.level));
 }
 const current = list => list.find(c => c.id === studio.id) || list.find(c => !prefs().sent.includes(c.id)) || list[0];
@@ -67,7 +67,7 @@ function image(name) {
 function options(c) {
   const v = values(), numbers = studio.numbers;
   const custom = studio.custom && studio.text.trim();
-  const message = custom ? fillText(studio.text.trim(), numbers ? v : { goal: 'my goal', logged: 'some', left: 'a few', days: 'some', weekly: 'my own pace' }) : cardMessage(c, numbers ? v : null);
+  const message = custom ? fillText(studio.text.trim(), numbers ? v : { goal: 'my goal', logged: 'some', left: 'a few', days: 'some', weekly: 'my own pace' }) : c.text;
   let layout = studio.layout === 'auto' ? c?.format || 'classic' : studio.layout;
   if (layout === 'thread' && (custom || !c?.thread)) layout = 'classic';
   return { layout, size: studio.size, title: custom ? 'A note for you' : c.title, message, thread: custom ? null : c.thread, stats: numbers ? statsLine(v, studio.stats) : '', brand: studio.brand, emoji: studio.emoji, subtitle: studio.subtitle, image: layout === 'photo' ? image(studio.photo) : null };
@@ -99,6 +99,7 @@ function studioCard() {
   const two = button('Two-part reveal', async () => { const c = current(choices()); await shareFiles(await reveal(options(c))); remember('sent', c.id, true); }, 'quiet');
   const picker = h('select', { class: 'input', id: 'cardPick', onchange: e => { studio.id = e.target.value; app.render(); } });
   const list = choices(), c = current(list);
+  studio.id = c?.id ?? null; // stay on this card while options change
   picker.append(...list.map(x => h('option', { value: x.id }, `${prefs().favorites.includes(x.id) ? '★ ' : ''}${x.title}${prefs().sent.includes(x.id) ? ' · sent' : ''}`)));
   let ready = false;
 
@@ -116,7 +117,7 @@ function studioCard() {
     const blocked = !ready || !shareable(studio.custom ? null : chosen);
     share.disabled = saveButton.disabled = two.disabled = blocked;
     warning.hidden = !(overflow || (ready && blocked));
-    warning.textContent = overflow ? 'This text is too long for the layout and will be cut off. Shorten it or choose a taller size.' : 'You are still in your waiting period, so only the Frozen Peas cards can be shared.';
+    warning.textContent = overflow ? 'This text is too long for the layout and will be cut off. Shorten it or choose a taller size.' : 'You are still in your waiting period, so only the recovery and frozen peas cards can be shared.';
     reveals.textContent = ready ? privacyPreview(chosen) : '';
   };
 
@@ -149,7 +150,7 @@ function studioCard() {
     h('div', { class: 'chips' }, chip('Any', studio.level === null, () => { studio.level = null; app.render(); }),
       [1, 2, 3, 4, 5].filter(n => n <= max).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
     field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } })),
-    field('Collection', select([['all', 'All collections'], ['favorites', '★ Favorites'], ...Object.entries(collections).filter(([k]) => k !== 'graduation' || store.state.cleared)], studio.collection, { id: 'collection', onchange: e => { studio.collection = e.target.value; app.render(); } })),
+    h('div', { class: 'chips' }, chip('★ Favorites only', studio.favorites, () => { studio.favorites = !studio.favorites; app.render(); })),
     h('details', {}, h('summary', {}, 'Customize'),
       field('Layout', select([['auto', 'Card’s own layout'], ...Object.entries(LAYOUTS)], studio.layout, { id: 'layout', onchange: e => { studio.layout = e.target.value; app.render(); } })),
       studio.layout === 'photo' ? field('Photo', select(Object.entries(PHOTOS), studio.photo, { onchange: e => { studio.photo = e.target.value; app.render(); } })) : null,
@@ -160,7 +161,7 @@ function studioCard() {
       check('Show ClearPath name', studio.brand, v => { studio.brand = v; draw(); }, 'Turn off so a lock-screen preview gives nothing away.'),
       check('Write my own message', studio.custom, v => { studio.custom = v; app.render(); }),
       studio.custom ? field('Your wording', textarea(studio.text, { maxlength: '260', id: 'customText', oninput: e => { studio.text = e.target.value; draw(); } })) : null),
-    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Off by default. Uses shareable entries only.'),
+    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Adds a status line under the joke. Uses shareable entries only.'),
     studio.numbers ? field('Status line', select([['facts', 'Just the facts'], ['friendly', 'Friendly'], ['flirty', 'Flirty']], studio.stats, { onchange: e => { studio.stats = e.target.value; draw(); } })) : null,
     two,
     h('p', { class: 'mini' }, 'Share only with a willing adult partner. Nothing is sent automatically.'));
@@ -277,4 +278,4 @@ export function cardsView() {
       store.state.cleared ? button('Graduation certificate', certificate, 'quiet') : null,
       button('Partner countdown link', partnerLink, 'quiet'))];
 }
-export function selectCard(id) { Object.assign(studio, { id, theme: 'all', collection: 'all', level: null, custom: false }); }
+export function selectCard(id) { Object.assign(studio, { id, theme: 'all', favorites: false, level: null, custom: false }); }

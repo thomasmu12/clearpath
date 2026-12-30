@@ -70,12 +70,6 @@ export function fillText(template, values) {
     .replace(/\{(\w+):([^|}]*)\|([^}]*)\}/g, (_, key, one, many) => Number(values?.[key]) === 1 ? one : many)
     .replace(/\{(goal|logged|left|days|weekly)\}/g, (_, key) => values ? String(values[key]) : '');
 }
-// Numbered wording is used only when every number it mentions is meaningful.
-export function cardMessage(card, values) {
-  const usable = values && values.left > 0 && !(card.num.includes('{days') && values.days <= 0) && !(card.num.includes('{weekly') && !(values.days > 0));
-  return usable ? fillText(card.num, values) : card.plain;
-}
-
 export const symptomWarning = (pain, note) => Number(pain) >= 8 || /\b(fever|chills|pus|discharge from|bleeding|spreading|red and hot|rapid(ly)? swell|very swollen|swelling (is )?(worse|worsening|growing))/i.test(note || '');
 
 const icsText = v => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
