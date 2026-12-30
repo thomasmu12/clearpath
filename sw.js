@@ -1,5 +1,5 @@
 // Network first, cache as fallback. Bump VERSION on every release.
-const VERSION = 'clearpath-app-v22';
+const VERSION = 'clearpath-app-v23';
 const ASSETS = ['./', './index.html', './css/app.css', './js/app.js', './js/version.js', './js/context.js', './js/dom.js', './js/logic.js', './js/store.js',
   './js/entries.js', './js/today.js', './js/history.js', './js/care.js', './js/settings.js', './js/extras.js', './js/cards.js', './js/cards-data.js',
   './js/render.js', './js/open-card.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './apple-touch-icon.png', './assets/icon-neutral.png',

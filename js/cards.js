@@ -1,7 +1,7 @@
 // Partner card studio and couple extras. Loaded only in the personal edition.
 import { h, button, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
 import { store, save, today } from './store.js';
-import { sampleDate, diffDays, fillText, addDays } from './logic.js';
+import { sampleDate, diffDays, fillText, cardText, addDays } from './logic.js';
 import { cards, themes, replies, coupons, bingo } from './cards-data.js';
 import { drawCard, toFile, LAYOUTS } from './render.js';
 import { app } from './context.js';
@@ -67,7 +67,7 @@ function image(name) {
 function options(c) {
   const v = values(), numbers = studio.numbers;
   const custom = studio.custom && studio.text.trim();
-  const message = custom ? fillText(studio.text.trim(), numbers ? v : { goal: 'my goal', logged: 'some', left: 'a few', days: 'some', weekly: 'my own pace' }) : c.text;
+  const message = custom ? fillText(studio.text.trim(), numbers ? v : { goal: 'my goal', logged: 'some', left: 'a few', days: 'some', weekly: 'my own pace' }) : cardText(c, numbers ? v : null);
   let layout = studio.layout === 'auto' ? c?.format || 'classic' : studio.layout;
   if (layout === 'thread' && (custom || !c?.thread)) layout = 'classic';
   return { layout, size: studio.size, title: custom ? 'A note for you' : c.title, message, thread: custom ? null : c.thread, stats: numbers ? statsLine(v, studio.stats) : '', brand: studio.brand, emoji: studio.emoji, subtitle: studio.subtitle, image: layout === 'photo' ? image(studio.photo) : null };
@@ -117,7 +117,7 @@ function studioCard() {
     const blocked = !ready || !shareable(studio.custom ? null : chosen);
     share.disabled = saveButton.disabled = two.disabled = blocked;
     warning.hidden = !(overflow || (ready && blocked));
-    warning.textContent = overflow ? 'This text is too long for the layout and will be cut off. Shorten it or choose a taller size.' : 'You are still in your waiting period, so only the recovery and frozen peas cards can be shared.';
+    warning.textContent = overflow ? 'This text is too long for the layout and will be cut off. Shorten it or choose a taller size.' : 'You are still in your waiting period, so cards can’t be shared yet.';
     reveals.textContent = ready ? privacyPreview(chosen) : '';
   };
 
@@ -148,7 +148,7 @@ function studioCard() {
       chip('Never show again', false, () => { remember('hidden', c.id, true); studio.id = null; app.render(); toast('Hidden.', [['Undo', () => { remember('hidden', c.id, false); app.render(); }]]); })) : null,
     h('p', { class: 'label' }, 'Spice'),
     h('div', { class: 'chips' }, chip('Any', studio.level === null, () => { studio.level = null; app.render(); }),
-      [1, 2, 3, 4, 5].filter(n => n <= max).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
+      [1, 2, 3, 4, 5].filter(n => n <= max && cards.some(x => x.level === n)).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
     field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } })),
     h('div', { class: 'chips' }, chip('★ Favorites only', studio.favorites, () => { studio.favorites = !studio.favorites; app.render(); })),
     h('details', {}, h('summary', {}, 'Customize'),
@@ -161,7 +161,7 @@ function studioCard() {
       check('Show ClearPath name', studio.brand, v => { studio.brand = v; draw(); }, 'Turn off so a lock-screen preview gives nothing away.'),
       check('Write my own message', studio.custom, v => { studio.custom = v; app.render(); }),
       studio.custom ? field('Your wording', textarea(studio.text, { maxlength: '260', id: 'customText', oninput: e => { studio.text = e.target.value; draw(); } })) : null),
-    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Adds a status line under the joke. Uses shareable entries only.'),
+    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Puts your real count in the joke and adds a status line. Uses shareable entries only.'),
     studio.numbers ? field('Status line', select([['facts', 'Just the facts'], ['friendly', 'Friendly'], ['flirty', 'Flirty']], studio.stats, { onchange: e => { studio.stats = e.target.value; draw(); } })) : null,
     two,
     h('p', { class: 'mini' }, 'Share only with a willing adult partner. Nothing is sent automatically.'));

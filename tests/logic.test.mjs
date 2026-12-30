@@ -117,3 +117,13 @@ test('the version shown in Settings matches the offline cache', async () => {
   const { VERSION } = await import('../js/version.js');
   assert.ok(readFileSync(new URL('../sw.js', import.meta.url), 'utf8').includes(`'clearpath-app-v${VERSION}'`));
 });
+
+test('counted cards show the real count and read correctly for one', () => {
+  const card = { text: 'A few to go.', counted: '{Left} to go. Wear {left:it|them}.' };
+  assert.equal(L.cardText(card, null), 'A few to go.');
+  assert.equal(L.cardText(card, { left: 0 }), 'A few to go.');
+  assert.equal(L.cardText(card, { left: 17 }), 'Seventeen to go. Wear them.');
+  assert.equal(L.cardText(card, { left: 1 }), 'One to go. Wear it.');
+  assert.equal(L.cardText(card, { left: 42 }), '42 to go. Wear them.');
+  for (const c of cards) for (const left of [1, 2, 9, 25]) assert.ok(!/[{}|]/.test(L.cardText(c, { left })), c.id);
+});
