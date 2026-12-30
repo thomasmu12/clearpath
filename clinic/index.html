@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-edition="clinic">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#103f4a">
+  <meta name="apple-mobile-web-app-title" content="ClearPath">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/app.css">
+  <title>ClearPath — Post-vasectomy tracker</title>
+</head>
+<body>
+  <header>
+    <div class="brand"><img id="brandMark" src="../icon.svg" alt=""><span id="brandName">ClearPath</span></div>
+    <div class="actions"><button type="button" class="icon" id="hide" aria-label="Quick hide" hidden>▭</button><button type="button" class="icon" id="settingsButton" data-tab="settings" aria-label="Settings">⚙</button></div>
+  </header>
+  <main id="view"><noscript>ClearPath needs JavaScript.</noscript></main>
+  <nav aria-label="Sections"><button type="button" data-tab="today"><span aria-hidden="true">⌂</span>Today</button><button type="button" data-tab="history"><span aria-hidden="true">▦</span>History</button><button type="button" class="fab" id="navLog" aria-label="Add entry">+</button><button type="button" data-tab="care"><span aria-hidden="true">♡</span>Care</button></nav>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <button type="button" class="btn" id="update" hidden>Update available. Tap to reload.</button>
+  <div id="print"></div>
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

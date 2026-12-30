@@ -1,0 +1,276 @@
+// Partner card studio and couple extras. Loaded only in the personal edition.
+import { h, button, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
+import { store, save, today } from './store.js';
+import { sampleDate, diffDays, cardMessage, fillText, addDays } from './logic.js';
+import { cards, themes, collections, replies, coupons, bingo } from './cards-data.js';
+import { drawCard, toFile, LAYOUTS } from './render.js';
+import { app } from './context.js';
+
+const PHOTOS = { roses: 'Roses', sunset: 'Sunset coast', 'after-dark': 'After-dark neon', custom: 'My own photo' };
+const studio = { id: null, theme: 'all', collection: 'all', level: null, layout: 'auto', size: 'square', photo: 'roses', numbers: false, stats: 'facts', brand: true, emoji: true, subtitle: '', custom: false, text: '' };
+let customImage = null;
+const images = {};
+
+const prefs = () => store.state.cardPrefs;
+
+// The limits that actually apply: personal settings, tightened by the couple's deck.
+export function limits() {
+  const p = prefs(), { a, b } = store.state.couple;
+  let max = p.maxLevel;
+  const blocked = new Set(p.blockedThemes);
+  for (const person of [a, b]) if (person) { max = Math.min(max, person.maxLevel); person.blockedThemes.forEach(t => blocked.add(t)); }
+  return { max, blocked };
+}
+export function available(card) {
+  const { max, blocked } = limits();
+  return card.level <= max && !card.themes.some(t => blocked.has(t)) && !prefs().hidden.includes(card.id) && (!card.needsClearance || store.state.cleared);
+}
+const inRecovery = () => diffDays(store.state.procedure, today()) < store.state.abstinence;
+const shareable = c => !inRecovery() || !!c?.safe;
+
+function choices() {
+  return cards.filter(c => available(c)
+    && (studio.theme === 'all' || c.themes.includes(studio.theme))
+    && (studio.collection === 'all' || (studio.collection === 'favorites' ? prefs().favorites.includes(c.id) : c.collection === studio.collection))
+    && (studio.level === null || c.level === studio.level));
+}
+const current = list => list.find(c => c.id === studio.id) || list.find(c => !prefs().sent.includes(c.id)) || list[0];
+
+export function cardOfTheDay() {
+  const list = cards.filter(c => available(c) && shareable(c));
+  if (!list.length) return null;
+  let n = 0; for (const ch of today()) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[n % list.length];
+}
+
+function values() {
+  const s = store.state, goal = s.goal, logged = s.entries.length; // shareable entries only
+  const left = Math.max(0, goal - logged), days = Math.max(0, diffDays(today(), sampleDate(s)));
+  return { goal, logged, left, days, weekly: days > 0 ? (left * 7 / days).toFixed(1) : '—' };
+}
+export function statsLine(v, style) {
+  if (!v.goal) return `${v.logged} logged · ${v.days} days to test`;
+  if (style === 'friendly') return `${v.left} little step${v.left === 1 ? '' : 's'} left`;
+  if (style === 'flirty') return `${v.left} private invitation${v.left === 1 ? '' : 's'} left`;
+  return `${v.logged}/${v.goal} logged · ${v.left} left · ${v.days} days to test`;
+}
+
+function image(name) {
+  if (name === 'custom') return customImage;
+  if (!images[name]) { const img = new Image(); img.onload = () => app.tab === 'cards' && app.render(); img.src = `assets/${name}.jpg`; images[name] = img; }
+  return images[name];
+}
+
+function options(c) {
+  const v = values(), numbers = studio.numbers;
+  const custom = studio.custom && studio.text.trim();
+  const message = custom ? fillText(studio.text.trim(), numbers ? v : { goal: 'my goal', logged: 'some', left: 'a few', days: 'some', weekly: 'my own pace' }) : cardMessage(c, numbers ? v : null);
+  let layout = studio.layout === 'auto' ? c?.format || 'classic' : studio.layout;
+  if (layout === 'thread' && (custom || !c?.thread)) layout = 'classic';
+  return { layout, size: studio.size, title: custom ? 'A note for you' : c.title, message, thread: custom ? null : c.thread, stats: numbers ? statsLine(v, studio.stats) : '', brand: studio.brand, emoji: studio.emoji, subtitle: studio.subtitle, image: layout === 'photo' ? image(studio.photo) : null };
+}
+
+async function reveal(opts) {
+  const teaser = drawCard({ ...opts, layout: 'classic', message: 'I have something to tell you. Open the next one.', thread: null, stats: '', title: 'Part one', subtitle: '' }).canvas;
+  return [await toFile(teaser, 'card-1.png'), await toFile(drawCard(opts).canvas, 'card-2.png')];
+}
+
+const remember = (key, id, on) => { const set = new Set(prefs()[key]); if (on) set.add(id); else set.delete(id); prefs()[key] = [...set]; save(); };
+
+// Shows exactly what an image gives away before it leaves the phone.
+function privacyPreview(c) {
+  const parts = [];
+  if (studio.numbers) parts.push('your shareable count and days to test');
+  if (studio.custom) parts.push('your own words');
+  if (studio.brand) parts.push('the ClearPath name');
+  if (studio.layout === 'photo' || (studio.layout === 'auto' && c?.format === 'photo')) parts.push('the background photo (without its location data)');
+  return `This image shows ${parts.length ? parts.join(', ') : 'only the card wording'}. It never includes private entries.`;
+}
+
+function studioCard() {
+  const preview = h('img', { class: 'preview sensitive', alt: '', id: 'preview' });
+  const warning = h('p', { class: 'warning', id: 'cardWarning', hidden: true });
+  const reveals = h('p', { class: 'mini', id: 'privacyPreview' });
+  const share = button('Share', () => send(false), '', { id: 'share' });
+  const saveButton = button('Save image', () => send(true), 'quiet', { id: 'saveImage' });
+  const two = button('Two-part reveal', async () => { const c = current(choices()); await shareFiles(await reveal(options(c))); remember('sent', c.id, true); }, 'quiet');
+  const picker = h('select', { class: 'input', id: 'cardPick', onchange: e => { studio.id = e.target.value; app.render(); } });
+  const list = choices(), c = current(list);
+  picker.append(...list.map(x => h('option', { value: x.id }, `${prefs().favorites.includes(x.id) ? '★ ' : ''}${x.title}${prefs().sent.includes(x.id) ? ' · sent' : ''}`)));
+  let ready = false;
+
+  const draw = () => {
+    const chosen = current(choices());
+    ready = !!chosen || (studio.custom && !!studio.text.trim());
+    preview.hidden = !ready;
+    let overflow = false;
+    if (ready) {
+      const result = drawCard(options(chosen));
+      overflow = result.overflow;
+      preview.src = result.canvas.toDataURL('image/png');
+      preview.alt = `Card preview: ${options(chosen).message}`;
+    }
+    const blocked = !ready || !shareable(studio.custom ? null : chosen);
+    share.disabled = saveButton.disabled = two.disabled = blocked;
+    warning.hidden = !(overflow || (ready && blocked));
+    warning.textContent = overflow ? 'This text is too long for the layout and will be cut off. Shorten it or choose a taller size.' : 'You are still in your waiting period, so only the Frozen Peas cards can be shared.';
+    reveals.textContent = ready ? privacyPreview(chosen) : '';
+  };
+
+  async function send(downloadOnly) {
+    const chosen = current(choices());
+    const file = await toFile(drawCard(options(chosen)).canvas, 'card.png');
+    if (downloadOnly) download(file.name, file); else if (!await shareFiles([file])) return;
+    if (chosen && !studio.custom) { remember('sent', chosen.id, true); toast('Marked as sent.'); }
+  }
+
+  const step = n => { const l = choices(); if (!l.length) return; const i = l.findIndex(x => x.id === current(l).id); studio.id = l[(i + n + l.length) % l.length].id; app.render(); };
+  const chip = (label, active, onclick) => h('button', { type: 'button', class: `chip${active ? ' active' : ''}`, 'aria-pressed': String(active), onclick }, label);
+  const { max, blocked } = limits();
+  if (c) picker.value = c.id;
+
+  const element = card(null,
+    preview, warning,
+    list.length ? null : h('p', { id: 'noCards' }, 'No cards match these filters. Loosen a filter, or change your comfort limits below.'),
+    h('div', { class: 'row' }, share, saveButton),
+    reveals,
+    h('div', { class: 'row' },
+      button('‹ Previous', () => step(-1), 'quiet'),
+      button('Shuffle', () => { const fresh = choices().filter(x => x.id !== c?.id && !prefs().sent.includes(x.id)); const l = fresh.length ? fresh : choices(); if (l.length) { studio.id = l[Math.floor(Math.random() * l.length)].id; app.render(); } }, 'quiet', { id: 'shuffle' }),
+      button('Next ›', () => step(1), 'quiet')),
+    c ? field('Card', picker) : null,
+    c ? h('div', { class: 'row' },
+      chip(prefs().favorites.includes(c.id) ? '★ Favorite' : '☆ Favorite', prefs().favorites.includes(c.id), () => { remember('favorites', c.id, !prefs().favorites.includes(c.id)); app.render(); }),
+      chip('Never show again', false, () => { remember('hidden', c.id, true); studio.id = null; app.render(); toast('Hidden.', [['Undo', () => { remember('hidden', c.id, false); app.render(); }]]); })) : null,
+    h('p', { class: 'label' }, 'Spice'),
+    h('div', { class: 'chips' }, chip('Any', studio.level === null, () => { studio.level = null; app.render(); }),
+      [1, 2, 3, 4, 5].filter(n => n <= max).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
+    field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } })),
+    field('Collection', select([['all', 'All collections'], ['favorites', '★ Favorites'], ...Object.entries(collections).filter(([k]) => k !== 'graduation' || store.state.cleared)], studio.collection, { id: 'collection', onchange: e => { studio.collection = e.target.value; app.render(); } })),
+    h('details', {}, h('summary', {}, 'Customize'),
+      field('Layout', select([['auto', 'Card’s own layout'], ...Object.entries(LAYOUTS)], studio.layout, { id: 'layout', onchange: e => { studio.layout = e.target.value; app.render(); } })),
+      studio.layout === 'photo' ? field('Photo', select(Object.entries(PHOTOS), studio.photo, { onchange: e => { studio.photo = e.target.value; app.render(); } })) : null,
+      studio.layout === 'photo' && studio.photo === 'custom' ? field('Choose a photo', input('file', '', { accept: 'image/*', onchange: async e => { const img = new Image(); img.onload = () => { customImage = img; draw(); }; img.src = await shrinkImage(e.target.files[0], 1920, 0.85); } })) : null,
+      field('Size', select([['square', 'Square'], ['portrait', 'Portrait'], ['story', 'Story']], studio.size, { id: 'size', onchange: e => { studio.size = e.target.value; draw(); } })),
+      field('Subtitle (optional)', input('text', studio.subtitle, { maxlength: '60', oninput: e => { studio.subtitle = e.target.value; draw(); } })),
+      check('Show emoji', studio.emoji, v => { studio.emoji = v; draw(); }),
+      check('Show ClearPath name', studio.brand, v => { studio.brand = v; draw(); }, 'Turn off so a lock-screen preview gives nothing away.'),
+      check('Write my own message', studio.custom, v => { studio.custom = v; app.render(); }),
+      studio.custom ? field('Your wording', textarea(studio.text, { maxlength: '260', id: 'customText', oninput: e => { studio.text = e.target.value; draw(); } })) : null),
+    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Off by default. Uses shareable entries only.'),
+    studio.numbers ? field('Status line', select([['facts', 'Just the facts'], ['friendly', 'Friendly'], ['flirty', 'Flirty']], studio.stats, { onchange: e => { studio.stats = e.target.value; draw(); } })) : null,
+    two,
+    h('p', { class: 'mini' }, 'Share only with a willing adult partner. Nothing is sent automatically.'));
+  draw();
+  return element;
+}
+
+const quick = (title, text, layout) => async () => {
+  const canvas = drawCard({ layout, title, message: text, brand: studio.brand, emoji: studio.emoji }).canvas;
+  await shareFiles([await toFile(canvas, 'card.png')]);
+};
+
+function repliesCard() {
+  return card('Reply cards', h('p', { class: 'mini' }, 'For your partner to send back.'),
+    h('div', { class: 'chips' }, replies.map(([title, text]) => h('button', { type: 'button', class: 'chip', onclick: quick(title, text, 'courier') }, title))));
+}
+
+function couponCard() {
+  const s = store.state;
+  return card('Coupon book', h('ul', { class: 'list' }, coupons.map(([id, title, text]) => h('li', {},
+    h('span', {}, h('b', {}, title), h('small', {}, s.redeemed[id] ? `Redeemed ${niceDay(s.redeemed[id])}` : text)),
+    h('span', { class: 'actions' }, button('Send', quick(title, `${text} Either of us can say no.`, 'coupon'), 'quiet small', { 'aria-label': `Send coupon ${title}`, disabled: inRecovery() }),
+      button(s.redeemed[id] ? 'Reset' : 'Redeem', () => { if (s.redeemed[id]) delete s.redeemed[id]; else s.redeemed[id] = today(); save(); app.render(); }, 'quiet small', { 'aria-label': `${s.redeemed[id] ? 'Reset' : 'Redeem'} coupon ${title}` }))))));
+}
+
+function bingoSheet() {
+  const vetoed = new Set();
+  return sheet('Weekend bingo', close => [
+    h('p', { class: 'mini' }, 'Either of you can tap a square to veto it, then share the card.'),
+    h('div', { class: 'bingo' }, bingo.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: e => { const on = !vetoed.has(i); if (on) vetoed.add(i); else vetoed.delete(i); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, t))),
+    button('Share card', async () => {
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#123e49'; ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 60px system-ui'; ctx.fillText('WEEKEND BINGO', 540, 90);
+      const { wrap } = await import('./render.js');
+      bingo.forEach((t, i) => {
+        const x = 40 + (i % 5) * 200, y = 130 + Math.floor(i / 5) * 184;
+        ctx.fillStyle = vetoed.has(i) ? '#54717a' : '#eef7f6'; ctx.fillRect(x + 4, y + 4, 192, 176);
+        ctx.fillStyle = '#16333d'; ctx.font = '600 25px system-ui';
+        const lines = wrap(ctx, vetoed.has(i) ? 'Vetoed' : t, 172);
+        lines.forEach((l, n) => ctx.fillText(l, x + 100, y + 94 - (lines.length - 1) * 16 + n * 32));
+      });
+      await shareFiles([await toFile(canvas, 'card.png')]);
+    }, '', { disabled: inRecovery() }),
+    button('Close', () => close(), 'quiet')]);
+}
+
+function recapSheet() {
+  const s = store.state;
+  const include = { days: true, logged: false, results: false };
+  return sheet('Season finale recap', close => [
+    h('p', { class: 'mini' }, 'Choose what appears. Private entries are never counted.'),
+    [['days', 'Days since procedure'], ['logged', 'Shareable log count'], ['results', 'Number of tests']].map(([k, label]) => check(label, include[k], v => { include[k] = v; })),
+    button('Share recap', async () => {
+      const lines = [include.days ? `${diffDays(s.procedure, today())} days since the big snip` : '', include.logged ? `${s.entries.length} deliveries on the record` : '', include.results ? `${s.tests.length} samples of pure drama` : '', 'Thanks for watching.'].filter(Boolean);
+      await quick('The Season Finale', lines.join('\n'), 'advert')();
+      close();
+    }, '', { disabled: inRecovery() }),
+    button('Close', () => close(), 'quiet')]);
+}
+
+function certificate() {
+  return quick('Graduation day', 'Awarded for patience, follow-through and a clinician’s confirmation.', 'certificate')();
+}
+
+function comfortFields(target, onChange) {
+  return [
+    field('Highest spice level', select([[1, 'Sweet'], [2, 'Flirty'], [3, 'Suggestive'], [4, 'Dirty'], [5, 'Filthy']], target.maxLevel, { class: 'input max-level', onchange: e => { target.maxLevel = Number(e.target.value); onChange(); } })),
+    h('p', { class: 'label' }, 'Leave out these themes'),
+    Object.entries(themes).map(([k, label]) => check(label, target.blockedThemes.includes(k), v => { target.blockedThemes = v ? [...target.blockedThemes, k] : target.blockedThemes.filter(x => x !== k); onChange(); }))
+  ];
+}
+
+function comfortCard() {
+  const s = store.state;
+  const change = () => { studio.level = null; studio.id = null; studio.theme = 'all'; save(); app.render(); };
+  const couple = () => sheet('Couple’s deck', close => {
+    const a = { maxLevel: 3, blockedThemes: [], ...s.couple.a }, b = { maxLevel: 3, blockedThemes: [], ...s.couple.b };
+    const step = (title, target, next) => [h('h3', {}, title), ...comfortFields(target, () => {}).flat(), button('Done', next, '', { id: 'coupleNext' })];
+    const box = h('div');
+    const show = nodes => box.replaceChildren(...nodes);
+    show(step('First partner', a, () => show([h('p', {}, 'Pass the phone over. Answers are not shown to each other.'), button('I am the second partner', () => show(step('Second partner', b, () => { s.couple = { a, b }; close(); change(); })))])));
+    return [box, button('Cancel', () => close(), 'quiet')];
+  });
+  return card('Comfort limits',
+    h('details', {}, h('summary', {}, 'My limits'), comfortFields(prefs(), change)),
+    h('p', { class: 'mini' }, s.couple.a ? 'Couple’s deck is on: only what you both allow appears.' : 'A couple’s deck keeps only what you both allow.'),
+    button(s.couple.a ? 'Redo couple’s deck' : 'Set up couple’s deck', couple, 'quiet', { id: 'couple' }),
+    s.couple.a ? button('Turn off couple’s deck', async () => { if (await ask('Turn off?', 'Both partners should agree.', 'Turn off')) { s.couple = {}; change(); } }, 'quiet') : null,
+    prefs().hidden.length ? button(`Unhide ${prefs().hidden.length} card(s)`, () => { prefs().hidden = []; change(); }, 'quiet') : null);
+}
+
+function partnerLink() {
+  return sheet('Partner countdown link', close => {
+    const name = input('text', '', { maxlength: '20', placeholder: 'Optional nickname' });
+    const make = () => {
+      const data = { s: sampleDate(store.state), n: name.value, x: addDays(today(), 30) };
+      const url = new URL('partner.html', location.href);
+      url.hash = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))));
+      return url.href;
+    };
+    return [h('p', {}, 'Makes a link showing only your sample countdown and reply buttons. Anyone with the link can read the date and nickname. It stops working after 30 days.'),
+      field('Name to show', name),
+      button('Share link', async () => { const url = make(); if (navigator.share) { try { await navigator.share({ url }); } catch { /* cancelled */ } } else { const { copyText } = await import('./dom.js'); copyText(url); } close(); }, '', { id: 'makeLink' }),
+      button('Close', () => close(), 'quiet')];
+  });
+}
+
+export function cardsView() {
+  return [studioCard(), comfortCard(), repliesCard(), couponCard(),
+    card('More', button('Weekend bingo', bingoSheet, 'quiet'), button('Recap card', recapSheet, 'quiet'),
+      store.state.cleared ? button('Graduation certificate', certificate, 'quiet') : null,
+      button('Partner countdown link', partnerLink, 'quiet'))];
+}
+export function selectCard(id) { Object.assign(studio, { id, theme: 'all', collection: 'all', level: null, custom: false }); }
