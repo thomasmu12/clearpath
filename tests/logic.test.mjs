@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import * as L from '../js/logic.js';
-import { cards, themes, collections } from '../js/cards-data.js';
+import { cards, themes } from '../js/cards-data.js';
 
 const T = '2026-12-30';
 const base = (extra = {}) => ({ ...L.defaults(T), procedure: '2026-11-12', ...extra });
@@ -40,13 +40,10 @@ test('projected total and goal date always agree', () => {
     }
 });
 
-test('card text: singular, plural and no-number fallback', () => {
-  const card = { plain: 'plain', num: '{left} {left:load|loads} {left:remains|remain}' };
-  assert.equal(L.cardMessage(card, { left: 1 }), '1 load remains');
-  assert.equal(L.cardMessage(card, { left: 2 }), '2 loads remain');
-  assert.equal(L.cardMessage(card, { left: 0 }), 'plain');
-  assert.equal(L.cardMessage(card, null), 'plain');
-  assert.equal(L.cardMessage({ plain: 'p', num: '{weekly} a week' }, { left: 3, weekly: '—', days: 0 }), 'p');
+test('custom wording placeholders handle singular and plural', () => {
+  const text = '{left} {left:load|loads} {left:remains|remain}';
+  assert.equal(L.fillText(text, { left: 1 }), '1 load remains');
+  assert.equal(L.fillText(text, { left: 2 }), '2 loads remain');
 });
 
 test('legacy records upgrade without losing anything', () => {
@@ -100,11 +97,10 @@ test('symptom warnings', () => {
 
 test('card catalogue is consistent', () => {
   assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
-  assert.equal(new Set(cards.map(c => c.plain)).size, cards.length, 'duplicate wording');
+  assert.equal(new Set(cards.map(c => c.text)).size, cards.length, 'duplicate wording');
   for (const c of cards) {
     assert.ok(c.level >= 1 && c.level <= 5 && c.themes.every(t => themes[t]), c.id);
-    assert.ok(!c.collection || collections[c.collection], c.id);
-    assert.ok(!/cheeky|\{/i.test(c.plain), c.id);
+    assert.ok(!/cheeky|\{/i.test(c.text), c.id);
   }
 });
 
