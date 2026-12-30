@@ -22,8 +22,11 @@ export function limits() {
   return { max, blocked };
 }
 export function available(card) {
+  const p = prefs();
   const { max, blocked } = limits();
-  return card.level <= max && !card.themes.some(t => blocked.has(t)) && !prefs().hidden.includes(card.id) && (!card.needsClearance || store.state.cleared);
+  const words = (p.blockedWords || '').toLowerCase().split(',').map(w => w.trim()).filter(Boolean);
+  const wording = `${card.title} ${card.plain} ${card.num}`.toLowerCase();
+  return !words.some(w => wording.includes(w)) && card.level <= max && !card.themes.some(t => blocked.has(t)) && !prefs().hidden.includes(card.id) && (!card.needsClearance || store.state.cleared);
 }
 const inRecovery = () => diffDays(store.state.procedure, today()) < store.state.abstinence;
 const shareable = c => !inRecovery() || !!c?.safe;
@@ -244,7 +247,8 @@ function comfortCard() {
     return [box, button('Cancel', () => close(), 'quiet')];
   });
   return card('Comfort limits',
-    h('details', {}, h('summary', {}, 'My limits'), comfortFields(prefs(), change)),
+    h('details', {}, h('summary', {}, 'My limits'), comfortFields(prefs(), change),
+      field('Never show cards containing (words, separated by commas)', input('text', prefs().blockedWords || '', { id: 'blockedWords', onchange: e => { prefs().blockedWords = e.target.value; change(); } }))),
     h('p', { class: 'mini' }, s.couple.a ? 'Couple’s deck is on: only what you both allow appears.' : 'A couple’s deck keeps only what you both allow.'),
     button(s.couple.a ? 'Redo couple’s deck' : 'Set up couple’s deck', couple, 'quiet', { id: 'couple' }),
     s.couple.a ? button('Turn off couple’s deck', async () => { if (await ask('Turn off?', 'Both partners should agree.', 'Turn off')) { s.couple = {}; change(); } }, 'quiet') : null,

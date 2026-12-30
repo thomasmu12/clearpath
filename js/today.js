@@ -64,8 +64,8 @@ export function todayView() {
   const [title, text, tab, label] = nextAction();
   let isPrivate = s.defaultPrivate, held = false, timer;
   const log = button(app.edition === 'clinic' ? '+ Log ejaculation' : '+ Log now', () => { if (held) { held = false; return; } logNow(isPrivate); }, 'log', { id: 'logNow' });
-  // Press and hold to open time and privacy options.
-  log.addEventListener('pointerdown', () => { held = false; timer = setTimeout(() => { held = true; entryForm(); }, 600); });
+  // Press and hold: log privately (personal), or choose the time (clinic).
+  log.addEventListener('pointerdown', () => { held = false; timer = setTimeout(() => { held = true; if (app.edition === 'clinic') entryForm(); else logNow(true); }, 600); });
   for (const type of ['pointerup', 'pointerleave', 'pointercancel']) log.addEventListener(type, () => clearTimeout(timer));
   log.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -78,7 +78,7 @@ export function todayView() {
       h('div', { class: 'row' },
         app.edition === 'personal' ? check('Private', isPrivate, v => { isPrivate = v; }) : h('span'),
         button('Choose time', () => entryForm(), 'quiet', { id: 'chooseTime' })),
-      h('p', { class: 'mini' }, 'Tap to log now. Press and hold to choose the time.')),
+      h('p', { class: 'mini' }, app.edition === 'clinic' ? 'Tap to log now, or choose the time.' : 'Tap to log now. Press and hold to log privately.')),
     card(title, h('p', {}, text), button(label, () => app.go(tab), 'quiet')),
     progressCard(),
     clinicNote,
