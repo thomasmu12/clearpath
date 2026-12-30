@@ -70,6 +70,14 @@ export function fillText(template, values) {
     .replace(/\{(\w+):([^|}]*)\|([^}]*)\}/g, (_, key, one, many) => Number(values?.[key]) === 1 ? one : many)
     .replace(/\{(goal|logged|left|days|weekly)\}/g, (_, key) => values ? String(values[key]) : '');
 }
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+// The counted wording is used only when numbers are wanted and something is left to count.
+export function cardText(card, values) {
+  if (!card.counted || !(values?.left > 0)) return card.text;
+  const word = WORDS[values.left] || String(values.left);
+  return card.counted.replace(/\{left\}/g, word).replace(/\{left:([^|}]*)\|([^}]*)\}/g, (_, one, many) => values.left === 1 ? one : many).replace('{Left}', word[0].toUpperCase() + word.slice(1));
+}
+
 export const symptomWarning = (pain, note) => Number(pain) >= 8 || /\b(fever|chills|pus|discharge from|bleeding|spreading|red and hot|rapid(ly)? swell|very swollen|swelling (is )?(worse|worsening|growing))/i.test(note || '');
 
 const icsText = v => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
