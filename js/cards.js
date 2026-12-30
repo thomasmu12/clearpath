@@ -1,5 +1,5 @@
 // Partner card studio and couple extras. Loaded only in the personal edition.
-import { h, button, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
+import { h, button, info, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
 import { store, save, today } from './store.js';
 import { sampleDate, diffDays, fillText, cardText, allCards, fromTyped, toTyped, uid, addDays } from './logic.js';
 import { cards, themes, replies, coupons, bingo } from './cards-data.js';
@@ -91,6 +91,11 @@ function privacyPreview(c) {
   return `This image shows ${parts.length ? parts.join(', ') : 'only the card wording'}. It never includes private entries.`;
 }
 
+// A visible one-line explanation, and a row that pairs a control with its "i" button.
+const lead = text => h('p', { class: 'mini lead' }, text);
+const titled = (title, help) => [title, info(title, help)];
+const explained = (title, help, control) => h('div', { class: 'label-row' }, control, info(title, help));
+
 function studioCard() {
   const preview = h('img', { class: 'preview sensitive', alt: '', id: 'preview' });
   const warning = h('p', { class: 'warning', id: 'cardWarning', hidden: true });
@@ -134,11 +139,13 @@ function studioCard() {
   const { max, blocked } = limits();
   if (c) picker.value = c.id;
 
-  const element = card(null,
+  const element = card(titled('Send a card', 'A card is a picture with a joke on it that you can send to your partner. 1: pick a card below. 2: change its look if you like. 3: tap Share, or save the picture and attach it to a message yourself. Nothing is ever sent automatically.'),
+    lead('This is a preview of the picture your partner would get.'),
     preview, warning,
     list.length ? null : h('p', { id: 'noCards' }, 'No cards match these filters. Loosen a filter, or change your comfort limits below.'),
     h('div', { class: 'row' }, share, saveButton),
-    reveals,
+    explained('Share and Save image', 'Share opens your phone’s share menu so you can send the picture. Save image puts it in your downloads without sending it. The line below tells you what the picture gives away.', reveals),
+    h('div', { class: 'label-row' }, h('p', { class: 'label' }, 'Choose a card'), info('Choose a card', 'Previous and Next step through the cards. Shuffle jumps to a random one you have not sent yet. The Card list lets you pick one by name; “sent” marks ones you have already shared.')),
     h('div', { class: 'row' },
       button('‹ Previous', () => step(-1), 'quiet'),
       button('Shuffle', () => { const fresh = choices().filter(x => x.id !== c?.id && !prefs().sent.includes(x.id)); const l = fresh.length ? fresh : choices(); if (l.length) { studio.id = l[Math.floor(Math.random() * l.length)].id; app.render(); } }, 'quiet', { id: 'shuffle' }),
@@ -146,25 +153,28 @@ function studioCard() {
     c ? field('Card', picker) : null,
     c ? h('div', { class: 'row' },
       chip(prefs().favorites.includes(c.id) ? '★ Favorite' : '☆ Favorite', prefs().favorites.includes(c.id), () => { remember('favorites', c.id, !prefs().favorites.includes(c.id)); app.render(); }),
-      chip('Never show again', false, () => { remember('hidden', c.id, true); studio.id = null; app.render(); toast('Hidden.', [['Undo', () => { remember('hidden', c.id, false); app.render(); }]]); })) : null,
-    h('p', { class: 'label' }, 'Spice'),
+      chip('Never show again', false, () => { remember('hidden', c.id, true); studio.id = null; app.render(); toast('Hidden.', [['Undo', () => { remember('hidden', c.id, false); app.render(); }]]); }),
+      info('Favorite and Never show again', 'Favorite saves this card so you can find it with “Favorites only”. Never show again hides it; you can bring it back from “See and edit all cards”.')) : null,
+    h('div', { class: 'label-row' }, h('p', { class: 'label' }, 'Spice'), info('Spice', 'Filters the cards by how explicit they are. You only see levels up to the highest one allowed under “Comfort limits” further down. To unlock dirtier ones, raise it there.')),
+    cappedNote(),
     h('div', { class: 'chips' }, chip('Any', studio.level === null, () => { studio.level = null; app.render(); }),
       [1, 2, 3, 4, 5].filter(n => n <= max && deck().some(x => x.level === n)).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
-    field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } })),
-    h('div', { class: 'chips' }, chip('★ Favorites only', studio.favorites, () => { studio.favorites = !studio.favorites; app.render(); })),
-    h('details', {}, h('summary', {}, 'Customize'),
-      field('Layout', select([['auto', 'Card’s own layout'], ...Object.entries(LAYOUTS)], studio.layout, { id: 'layout', onchange: e => { studio.layout = e.target.value; app.render(); } })),
+    field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } }), 'Narrows the list by type. “The countdown” cards are about how many you have left. “Offers & deliveries” are invitations. “My own” are ones you wrote.'),
+    h('div', { class: 'chips' }, chip('★ Favorites only', studio.favorites, () => { studio.favorites = !studio.favorites; app.render(); }), info('Favorites only', 'Shows only the cards you have starred.')),
+    h('details', {}, h('summary', {}, 'Change how it looks'),
+      lead('Optional. These change the picture, not your saved cards.'),
+      field('Layout', select([['auto', 'Card’s own layout'], ...Object.entries(LAYOUTS)], studio.layout, { id: 'layout', onchange: e => { studio.layout = e.target.value; app.render(); } }), 'The design of the picture, such as a shipping label or a certificate.'),
       studio.layout === 'photo' ? field('Photo', select(Object.entries(PHOTOS), studio.photo, { onchange: e => { studio.photo = e.target.value; app.render(); } })) : null,
       studio.layout === 'photo' && studio.photo === 'custom' ? field('Choose a photo', input('file', '', { accept: 'image/*', onchange: async e => { const img = new Image(); img.onload = () => { customImage = img; draw(); }; img.src = await shrinkImage(e.target.files[0], 1920, 0.85); } })) : null,
-      field('Size', select([['square', 'Square'], ['portrait', 'Portrait'], ['story', 'Story']], studio.size, { id: 'size', onchange: e => { studio.size = e.target.value; draw(); } })),
-      field('Subtitle (optional)', input('text', studio.subtitle, { maxlength: '60', oninput: e => { studio.subtitle = e.target.value; draw(); } })),
-      check('Show emoji', studio.emoji, v => { studio.emoji = v; draw(); }),
-      check('Show ClearPath name', studio.brand, v => { studio.brand = v; draw(); }, 'Turn off so a lock-screen preview gives nothing away.'),
-      check('Write my own message', studio.custom, v => { studio.custom = v; app.render(); }),
+      field('Size', select([['square', 'Square'], ['portrait', 'Portrait'], ['story', 'Story']], studio.size, { id: 'size', onchange: e => { studio.size = e.target.value; draw(); } }), 'The shape of the picture. Square suits messages, Portrait is a bit taller, Story fills a phone screen.'),
+      field('Subtitle (optional)', input('text', studio.subtitle, { maxlength: '60', oninput: e => { studio.subtitle = e.target.value; draw(); } }), 'Replaces the small heading at the top of the picture, for example with a pet name.'),
+      explained('Show emoji', 'Keeps or removes little pictures such as hearts from the wording.', check('Show emoji', studio.emoji, v => { studio.emoji = v; draw(); })),
+      explained('Show ClearPath name', 'Prints the app’s name at the bottom. Turn it off so a lock-screen preview does not show where the picture came from.', check('Show ClearPath name', studio.brand, v => { studio.brand = v; draw(); })),
+      explained('Write a one-off message', 'Types your own words onto this picture just this once. To keep a card and reuse it, use “Make your own card” below instead.', check('Write a one-off message', studio.custom, v => { studio.custom = v; app.render(); })),
       studio.custom ? field('Your wording', textarea(studio.text, { maxlength: '260', id: 'customText', oninput: e => { studio.text = e.target.value; draw(); } })) : null),
-    check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Puts your real count in the joke and adds a status line. Uses shareable entries only.'),
-    studio.numbers ? field('Status line', select([['facts', 'Just the facts'], ['friendly', 'Friendly'], ['flirty', 'Flirty']], studio.stats, { onchange: e => { studio.stats = e.target.value; draw(); } })) : null,
-    two,
+    explained('Include my numbers', 'Off: the picture says things like “A few to go”. On: it uses your real number left (your target minus your logged entries), such as “Seventeen to go”, and adds a status line underneath. Private entries are never counted.', check('Include my numbers', studio.numbers, v => { studio.numbers = v; app.render(); }, 'Puts your real count on the picture.')),
+    studio.numbers ? field('Status line', select([['facts', 'Just the facts'], ['friendly', 'Friendly'], ['flirty', 'Flirty']], studio.stats, { onchange: e => { studio.stats = e.target.value; draw(); } }), 'The wording of the small line under the joke that shows your progress.') : null,
+    explained('Two-part reveal', 'Sends two pictures: a teaser that says to open the next one, then the card itself.', two),
     h('p', { class: 'mini' }, 'Share only with a willing adult partner. Nothing is sent automatically.'));
   draw();
   return element;
@@ -176,13 +186,13 @@ const quick = (title, text, layout) => async () => {
 };
 
 function repliesCard() {
-  return card('Reply cards', h('p', { class: 'mini' }, 'For your partner to send back.'),
+  return card(titled('Reply cards', 'Quick answers your partner can send back. Tapping one opens the share menu with a picture of that reply. They need it on their own phone, or you can hand them yours. The partner link under “More” gives them these buttons too.'), lead('Tap one to send it as an answer.'),
     h('div', { class: 'chips' }, replies.map(([title, text]) => h('button', { type: 'button', class: 'chip', onclick: quick(title, text, 'courier') }, title))));
 }
 
 function couponCard() {
   const s = store.state;
-  return card('Coupon book', h('ul', { class: 'list' }, coupons.map(([id, title, text]) => h('li', {},
+  return card(titled('Coupon book', 'Little promises you can give your partner. Send shares a picture of the coupon. Redeem marks it as used today, and Reset makes it available again.'), lead('Send a coupon, then mark it used.'), h('ul', { class: 'list' }, coupons.map(([id, title, text]) => h('li', {},
     h('span', {}, h('b', {}, title), h('small', {}, s.redeemed[id] ? `Redeemed ${niceDay(s.redeemed[id])}` : text)),
     h('span', { class: 'actions' }, button('Send', quick(title, `${text} Either of us can say no.`, 'coupon'), 'quiet small', { 'aria-label': `Send coupon ${title}`, disabled: inRecovery() }),
       button(s.redeemed[id] ? 'Reset' : 'Redeem', () => { if (s.redeemed[id]) delete s.redeemed[id]; else s.redeemed[id] = today(); save(); app.render(); }, 'quiet small', { 'aria-label': `${s.redeemed[id] ? 'Reset' : 'Redeem'} coupon ${title}` }))))));
@@ -237,6 +247,11 @@ function comfortFields(target, onChange) {
   ];
 }
 
+function cappedNote() {
+  const { max } = limits();
+  return store.state.couple.a && max < prefs().maxLevel ? h('p', { class: 'warning' }, `Your couple’s deck is limiting cards to “${LEVELS[max]}”. Redo or turn off the deck under Comfort limits to see more.`) : null;
+}
+
 function comfortCard() {
   const s = store.state;
   const change = () => { studio.level = null; studio.id = null; studio.theme = 'all'; save(); app.render(); };
@@ -248,7 +263,9 @@ function comfortCard() {
     show(step('First partner', a, () => show([h('p', {}, 'Pass the phone over. Answers are not shown to each other.'), button('I am the second partner', () => show(step('Second partner', b, () => { s.couple = { a, b }; close(); change(); })))])));
     return [box, button('Cancel', () => close(), 'quiet')];
   });
-  return card('Comfort limits',
+  return card(titled('Comfort limits', 'Controls which cards can appear at all. My limits: your highest spice level, themes to leave out, and words you never want to see. Couple’s deck: each of you answers separately and only what you both allow is shown.'),
+    lead('Set what is allowed to show up.'),
+    cappedNote(),
     h('details', {}, h('summary', {}, 'My limits'), comfortFields(prefs(), change),
       field('Never show cards containing (words, separated by commas)', input('text', prefs().blockedWords || '', { id: 'blockedWords', onchange: e => { prefs().blockedWords = e.target.value; change(); } }))),
     h('p', { class: 'mini' }, s.couple.a ? 'Couple’s deck is on: only what you both allow appears.' : 'A couple’s deck keeps only what you both allow.'),
@@ -326,8 +343,10 @@ function librarySheet() {
 
 export function cardsView() {
   return [studioCard(),
-    card('Your cards', button('See and edit all cards', librarySheet, 'quiet', { id: 'library' }), button('Make your own card', async () => { if (await cardForm()) app.render(); }, 'quiet')), comfortCard(), repliesCard(), couponCard(),
-    card('More', button('Weekend bingo', bingoSheet, 'quiet'), button('Recap card', recapSheet, 'quiet'),
+    card(titled('Your cards', 'Every card lives here. You can reword any of them, hide ones you dislike, or write new ones. Your changes stay on this phone and are included in backups.'), lead('Read, edit or write cards.'), button('See and edit all cards', librarySheet, 'quiet', { id: 'library' }), button('Make your own card', async () => { if (await cardForm()) app.render(); }, 'quiet')), comfortCard(), repliesCard(), couponCard(),
+    card(titled('More', 'Weekend bingo: a shared card of couple activities; tap squares to remove any you do not want. Recap card: a picture summing up your recovery, with only the facts you tick. Graduation certificate: appears after you record your clinician’s clearance. Partner countdown link: a web link showing days until your sample, with reply buttons.'),
+      lead('Extras for the two of you.'),
+      button('Weekend bingo', bingoSheet, 'quiet'), button('Recap card', recapSheet, 'quiet'),
       store.state.cleared ? button('Graduation certificate', certificate, 'quiet') : null,
       button('Partner countdown link', partnerLink, 'quiet'))];
 }
