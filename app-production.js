@@ -18,7 +18,7 @@
   let notificationTimer;
   function confirmLogged(action,datetime,privateEntry){
     const detail=`${new Date(datetime).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${privateEntry?'Private (excluded from Partner Cards)':'Shareable'}`;
-    const message=`✓ ${action}: ${detail}`;
+    const message=s.discreet?`✓ ${action}`:`✓ ${action}: ${detail}`;
     for(const id of ['entrySavedNotice','homeSavedNotice']){const el=$(id);if(el){el.textContent=message;el.hidden=false;}}
     const status=$('editLogStatus');if(status){status.textContent=message;status.style.color='#176a56';}
     let toast=$('logSaveToast');
@@ -30,7 +30,7 @@
   const toTimestamp=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?null:d;};
   function changeForm(entry=null){
     $('detailedLogForm').classList.remove('hidden');
-    $('detailedLogForm').dataset.editIndex=entry?String(entry.index):'';
+    $('detailedLogForm').dataset.editValue=entry?entry.value:'';
     $('detailedLogForm').dataset.editPrivate=entry?String(entry.private):'';
     $('detailedLogTitle').textContent=entry?'Edit logged entry':'Log with date and time';
     $('entryDateTime').value=isoToLocalInput(entry?.value||new Date());
@@ -40,6 +40,8 @@
     $('entryDateTime').focus();
   }
   function renderEntries(){
+    $('journeyDate').value=s.nextSampleDate||api.sampleDate();
+    $('heroStatus').textContent=s.cleared?`Clinician clearance recorded${s.clearanceDate?' on '+asDate(s.clearanceDate):''}.`:'Not yet cleared. Continue contraception until your clinician confirms success after semen testing.';
     const now=new Date(),year=now.getFullYear(),month=now.getMonth(),days=new Date(year,month+1,0).getDate();
     const cal=$('ejCalendar');cal.replaceChildren();
     for(const name of ['S','M','T','W','T','F','S']){const span=document.createElement('span');span.className='weekday';span.textContent=name;cal.append(span);}
@@ -75,17 +77,15 @@
     const max=Math.max(1,...weekly);
     weekly.forEach((n,i)=>{const col=document.createElement('div');col.className='barcol';const b=document.createElement('b');b.textContent=n;const bar=document.createElement('div');bar.style.height=`${Math.max(7,n/max*100)}px`;const label=document.createElement('small');label.textContent=i===3?'This week':`${3-i}w ago`;col.append(b,bar,label);chart.append(col);});
     const tiles=$('chartTotal').closest('.stats').querySelectorAll('.tile b');if(tiles[1])tiles[1].textContent=s.goal;
-    put('paceGoalValue',$('paceGoal').value);put('paceLoggedValue',$('paceLogged').value);
+    put('paceGoalValue',$('paceGoal').value);syncPaceCount();
     $('ejCalendar').previousElementSibling.querySelector('b').textContent=now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
     $('countDisplayMode').value=showingShareable()?'shareable':'all';
     const daysAfter=api.dateDiff(s.procedure,today()),waiting=daysAfter<s.abstinence;
-    $('addCount').disabled=waiting;$('homeLog').disabled=waiting;$('openDetailedLog').disabled=waiting;$('homeDetailedLog').disabled=waiting;
+    $('addCount').disabled=waiting;$('homeLog').disabled=waiting;$('openDetailedLog').disabled=waiting;$('adjustLog').disabled=waiting;$('homeDetailedLog').disabled=waiting;
     const guidance=waiting?`Recovery period: ${s.abstinence-daysAfter} days remain under your configured abstinence plan.`:'Use the Log tab to correct dates and counts.';
     $('addCount').title=guidance;$('homeLog').title=guidance;
     const week=daysLeft>0?(left*7/daysLeft).toFixed(1):'—',day=daysLeft>0?(left/daysLeft).toFixed(2):'—';
     put('homeWeekly',week);put('homeDaily',day);
-    const status=$('clearanceNotice');if(s.cleared)status.textContent=`Clinician-confirmed clearance recorded${s.clearanceDate?' on '+asDate(s.clearanceDate):''}.`;
-    const warning=$('page-home').querySelector('.warning');if(warning&&!waiting)warning.textContent=s.cleared?'Clinician clearance recorded.':'Not yet cleared. Continue contraception until your clinician confirms success after semen testing.';
   }
   function renderTests(){
     $('testTimeline').replaceChildren();
@@ -98,7 +98,7 @@
       li.append(title,detail,remove);$('testTimeline').append(li);
     });
     $('clinicianConfirmed').checked=s.cleared;$('clearanceDate').disabled=!s.cleared;$('recordClearance').disabled=!s.cleared;
-    $('clearanceDate').value=s.clearanceDate||today();
+    $('clearanceDate').value=s.clearanceDate||today();$('clearanceDate').min=s.procedure;$('clearanceDate').max=today();
   }
   function renderSymptoms(){
     $('symptomTimeline').replaceChildren();
@@ -117,7 +117,7 @@
     [...document.querySelectorAll('#checklist input')].forEach((el,i)=>el.checked=!!s.checks[i]);
     put('checkProgress',`${s.checks.filter(Boolean).length} of 4 complete`);
     $('paceGoal').value=s.goal;$('paceLogged').max=Math.max(50,pacingEntries(),s.goal);$('paceLogged').value=pacingEntries();
-    $('paceSampleWeeks').value=String(s.weeks);
+    $('paceSampleWeeks').value='plan';
     for(const [id,value] of Object.entries(s.partner))if($(id)&&value!=null){const el=$(id);if(el.type==='checkbox')el.checked=!!value;else if(el.tagName==='SELECT'&&[...el.options].some(o=>o.value===String(value)))el.value=value;else if(el.tagName!=='SELECT')el.value=value;}
     $('partnerTone').dispatchEvent(new Event('change'));
     if(s.partner.partnerTemplate)$('partnerTemplate').value=s.partner.partnerTemplate;
@@ -127,7 +127,7 @@
     $('discreet').dispatchEvent(new Event('change'));
   }
   function render(){renderEntries();renderTests();renderSymptoms();$('demoProcedure').dispatchEvent(new Event('input'));$('demoAbstinence').dispatchEvent(new Event('input'));$('demoGoal').dispatchEvent(new Event('input'));$('labOrder').dispatchEvent(new Event('change'));$('paceGoal').dispatchEvent(new Event('input'));}
-  $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';$('paceLogged').value=displayEntries();save();render();});
+  $('countDisplayMode').addEventListener('change',()=>{s.countDisplayMode=$('countDisplayMode').value==='shareable'?'shareable':'all';save();render();});
   // Replace all fictional log actions with actual timestamped, locally saved entries.
   const quickLog=()=>{
     if($('addCount').disabled)return;
@@ -141,22 +141,22 @@
   $('homeLog').onclick=quickLog;
   $('openDetailedLog').onclick=()=>changeForm();
   $('homeDetailedLog').onclick=()=>{document.querySelector('[data-page="log"]').click();changeForm();};
-  $('cancelDetailedLog').onclick=()=>{$('detailedLogForm').classList.add('hidden');delete $('detailedLogForm').dataset.editIndex;};
+  $('cancelDetailedLog').onclick=()=>{$('detailedLogForm').classList.add('hidden');delete $('detailedLogForm').dataset.editValue;};
   $('saveDetailedLog').onclick=()=>{
     const dt=toTimestamp($('entryDateTime').value);
     if(!dt||api.toLocal(dt.toISOString())<s.procedure||dt>new Date()){
       return alert('Choose a valid date and time between the procedure and now.');
     }
-    const form=$('detailedLogForm'),editing=form.dataset.editIndex!=='',privateEntry=$('entryPrivate').checked;
-    const next=dt.toISOString(),target=privateEntry?s.privateEntries:s.entries;
-    let removed=null,source=null,index=-1;
-    if(editing){
-      index=Number(form.dataset.editIndex);
-      const previousPrivate=form.dataset.editPrivate==='true';
-      source=previousPrivate?s.privateEntries:s.entries;
-      if(!Number.isInteger(index)||index<0||index>=source.length)return alert('This entry no longer exists. Reopen it from history.');
-      removed=source.splice(index,1)[0];
+    const form=$('detailedLogForm'),original=form.dataset.editValue||'',editing=!!original,privateEntry=$('entryPrivate').checked;
+    const previousPrivate=form.dataset.editPrivate==='true';
+    const next=editing&&$('entryDateTime').value===isoToLocalInput(original)?original:dt.toISOString(),target=privateEntry?s.privateEntries:s.entries;
+    const source=previousPrivate?s.privateEntries:s.entries,index=editing?source.indexOf(original):-1;
+    if(editing&&index<0)return alert('This entry no longer exists. Reopen it from history.');
+    if(next!==original){
+      const others=allEntries().filter(e=>!(editing&&e.private===previousPrivate&&e.index===index));
+      if(others.some(e=>isoToLocalInput(e.value)===isoToLocalInput(next))&&!confirm('There is already an entry at this time. Save another?'))return;
     }
+    const removed=editing?source.splice(index,1)[0]:null;
     target.push(next);
     if(!save()){
       target.pop();
@@ -164,7 +164,7 @@
       return;
     }
     form.classList.add('hidden');
-    form.dataset.editIndex='';
+    form.dataset.editValue='';
     confirmLogged(editing?'Entry updated':'Entry saved',next,privateEntry);
     try{render();}catch(error){console.error('ClearPath display refresh error after saving:',error);}
     // Confirmation is independent of history and remains visible at the top of the screen.
@@ -175,16 +175,11 @@
     if(!confirm(`Remove the latest entry from ${new Date(newest.value).toLocaleString()}?`))return;
     (newest.private?s.privateEntries:s.entries).splice(newest.index,1);save();render();
   };
-  $('adjustLog').textContent='Adjust shareable count for date';
+  $('adjustLog').textContent='Add entry on selected date';
   $('adjustLog').onclick=()=>{
     const day=$('ejCalendar').dataset.selected||today();
     if(day>today()||day<s.procedure)return alert('Choose a date between the procedure and today.');
-    const old=s.entries.filter(e=>api.toLocal(e)===day).length,answer=prompt(`Set SHAREABLE count on ${asDate(day)} (private entries are unchanged):`,String(old));
-    if(answer===null)return;
-    const amount=Number(answer);if(!Number.isInteger(amount)||amount<0||amount>30)return alert('Enter a whole number from 0 to 30.');
-    s.entries=s.entries.filter(e=>api.toLocal(e)!==day);
-    for(let i=0;i<amount;i++){const d=new Date(`${day}T12:00:00`);d.setMinutes(d.getMinutes()+i);s.entries.push(d.toISOString());}
-    save();render();
+    changeForm();if(day!==today())$('entryDateTime').value=`${day}T12:00`;
   };
   saveField('demoProcedure','procedure',v=>v&&v<=today()?v:s.procedure);
   $('demoProcedure').addEventListener('blur',()=>{if($('demoProcedure').value!==s.procedure){$('demoProcedure').value=s.procedure;$('demoProcedure').dispatchEvent(new Event('input'));}});
@@ -200,8 +195,8 @@
   $('followupDate').addEventListener('change',()=>{s.testDate=$('followupDate').value;save();});
   for(const id of ['labName','labContact','labOrder','labKit','labInstructions'])$(id).addEventListener('change',()=>{s.lab[id]=$(id).value;save();});
   $('checklist').addEventListener('change',()=>{s.checks=[...document.querySelectorAll('#checklist input')].map(el=>el.checked);save();});
-  $('saveResult').onclick=()=>{const result=$('resultType').value,notes=$('resultNote').value.slice(0,2000);s.tests.push({title:`${asDate(today())} · ${result}`,detail:notes||'No notes'});s.journeyStep=result==='Repeat requested'?'retest':result==='Awaiting result'?'awaiting':'review';save();$('testForm').classList.add('hidden');$('resultNote').value='';renderTests();};
-  $('saveRetest').onclick=()=>{if(!$('retestDate').value)return;s.tests.push({title:'Repeat sample planned',detail:asDate($('retestDate').value)});s.nextSampleDate=$('retestDate').value;s.journeyStep='retest';$('journeyDate').value=s.nextSampleDate;save();$('retestForm').classList.add('hidden');renderTests();};
+  $('saveResult').onclick=()=>{const result=$('resultType').value,notes=$('resultNote').value.slice(0,2000);if(s.cleared&&(result==='Motile sperm reported'||result==='Repeat requested')){if(!confirm(`You have clearance recorded. Saving “${result}” removes it. Record it again only after your clinician confirms. Save this result?`))return;s.cleared=false;s.clearanceDate='';}s.tests.push({title:`${asDate(today())} · ${result}`,detail:notes||'No notes'});s.journeyStep=result==='Repeat requested'?'retest':result==='Awaiting result'?'awaiting':'review';save();$('testForm').classList.add('hidden');$('resultNote').value='';$('journeyStep').value=s.journeyStep;render();};
+  $('saveRetest').onclick=()=>{if(!$('retestDate').value)return;s.tests.push({title:'Repeat sample planned',detail:asDate($('retestDate').value)});s.nextSampleDate=$('retestDate').value;s.journeyStep='retest';$('journeyDate').value=s.nextSampleDate;save();$('retestForm').classList.add('hidden');$('journeyStep').value=s.journeyStep;render();};
   $('clearTestingInfo').onclick=()=>{
     const message='Clear all testing information?\n\nThis removes test-history entries, scheduled sample and follow-up overrides, lab details, sample checklist, and any recorded clinician-clearance confirmation. The sample date will return to your procedure date plus the selected number of weeks.\n\nYour ejaculation log, symptoms, procedure date, personal goal, and notes are NOT deleted.\n\nExport a backup first if you want a recoverable copy.';
     if(!confirm(message))return;
@@ -215,14 +210,25 @@
     save();render();alert('Testing information cleared. Your ejaculation log and recovery records were preserved.');
   };
   $('addSymptom').onclick=()=>{const level=Number($('pain').value),details=`${$('location').value} · ${$('activity').value}${$('symptomNote').value?' · '+$('symptomNote').value.slice(0,2000):''}`;s.symptoms.push({title:`${asDate(today())} · Pain ${level}/10`,detail:details});save();$('symptomNote').value='';renderSymptoms();};
-  $('clinicianConfirmed').addEventListener('change',()=>{if(!$('clinicianConfirmed').checked){if(s.cleared&&!confirm('Remove the saved clinician-clearance confirmation?')){$('clinicianConfirmed').checked=true;return;}s.cleared=false;s.clearanceDate='';save();}});
+  $('clinicianConfirmed').onchange=()=>{
+    const box=$('clinicianConfirmed');
+    if(!box.checked&&s.cleared){
+      if(confirm('Remove the saved clinician-clearance confirmation?')){s.cleared=false;s.clearanceDate='';save();render();return;}
+      box.checked=true;
+    }
+    $('clearanceDate').disabled=!box.checked;$('recordClearance').disabled=!box.checked;
+  };
   $('recordClearance').onclick=()=>{
-    if(!$('clinicianConfirmed').checked||!$('clearanceDate').value)return;
-    if(!confirm('Record that your clinician explicitly confirmed clearance based on semen testing?'))return;
+    const date=$('clearanceDate').value;
+    if(!$('clinicianConfirmed').checked||!date)return;
+    if(date<s.procedure||date>today())return alert('The confirmation date must be between your procedure date and today.');
+    const latest=[...s.tests].reverse().find(t=>/sperm|Repeat requested/.test(t?.title||''));
+    const caution=latest&&/Motile sperm|Repeat requested/.test(latest.title)&&!/Nonmotile/.test(latest.title)?`Your latest logged result is “${latest.title}”. Check this with your clinician first.\n\n`:'';
+    if(!confirm(`${caution}Record that your clinician explicitly confirmed clearance based on semen testing?`))return;
     const previous={cleared:s.cleared,clearanceDate:s.clearanceDate};
-    s.cleared=true;s.clearanceDate=$('clearanceDate').value;
+    s.cleared=true;s.clearanceDate=date;
     if(!save()){Object.assign(s,previous);return;}
-    renderEntries();document.dispatchEvent(new Event('cp:clearance-recorded'));
+    render();
   };
   $('gameEnabled').addEventListener('change',()=>{s.gameEnabled=$('gameEnabled').checked;save();});
   $('partnerStudioEnabled').addEventListener('change',()=>{s.partnerStudioEnabled=$('partnerStudioEnabled').checked;save();});
@@ -231,13 +237,22 @@
   $('partnerCollection').addEventListener('change',()=>{s.partner.partnerTone=$('partnerTone').value;s.partner.partnerTemplate=$('partnerTemplate').value;save();});
   for(const id of ['partnerRandom','partnerSurprise'])$(id).addEventListener('click',()=>{s.partner.partnerTone=$('partnerTone').value;s.partner.partnerTemplate=$('partnerTemplate').value;save();});
   $('partnerCustomText').addEventListener('input',()=>{s.partner.partnerCustomText=$('partnerCustomText').value;save();});
-  $('paceSampleWeeks').addEventListener('change',()=>{s.weeks=Number($('paceSampleWeeks').value);s.sampleOverride='';s.nextSampleDate='';$('journeyDate').value=api.sampleDate();save();render();});
+  $('paceApplyWeeks').onclick=()=>{
+    const weeks=Number($('paceSampleWeeks').value);
+    if(!confirm(`Plan your sample for ${weeks} weeks after the procedure? This replaces any sample date override or scheduled repeat date.`))return;
+    s.weeks=weeks;s.sampleOverride='';s.nextSampleDate='';$('paceSampleWeeks').value='plan';save();render();
+  };
   $('paceIncludePrivate').addEventListener('change',()=>{s.paceIncludePrivate=$('paceIncludePrivate').checked;if(save())syncPaceCount();});
-  $('paceReset').textContent='Use my current goal and count';$('paceReset').onclick=()=>{$('paceGoal').value=s.goal;syncPaceCount();$('paceSampleWeeks').value=s.weeks;$('paceMode').value='forward';$('paceFrequency').value=2;$('paceGoal').dispatchEvent(new Event('input'));};
+  $('paceReset').textContent='Use my current goal and count';$('paceReset').onclick=()=>{$('paceGoal').value=s.goal;syncPaceCount();$('paceSampleWeeks').value='plan';$('paceMode').value='forward';$('paceFrequency').value=2;$('paceGoal').dispatchEvent(new Event('input'));};
   $('paceUseCount').textContent='Use logged count (according to checkbox)';$('paceUseCount').onclick=syncPaceCount;
   $('exportDemo').textContent='Export ClearPath backup';$('exportDemo').onclick=api.exportBackup;
   $('importDemoButton').textContent='Restore ClearPath backup';
   $('importDemoFile').onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{if(await api.importBackup(file))location.reload();}catch(error){alert(`Backup import failed: ${error.message}`);}finally{event.target.value='';}};
+  $('eraseAll').onclick=()=>{
+    if(!confirm('Erase all ClearPath data on this device, including log entries, private entries, notes, tests, photo and older copies? Export a backup first if you might want it.'))return;
+    if(!confirm('This cannot be undone. Erase everything now?'))return;
+    api.eraseAll();
+  };
   $('backupMock').textContent='Download backup';$('backupMock').onclick=api.exportBackup;
   $('encryptionMock').textContent='Backup security';$('encryptionMock').onclick=()=>alert('Backup JSON is not encrypted. Store it securely in Files or another private location.');
   $('copyJournal').onclick=()=>{const text=[`ClearPath symptoms · Procedure ${asDate(s.procedure)}`,...s.symptoms.map(item=>`${item.title}: ${item.detail}`)].join('\n');navigator.clipboard?.writeText(text).then(()=>alert('Symptom report copied.'),()=>alert('Copy unavailable.'))||alert('Clipboard unavailable.');};
@@ -261,6 +276,13 @@
   $('addSymptom').textContent='Save symptom check-in';
   $('discreetSample').textContent='ClearPath · Recovery tracker';
   const privacyMode=()=>{document.body.classList.toggle('discreet',s.discreet);};
+  // In discreet mode the first tap reveals an area for a few seconds; the next tap acts.
+  const masked='.hero-grid strong,#loggedTop,#mockCount,#homeCount,#chartTotal,#homeWeekly,#homeDaily,#selectedDay,#historyCount,#logHistory,#bars,#gameCard,#paceLogged,#paceLoggedValue,#page-pace .pace-result strong,#paceObserved,#paceOutcome,#paceComparisons,#symptomTimeline,#testTimeline,#partnerPreview,#partnerMetricNote,#ejCalendar';
+  document.addEventListener('click',event=>{
+    if(!s.discreet||!event.isTrusted)return;
+    const area=event.target.closest?.(masked);if(!area||area.classList.contains('reveal'))return;
+    event.preventDefault();event.stopPropagation();area.classList.add('reveal');setTimeout(()=>area.classList.remove('reveal'),8000);
+  },true);
   $('discreet').addEventListener('change',privacyMode);
   // Do not accidentally send a partner card while abstinence is still configured as active.
   renderSettings();render();privacyMode();if(s.photo)document.querySelector('.hero').style.backgroundImage=`linear-gradient(130deg,rgba(9,31,40,.86),rgba(9,31,40,.62)),url(${JSON.stringify(s.photo)})`;

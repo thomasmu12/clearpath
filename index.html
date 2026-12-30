@@ -28,7 +28,8 @@
     .home-cards .tile{min-width:0}.app-page .card:first-of-type{margin-top:16px}.wrap{padding-bottom:125px}
     .badge-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.achievement{border:1px solid #b9d9d5;background:#e9f7f2;border-radius:14px;padding:13px;min-width:0}.achievement.locked{background:#f5f7f7;border-color:#e2e9e9;opacity:.59}.achievement .symbol{font-size:25px}.achievement b{display:block;margin-top:5px;font-size:14px}.achievement small{font-size:12px;color:#5b777d}.game-progress{height:10px;border-radius:100px;background:#e3eceb;overflow:hidden}.game-progress div{height:100%;background:linear-gradient(90deg,#15a697,#66b7a9);transition:width .2s}
     .pace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}.pace-result{background:#edf6f5;border-radius:14px;padding:15px;min-width:0}.pace-result strong{display:block;font-size:27px;color:#124c54;letter-spacing:-.7px;margin:5px 0}.pace-result small{font-size:13px;color:#59767c}.pace-note{font-size:13px;color:#596f75;line-height:1.5}.pace-slider{width:100%;accent-color:#14897f}.pace-slider-label{display:flex;justify-content:space-between;gap:8px;align-items:center}.pace-slider-label b{font-size:22px}.pace-table{width:100%;border-collapse:collapse;margin-top:12px}.pace-table th,.pace-table td{padding:10px 8px;text-align:left;border-bottom:1px solid #e0eaea;font-size:14px}.pace-table th{color:#5b777e;font-size:12px;text-transform:uppercase;letter-spacing:.6px}.pace-callout{border-radius:12px;padding:13px;background:#e8f5f2;color:#1c615b;font-size:14px;line-height:1.45}
-    body.discreet .hero-grid strong,body.discreet #mockCount,body.discreet #homeCount,body.discreet #chartTotal{filter:blur(9px);user-select:none}
+    body.discreet :is(.hero-grid strong,#loggedTop,#mockCount,#homeCount,#chartTotal,#homeWeekly,#homeDaily,#selectedDay,#historyCount,#logHistory,#bars,#gameCard,#paceLogged,#paceLoggedValue,#page-pace .pace-result strong,#paceObserved,#paceOutcome,#paceComparisons,#symptomTimeline,#testTimeline,#partnerPreview,#partnerMetricNote):not(.reveal){filter:blur(9px);user-select:none}
+    body.discreet #ejCalendar:not(.reveal) .day.has{background:#f9fbfb;border-color:#e1eceb;font-weight:400}body.discreet #ejCalendar:not(.reveal) .dot{visibility:hidden}
     @media(min-width:760px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-nav{border-radius:20px 20px 0 0}}
     #symptomReport{display:none}
     @media print{
@@ -49,18 +50,18 @@
 <body><main class="wrap">
   <header class="top"><div class="brand"><div class="mark" style="background:none"><img src="icon.svg" alt="" style="width:45px;height:45px;display:block;border-radius:11px"></div><div><h1>ClearPath</h1><div class="sub">Your private recovery companion</div></div></div><span class="badge">PRIVATE</span></header>
   <div class="notice"><strong>Your records stay on this device.</strong> Save a backup in Settings before clearing Safari website data or changing phones. If you used the earlier ClearPath app on this device, your prior records will be imported automatically.</div>
-  <section class="hero" aria-label="Recovery overview"><div class="eyebrow">Your recovery timeline</div><div class="hero-grid"><div><div class="eyebrow">Days until test</div><strong>67</strong><div class="mini" style="color:#c4e2df">February 4, 2027</div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">12</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">8</span> of 20 logged</div></div></div><div class="hero-footer">17 days since procedure<small>November 12, 2026</small></div></section>
+  <section class="hero" aria-label="Recovery overview"><div class="eyebrow">Your recovery timeline</div><div class="hero-grid"><div><div class="eyebrow">Days until test</div><strong>—</strong><div class="mini" style="color:#c4e2df"></div></div><div><div class="eyebrow">Ejaculations left</div><strong id="remainingTop">—</strong><div class="mini" style="color:#c4e2df"><span id="loggedTop">0</span> of 20 logged</div></div></div><div class="hero-footer"></div><div id="heroStatus" role="status" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff6e6;color:#674f2c;font-size:13px;font-weight:700;line-height:1.45">Not yet cleared. Continue contraception until your clinician confirms success after semen testing.</div></section>
   <nav class="nav" aria-label="Prototype phases"><button class="active" data-view="all">All features</button><button data-view="phase1">Phase 1 · Testing</button><button data-view="phase2">Phase 2 · Recovery</button><button data-view="phase3">Phase 3 · Privacy</button></nav>
 
   <section class="section" data-phase="phase1"><div class="phase">Phase 1 · Testing & everyday use</div>
-    <div class="card"><div class="row"><h2>Semen test history</h2><span class="pill">NEW</span></div><p class="lead">Record each sample and what your clinician tells you. The app never interprets results as clearance.</p><ol class="timeline" id="testTimeline"><li><b>First sample planned</b><small>February 4, 2027 · Awaiting collection</small></li></ol><div class="controls"><button class="button" id="newResult">+ Add a test result</button><button class="button secondary" id="newRetest">Schedule repeat test</button></div><div id="testForm" class="hidden"><label for="resultType">Record result</label><select class="input" id="resultType"><option>Awaiting result</option><option>No sperm reported</option><option>Nonmotile sperm reported</option><option>Motile sperm reported</option><option>Repeat requested</option></select><label for="resultNote">Clinician notes</label><textarea class="input" id="resultNote" placeholder="Example: clinician requested another sample"></textarea><button class="button" id="saveResult">Add to test history</button></div><div id="retestForm" class="hidden"><label for="retestDate">Repeat sample date</label><input class="input" type="date" id="retestDate" value="2027-03-04"><button class="button" id="saveRetest">Add repeat appointment</button></div><p class="warning">Contraception status remains “not yet cleared” until you explicitly record confirmation from your clinician.</p></div>
+    <div class="card"><div class="row"><h2>Semen test history</h2><span class="pill">NEW</span></div><p class="lead">Record each sample and what your clinician tells you. The app never interprets results as clearance.</p><ol class="timeline" id="testTimeline"></ol><div class="controls"><button class="button" id="newResult">+ Add a test result</button><button class="button secondary" id="newRetest">Schedule repeat test</button></div><div id="testForm" class="hidden"><label for="resultType">Record result</label><select class="input" id="resultType"><option>Awaiting result</option><option>No sperm reported</option><option>Nonmotile sperm reported</option><option>Motile sperm reported</option><option>Repeat requested</option></select><label for="resultNote">Clinician notes</label><textarea class="input" id="resultNote" placeholder="Example: clinician requested another sample"></textarea><button class="button" id="saveResult">Add to test history</button></div><div id="retestForm" class="hidden"><label for="retestDate">Repeat sample date</label><input class="input" type="date" id="retestDate"><button class="button" id="saveRetest">Add repeat appointment</button></div><p class="warning">Contraception status remains “not yet cleared” until you explicitly record confirmation from your clinician.</p></div>
     <div class="card"><div class="row"><h2>Sample preparation</h2><span class="pill">NEW</span></div><p class="lead">A personalized checklist for your laboratory’s instructions.</p><div id="checklist"><label class="check"><input type="checkbox"><span>Confirm appointment or mail-in kit is ready</span></label><label class="check"><input type="checkbox"><span>Check the lab's collection and abstinence instructions</span></label><label class="check"><input type="checkbox"><span>Confirm sample delivery window and location</span></label><label class="check"><input type="checkbox"><span>Plan how to receive and review results</span></label></div><div class="row" style="margin-top:14px"><span class="mini" id="checkProgress">0 of 4 complete</span><button class="button outline" id="calendarInvite">Download calendar reminder</button></div><p class="mini">The reminder is an .ics calendar file. The checklist does not prescribe a universal abstinence period or transport window.</p></div>
     <div class="card"><div class="row"><h2>Ejaculation calendar</h2><span class="pill">SAVED</span></div><p class="lead">Select a date to inspect or correct logged entries. The calendar shows the current month.</p><div class="row"><b>Current month</b><span class="chip">On-device log</span></div><div class="calendar" id="ejCalendar"></div><div class="row"><div id="selectedDay" class="mini">Choose a date</div><button id="adjustLog" class="button secondary">Adjust selected</button></div><div class="controls"><button class="button" id="addCount">+ Quick log now</button><button class="button secondary" id="openDetailedLog">Choose time & privacy</button><button class="button outline" id="undoCount">Undo latest</button></div><p class="mini">Saved total: <strong id="mockCount">0</strong> entries on this device.</p></div>
   </section>
 
   <section class="section" data-phase="phase2"><div class="phase">Phase 2 · Recovery & symptoms</div>
-    <div class="card"><div class="row"><h2>Daily symptom check-in</h2><span class="pill">NEW</span></div><p class="lead">A 30-second record you can bring to a follow-up appointment.</p><label for="pain">Pain level: <strong id="painValue">2</strong> / 10</label><input style="width:100%;accent-color:#118a81" id="pain" type="range" min="0" max="10" value="2"><div class="stats"><div><label for="location">Where?</label><select id="location" class="input"><option>Scrotum</option><option>Groin</option><option>Lower abdomen</option><option>Lower back</option><option>Other</option></select></div><div><label for="activity">Activity</label><select id="activity" class="input"><option>Resting</option><option>Light walking</option><option>Normal daily activity</option><option>Exercise</option></select></div></div><label for="symptomNote">Notes</label><textarea id="symptomNote" class="input" placeholder="Describe changes or triggers"></textarea><div class="controls"><button class="button" id="addSymptom">Add mock check-in</button><button class="button secondary" id="copyJournal">Copy symptom summary</button></div><ul class="timeline" id="symptomTimeline"><li><b>Nov 27 · Pain 2/10</b><small>Mild tenderness after walking</small></li><li><b>Nov 25 · Pain 3/10</b><small>Improved with rest</small></li></ul><div class="warning">Seek prompt medical advice for worsening or severe pain, swelling, fever, pus, or other concerning symptoms. This journal is not a diagnostic tool.</div></div>
-    <div class="card"><h2>Recovery timeline</h2><p class="lead">Combine procedure details, symptoms, sample testing, and clinician clearance into one chronological history.</p><ol class="timeline"><li><b>November 12 · Procedure</b><small>Personal procedure date</small></li><li><b>November 25 · Recovery journal</b><small>Symptom notes added</small></li><li><b>February 4 · Sample planned</b><small>Follow your clinician's schedule</small></li><li><b>Clearance</b><small>Not yet confirmed by clinician</small></li></ol></div>
+    <div class="card"><div class="row"><h2>Daily symptom check-in</h2><span class="pill">NEW</span></div><p class="lead">A 30-second record you can bring to a follow-up appointment.</p><label for="pain">Pain level: <strong id="painValue">2</strong> / 10</label><input style="width:100%;accent-color:#118a81" id="pain" type="range" min="0" max="10" value="2"><div class="stats"><div><label for="location">Where?</label><select id="location" class="input"><option>Scrotum</option><option>Groin</option><option>Lower abdomen</option><option>Lower back</option><option>Other</option></select></div><div><label for="activity">Activity</label><select id="activity" class="input"><option>Resting</option><option>Light walking</option><option>Normal daily activity</option><option>Exercise</option></select></div></div><label for="symptomNote">Notes</label><textarea id="symptomNote" class="input" placeholder="Describe changes or triggers"></textarea><div class="controls"><button class="button" id="addSymptom">Add mock check-in</button><button class="button secondary" id="copyJournal">Copy symptom summary</button></div><ul class="timeline" id="symptomTimeline"></ul><div class="warning">Seek prompt medical advice for worsening or severe pain, swelling, fever, pus, or other concerning symptoms. This journal is not a diagnostic tool.</div></div>
+    <div class="card"><h2>Recovery timeline</h2><p class="lead">Combine procedure details, symptoms, sample testing, and clinician clearance into one chronological history.</p><ol class="timeline"></ol></div>
   </section>
 
   <section class="section" data-phase="phase3"><div class="phase">Phase 3 · Charts & privacy</div>
@@ -74,7 +75,7 @@
 window.cpStore=(()=>{
   const KEY='clearpath-web-v2',OLD='clearpath-web-v1';
   const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-  const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',paceIncludePrivate:false,sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
+  const defaults=()=>({procedure:isoDate(),weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',paceIncludePrivate:false,sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
   function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
   const isStamp=v=>typeof v==='string'&&!Number.isNaN(Date.parse(v));
   const isStampList=v=>Array.isArray(v)&&v.every(isStamp);
@@ -100,10 +101,10 @@ window.cpStore=(()=>{
         if(key in saved?!ok(saved[key]):required.includes(key)){delete saved[key];repaired.push(key);}
       }
       if(repaired.length&&!keepCopy(raw))blocked={raw};
-      else state={...state,...saved};
+      else{state={...state,...saved};if(repaired.includes('procedure'))state.setupNeeded=true;}
     }
   }
-  state.entries=[...new Set(state.entries)].sort();
+  state.entries.sort();
   if(!Array.isArray(state.privateEntries))state.privateEntries=[];
   state.privateEntries=state.privateEntries.filter(x=>typeof x==='string'&&!Number.isNaN(Date.parse(x)));
   if(!Array.isArray(state.tests))state.tests=[];
@@ -118,30 +119,55 @@ window.cpStore=(()=>{
   function toLocal(iso){const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
   function count(date){const entries=state.countDisplayMode==='shareable'?state.entries:[...state.entries,...state.privateEntries];return entries.filter(entry=>toLocal(entry)===date).length;}
   function exportBackup(){const body=JSON.stringify({app:'ClearPath',version:2,exportedAt:new Date().toISOString(),data:state},null,2);const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`clearpath-backup-${isoDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;if(blocked){keepCopy(blocked.raw);blocked=null;}Object.assign(state,defaults(),parsed.data);if(!Array.isArray(state.privateEntries))state.privateEntries=[];save();return true;}
+  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;if(blocked){keepCopy(blocked.raw);blocked=null;}Object.assign(state,defaults(),parsed.data);delete state.setupNeeded;if(!Array.isArray(state.privateEntries))state.privateEntries=[];save();return true;}
   function download(name,body){const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  function showRecovery(){
-    const box=document.createElement('dialog');box.id='recoveryDialog';box.className='card';box.style.cssText='border:0;margin:auto;max-width:430px;width:calc(100% - 24px);z-index:100000';
-    const title=document.createElement('h2');title.textContent='Your saved data could not be read';
-    const text=document.createElement('p');text.textContent='ClearPath has not changed or deleted it, and will not save anything until you choose. Download a copy first.';
+  function dialog(id,heading,body){
+    const box=document.createElement('dialog');box.id=id;box.className='card';box.style.cssText='border:0;margin:auto;max-width:430px;width:calc(100% - 24px);z-index:100000';
+    const title=document.createElement('h2');title.textContent=heading;
+    const text=document.createElement('p');text.textContent=body;
+    box.append(title,text);box.addEventListener('cancel',event=>event.preventDefault());return box;
+  }
+  function action(label,run,style=''){const b=document.createElement('button');b.type='button';b.className=`button ${style}`;b.style.cssText='display:block;width:100%;margin-top:9px';b.textContent=label;b.onclick=run;return b;}
+  function restoreControls(){
     const file=document.createElement('input');file.type='file';file.accept='application/json,.json';file.hidden=true;
     file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;try{if(await importBackup(chosen))location.reload();}catch(error){alert(`Backup import failed: ${error.message}`);}finally{file.value='';}};
-    const button=(label,action,style='')=>{const b=document.createElement('button');b.type='button';b.className=`button ${style}`;b.style.cssText='display:block;width:100%;margin-top:9px';b.textContent=label;b.onclick=action;return b;};
-    box.append(title,text,
-      button('Download saved data',()=>download(`clearpath-unreadable-${isoDate()}.json`,blocked.raw)),
-      button('Restore a backup',()=>file.click(),'secondary'),
-      button('Start over',()=>{
+    return [action('Restore a backup',()=>file.click(),'secondary'),file];
+  }
+  function show(box){document.body.append(box);if(box.showModal)box.showModal();else{box.setAttribute('open','');box.style.position='fixed';box.style.top='12px';}}
+  function showRecovery(){
+    const box=dialog('recoveryDialog','Your saved data could not be read','ClearPath has not changed or deleted it, and will not save anything until you choose. Download a copy first.');
+    box.append(action('Download saved data',()=>download(`clearpath-unreadable-${isoDate()}.json`,blocked.raw)),...restoreControls(),
+      action('Start over',()=>{
         if(!confirm('Start with an empty ClearPath? Download your saved data first if you have not.'))return;
         if(!keepCopy(blocked.raw)&&!confirm('No space to keep a copy on this device. Unless you downloaded it, the old data will be lost. Continue?'))return;
-        blocked=null;state.entries=[];save();location.reload();
-      },'outline'),file);
-    box.addEventListener('cancel',event=>event.preventDefault());
-    document.body.append(box);
-    if(box.showModal)box.showModal();else{box.setAttribute('open','');box.style.position='fixed';box.style.top='12px';}
+        blocked=null;state.entries=[];state.setupNeeded=true;save();location.reload();
+      },'outline'));
+    show(box);
   }
+  function showSetup(){
+    const box=dialog('setupDialog','Set up ClearPath','These stay on this device. Use your clinician’s instructions, and change them any time in Settings.');
+    const field=(label,id,type,value)=>{const l=document.createElement('label'),input=document.createElement('input');l.htmlFor=id;l.textContent=label;input.id=id;input.type=type;input.className='input';input.value=value;box.append(l,input);return input;};
+    const procedure=field('Procedure date','setupProcedure','date','');procedure.max=isoDate();
+    const abstinence=field('Days to abstain after the procedure','setupAbstinence','number',state.abstinence);
+    const goal=field('Personal ejaculation goal','setupGoal','number',state.goal);
+    box.append(action('Start',()=>{
+      const date=procedure.value;
+      if(!rules.procedure(date)||date>isoDate())return alert('Enter your procedure date. It cannot be in the future.');
+      state.procedure=date;state.abstinence=Math.max(0,Math.min(60,Math.trunc(Number(abstinence.value)||0)));state.goal=Math.max(1,Math.min(500,Math.trunc(Number(goal.value)||20)));
+      delete state.setupNeeded;if(save())location.reload();
+    }),...restoreControls());
+    show(box);
+  }
+  function eraseAll(){
+    blocked={raw:''};
+    Object.keys(localStorage).filter(k=>k.startsWith('clearpath-web-')).forEach(k=>localStorage.removeItem(k));
+    location.reload();
+  }
+  if(raw===null)state.setupNeeded=true;
   if(blocked)showRecovery();
-  else if(repaired.length)setTimeout(()=>alert(`Some saved settings were missing or invalid and were reset: ${repaired.join(', ')}. Your log entries were kept. Please check Settings, especially the procedure date.`),0);
-  save();return {state,save,valid,today:isoDate,sampleDate,dateDiff,toLocal,count,exportBackup,importBackup};
+  else if(state.setupNeeded)showSetup();
+  if(!blocked&&repaired.length)setTimeout(()=>alert(`Some saved settings were missing or invalid and were reset: ${repaired.join(', ')}. Your log entries were kept. Please check Settings, especially the procedure date.`),0);
+  save();return {state,save,eraseAll,valid,today:isoDate,sampleDate,dateDiff,toLocal,count,exportBackup,importBackup};
 })();
 </script>
 <script>
@@ -165,11 +191,6 @@ window.cpStore=(()=>{
   $('saveRetest').onclick = () => { if (!$('retestDate').value) return; addTimeline('testTimeline','Repeat sample planned',new Date(`${$('retestDate').value}T12:00:00`).toLocaleDateString()); $('retestForm').classList.add('hidden'); };
   function updateChecks(){const all=[...document.querySelectorAll('#checklist input')];$('checkProgress').textContent=`${all.filter(x=>x.checked).length} of ${all.length} complete`;}
   document.querySelectorAll('#checklist input').forEach(input=>input.addEventListener('change',updateChecks));
-  $('calendarInvite').onclick=()=>{
-    const date='20270204',start='20270204T090000',end='20270204T093000';
-    const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ClearPath Lab//Preview//EN','BEGIN:VEVENT',`UID:clearpath-lab-${date}@example.invalid`,'DTSTAMP:20261129T120000Z',`DTSTART:${start}`,`DTEND:${end}`,'SUMMARY:Review post-vasectomy semen test instructions','DESCRIPTION:Example reminder only. Verify your real appointment and lab instructions.','END:VEVENT','END:VCALENDAR'].join('\r\n');
-    const blob=new Blob([text],{type:'text/calendar'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='clearpath-sample-reminder-demo.ics';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-  };
   const counts={13:1,16:1,18:1,21:1,23:2,25:1,27:1};let selected=27,total=8;
   const calendar=$('ejCalendar');for(const day of ['S','M','T','W','T','F','S']){const el=document.createElement('span');el.className='weekday';el.textContent=day;calendar.append(el)}
   for(let i=0;i<30;i++){const el=document.createElement('button');el.className='day';el.type='button';el.textContent=String(i+1);if(counts[i+1]){el.classList.add('has');const dot=document.createElement('span');dot.className='dot';el.append(dot)}el.onclick=()=>{selected=i+1;$('selectedDay').textContent=`Nov ${selected}: ${counts[selected]||0} logged`;};calendar.append(el)}
@@ -247,7 +268,7 @@ window.cpStore=(()=>{
   abstinenceCard.className='card';abstinenceCard.id='abstinenceCard';abstinenceCard.hidden=true;
   abstinenceCard.innerHTML=`<h2>Recovery comes first</h2><p class="lead">Follow your clinician's instructions about when to resume ejaculation. Your tracking goal begins after this initial waiting period.</p><button type="button" class="home-shortcut" data-go="recovery"><b>Recovery check-in</b><small>Track symptoms and review your recovery timeline</small></button>`;
   pageById.home.append(abstinenceCard);
-  const gameCard=document.createElement('div');gameCard.className='card';gameCard.hidden=true;
+  const gameCard=document.createElement('div');gameCard.id='gameCard';gameCard.className='card';gameCard.hidden=true;
   gameCard.innerHTML=`<div class="row"><h2>✨ Your journey badges</h2><span class="pill">Just for fun</span></div><p class="lead">Celebrate what you've logged and organized. These badges are not a measure of sterility or recovery speed.</p><div class="row"><b id="gameScore">0 badges</b><span class="mini">No streaks or deadlines</span></div><div class="game-progress"><div id="gameBar" style="width:0%"></div></div><details style="margin-top:13px"><summary style="cursor:pointer;font-weight:750;color:#196b65">Explore all achievements</summary><div class="badge-shelf" id="gameBadges"></div></details>`;
   pageById.home.append(gameCard);
   const partnerCard=document.createElement('div');partnerCard.className='card';partnerCard.hidden=true;
@@ -258,6 +279,7 @@ window.cpStore=(()=>{
     <label for="partnerCollection">Joke collection</label><select class="input" id="partnerCollection"><option value="all">All themes</option><option value="plumbing">💦 Loads & plumbing</option><option value="hands">✋ Could use a hand</option><option value="office">📋 Office & HR</option><option value="vasectomy">✂️ Vasectomy puns</option><option value="date">💚 Dates & flirting</option></select>
     <div id="partnerMiniBlock"><label for="partnerMiniCollection">Delivery mini-collection</label><select class="input" id="partnerMiniCollection"><option value="all">All delivery & plumbing cards</option><option value="dropoff">📦 Drop-Off Notices</option><option value="delivery">🚚 Delivery Service</option><option value="pipes">🔧 Pipe Clearing</option><option value="traffic">🚦 Traffic Control</option></select><p class="mini">Choose a mini-collection to browse the new delivery series. Select All to see the full theme.</p></div>
     <label for="partnerTemplate">Choose a card</label><select class="input" id="partnerTemplate"></select><p class="mini" id="partnerCollectionNote">Browse every card at this level.</p>
+    <button type="button" class="button outline" id="partnerLevelSwitch" hidden></button>
     <div class="controls"><button class="button secondary" id="partnerSurprise" type="button">Another at this level</button><button class="button outline" id="partnerRandom" type="button">🎲 Random Card</button></div>
     <label class="check"><input id="partnerCustomEnabled" type="checkbox"><span>Write my own message</span></label>
     <div id="partnerCustomBlock" class="hidden"><label for="partnerCustomText">Custom card wording</label><textarea class="input" id="partnerCustomText" maxlength="260" rows="3" placeholder="Write your own playful note. You can use {left}, {logged}, {goal}, {days}, or {weekly} as optional placeholders."></textarea><p class="mini">You can include emojis. Number placeholders only resolve when you opt in to including stats.</p></div>
@@ -289,11 +311,10 @@ window.cpStore=(()=>{
       <p class="mini">Personal total: <strong id="homeCount">0</strong> of 20 logged (including private entries)</p>
     </div>
     <div class="card"><h2>Next milestones</h2>
-      <button class="home-shortcut" type="button" data-go="tests"><b>First semen sample · Feb 4</b><small>67 days remaining · Collection checklist and test history</small></button>
+      <button class="home-shortcut" type="button" data-go="tests"><b>Next semen sample</b><small>Collection checklist and test history</small></button>
       <button class="home-shortcut" type="button" data-go="log"><b>Review ejaculation history</b><small>Calendar, timestamps and weekly chart</small></button>
       <button class="home-shortcut" type="button" data-go="recovery"><b>Recovery check-in</b><small>Track discomfort and changes over time</small></button>
     </div>
-    <div class="warning">Not yet cleared. Continue contraception until your clinician confirms success after semen testing.</div>
   `;
   pageById.home.append(homeIntro);
   pageById.log.append(cards.phase1[2], cards.phase3[0]);
@@ -311,7 +332,7 @@ window.cpStore=(()=>{
   const paceCard=document.createElement('div');paceCard.className='card';
   paceCard.innerHTML=`
     <div class="row"><h2>Personal pacing calculator</h2><span class="pill">What-if scenarios</span></div>
-    <p class="lead">Explore scenarios based on your current settings and actual log. The sliders are what-if calculations; changing the sample-weeks field also saves your sample-planning interval.</p>
+    <p class="lead">Explore scenarios based on your current settings and actual log. Everything here is a what-if calculation. Your saved plan changes only if you choose Apply.</p>
     <label class="pace-slider-label" for="paceGoal"><span>Personal ejaculation goal</span><b id="paceGoalValue">20</b></label>
     <input class="pace-slider" id="paceGoal" type="range" min="10" max="50" step="1" value="20">
     <label class="check" style="margin:12px 0"><input type="checkbox" id="paceIncludePrivate"><span><strong>Include private entries in pacing calculations</strong><small style="display:block;font-weight:400;color:#59767c">Off: shareable entries only. On: all entries. This does not change your dashboard display or what Partner Cards share.</small></span></label>
@@ -320,10 +341,11 @@ window.cpStore=(()=>{
     <input class="pace-slider" id="paceLogged" type="range" min="0" max="50" step="1" value="8">
     <button type="button" id="paceUseCount" class="button secondary">Use current mock log count</button>
     <label for="paceSampleWeeks">Sample collection target</label>
-    <select class="input" id="paceSampleWeeks"><option value="8">8 weeks after procedure</option><option value="10">10 weeks after procedure</option><option value="12" selected>12 weeks after procedure</option><option value="14">14 weeks after procedure</option><option value="16">16 weeks after procedure</option></select>
+    <select class="input" id="paceSampleWeeks"><option value="plan" selected>My saved plan</option><option value="8">8 weeks after procedure</option><option value="10">10 weeks after procedure</option><option value="12">12 weeks after procedure</option><option value="14">14 weeks after procedure</option><option value="16">16 weeks after procedure</option></select>
+    <button type="button" class="button outline" id="paceApplyWeeks" hidden style="margin-top:9px">Apply to my plan</button>
     <div class="pace-grid">
-      <div class="pace-result"><small>Sample target</small><strong id="paceSampleDate" style="font-size:19px">Feb 4</strong></div>
-      <div class="pace-result"><small>Days remaining</small><strong id="paceDaysLeft">67</strong></div>
+      <div class="pace-result"><small>Sample target</small><strong id="paceSampleDate" style="font-size:19px">—</strong></div>
+      <div class="pace-result"><small>Days remaining</small><strong id="paceDaysLeft">—</strong></div>
     </div>
     <div class="pace-grid">
       <div class="pace-result"><small>Average per day needed for goal</small><strong id="paceRequiredDay">0.18</strong></div>
@@ -343,7 +365,7 @@ window.cpStore=(()=>{
     <div class="pace-callout" id="paceObserved" style="margin:12px 0"></div>
     <div class="pace-grid">
       <div class="pace-result"><small>Projected total by sample</small><strong id="paceProjectedTotal">27</strong></div>
-      <div class="pace-result"><small>Projected personal goal date</small><strong id="paceGoalDate" style="font-size:19px">Jan 10</strong></div>
+      <div class="pace-result"><small>Projected personal goal date</small><strong id="paceGoalDate" style="font-size:19px">—</strong></div>
     </div>
     <div class="pace-callout" id="paceOutcome" role="status"></div>
     <h3 style="font-size:17px;margin:22px 0 2px">Compare other weekly averages</h3>
@@ -357,11 +379,11 @@ window.cpStore=(()=>{
   testJourney.innerHTML=`<div class="row"><h2>Testing journey</h2><span class="pill" id="journeyStatus">Not scheduled</span></div>
     <p class="lead">Follow the sample from scheduling through a clinician's clearance decision. Repeating a test never erases earlier records.</p>
     <label for="journeyStep">Current testing status</label><select class="input" id="journeyStep"><option value="planning">Planning sample</option><option value="scheduled">Sample scheduled</option><option value="submitted">Sample submitted</option><option value="awaiting">Awaiting lab results</option><option value="retest">Retest requested</option><option value="review">Results received, awaiting clinician review</option></select>
-    <label for="journeyDate">Next sample date</label><input class="input" type="date" id="journeyDate" value="2027-02-04">
+    <label for="journeyDate">Next sample date</label><input class="input" type="date" id="journeyDate">
     <label for="followupDate">Follow-up appointment date (optional)</label><input class="input" type="date" id="followupDate"><p class="mini">This appointment is separate from the semen sample date.</p>
     <div class="warning" id="clearanceNotice">Not yet cleared. Continue contraception until your clinician confirms the result.</div>
     <label class="check"><input type="checkbox" id="clinicianConfirmed"><span>My clinician has explicitly confirmed that I am cleared</span></label>
-    <label for="clearanceDate">Date clinician confirmed clearance</label><input class="input" type="date" id="clearanceDate" value="2027-02-06" disabled>
+    <label for="clearanceDate">Date clinician confirmed clearance</label><input class="input" type="date" id="clearanceDate" disabled>
     <button type="button" id="recordClearance" class="button secondary" disabled>Record clinician confirmation</button>
     <p class="mini">Only you can record clinician confirmation. ClearPath never interprets a lab value or count as clearance.</p>
     <hr class="line"><button type="button" class="button outline" id="clearTestingInfo">Clear testing information…</button>
@@ -381,7 +403,7 @@ window.cpStore=(()=>{
   pageById.settings.append(cards.phase3[1]);
   const personalCard=document.createElement('div');personalCard.className='card';
   personalCard.innerHTML=`<h2>Personal settings</h2><p class="lead">Try changing the procedure date or clinician-directed abstinence period. The Home stage updates immediately; this demo does not save settings.</p>
-    <label for="demoProcedure">Procedure date</label><input class="input" type="date" id="demoProcedure" value="2026-11-12">
+    <label for="demoProcedure">Procedure date</label><input class="input" type="date" id="demoProcedure">
     <label for="demoAbstinence">Days to abstain from ejaculation after the procedure</label><input class="input" type="number" min="0" max="60" step="1" value="7" id="demoAbstinence">
     <p class="mini">Enter the number of full days your clinician recommended. This is separate from any pre-sample collection instructions.</p>
     <div class="controls"><button class="button secondary" type="button" id="demoEarly">Preview abstinence stage</button><button class="button outline" type="button" id="demoLater">Preview later stage</button></div>
@@ -399,6 +421,7 @@ window.cpStore=(()=>{
   const dataCard=document.createElement('div');dataCard.className='card';
   dataCard.innerHTML=`<h2>Data backup & restore</h2><p class="lead">Download an on-device backup and restore it later. This contains your actual ClearPath records.</p>
     <div class="controls"><button type="button" class="button secondary" id="exportDemo">Export demo JSON</button><button type="button" class="button outline" id="importDemoButton">Restore demo JSON</button></div>
+    <button type="button" class="button outline" id="eraseAll" style="width:100%;margin-bottom:12px">Erase everything…</button>
     <input class="hidden" type="file" accept="application/json,.json" id="importDemoFile">
     <div class="warning">Demo exports are unencrypted. Do not enter real health details here or treat this as a secure medical backup.</div>`;
   pageById.settings.append(dataCard);
@@ -466,7 +489,11 @@ window.cpStore=(()=>{
   ['demoProcedure','demoAbstinence','demoGoal'].forEach(id=>paceEl(id).addEventListener('input',updateHomeStage));
   paceEl('demoEarly').onclick=()=>{alert('The recovery stage is determined by your saved procedure date and abstinence days.');};
   paceEl('demoLater').onclick=()=>{openPage('home');};
-  function paceSample(){const [y,m,d]=paceEl('demoProcedure').value.split('-').map(Number);return new Date(y,m-1,d+Number(paceEl('paceSampleWeeks').value)*7,12);}
+  function paceSample(){
+    const choice=paceEl('paceSampleWeeks').value;
+    if(choice==='plan')return new Date(`${paceEl('journeyDate').value||window.cpStore.sampleDate()}T12:00:00`);
+    const [y,m,d]=(paceEl('demoProcedure').value||window.cpStore.state.procedure).split('-').map(Number);return new Date(y,m-1,d+Number(choice)*7,12);
+  }
   function dateDiff(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);}
   function formatDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
   function demoCountInRange(first,last){
@@ -506,6 +533,7 @@ window.cpStore=(()=>{
       ?(1+Math.ceil(Math.max(0,remaining-futureAdditions(frequency,1,'week'))*7/frequency))
       :frequency>0?Math.ceil(remaining*7/frequency):Infinity;
     const goalDate=remaining===0?'Already met':Number.isFinite(goalDays)?formatDate(new Date(paceToday.getFullYear(),paceToday.getMonth(),paceToday.getDate()+goalDays,12)):'No projection';
+    paceEl('paceApplyWeeks').hidden=paceEl('paceSampleWeeks').value==='plan';
     paceEl('pacePrivacySummary').textContent=window.cpStore.state.paceIncludePrivate?'Including private entries in observed activity and starting count.':'Excluding private entries from observed activity and starting count.';
     paceEl('paceGoalValue').textContent=goal;
     paceEl('paceLoggedValue').textContent=logged;
@@ -601,12 +629,13 @@ window.cpStore=(()=>{
   let confirmedClearance=window.cpStore.state.cleared;
   const demo=id=>document.getElementById(id);
   function updateJourney(){
+    confirmedClearance=window.cpStore.state.cleared;
     updateHomeStage();
     const step=demo('journeyStep').value;
     const names={planning:'Planning',scheduled:'Scheduled',submitted:'Submitted',awaiting:'Awaiting results',retest:'Retest needed',review:'Provider review'};
     demo('journeyStatus').textContent=confirmedClearance?'Clinician-confirmed clear':names[step];
     demo('clearanceNotice').textContent=confirmedClearance
-      ?`Clinician confirmation recorded for ${demo('clearanceDate').value||'the selected date'}. This is a record of your confirmation, not a clinical determination by the app.`
+      ?`Clinician confirmation recorded for ${window.cpStore.state.clearanceDate||'an unspecified date'}. This is a record of your confirmation, not a clinical determination by the app.`
       :'Not yet cleared. Continue contraception until your clinician confirms the result.';
     const current=new Date(),early=Date.UTC(current.getFullYear(),current.getMonth(),current.getDate())/86400000-dateDay(demo('demoProcedure').value)<Number(demo('demoAbstinence').value);
     nextStepCard.hidden=early||confirmedClearance;
@@ -817,15 +846,14 @@ window.cpStore=(()=>{
     for(const index of matches){const item=cardCopy[tone][index];const option=document.createElement('option');option.value=String(index);option.textContent=item[0];options.append(option);}
     if(matches.includes(previous))options.value=String(previous);
     demo('partnerCollectionNote').textContent=matches.length
-      ?`${matches.length} cards in this collection at level ${tone}. Random Card respects your selected theme.`
-      :'No cards in this theme at this level. Choose a different raunchiness level or All themes.';
+      ?`${matches.length} cards in this collection at level ${tone}. Random Card stays at your chosen level or below.`
+      :'No cards in this theme at this level.';
     demo('partnerSurprise').disabled=matches.length<2;
     demo('partnerTemplate').disabled=matches.length===0;
-    if(!matches.length){
-      const another=[1,2,3,4,5].find(level=>partnerChoices(level).length);
-      if(another){demo('partnerTone').value=String(another);populatePartnerOptions();return;}
-      demo('partnerMiniCollection').value='all';demo('partnerCollection').value='all';populatePartnerOptions();return;
-    }
+    const other=matches.length?0:[1,2,3,4,5].find(level=>level>tone&&partnerChoices(level).length)||[1,2,3,4,5].find(level=>partnerChoices(level).length);
+    if(!matches.length&&!other){demo('partnerMiniCollection').value='all';demo('partnerCollection').value='all';populatePartnerOptions();return;}
+    const button=demo('partnerLevelSwitch');button.hidden=!other;button.textContent=other?`Show level ${other} cards`:'';
+    button.onclick=()=>{demo('partnerTone').value=String(other);demo('partnerTone').dispatchEvent(new Event('change'));};
     renderPartner();
   }
   const partnerPhotos={};
@@ -904,18 +932,15 @@ window.cpStore=(()=>{
   let partnerPng='';
   function renderPartner(){
     partnerPng=makePartnerImage();demo('partnerPreview').src=partnerPng;
+    setShareState();
     const v=partnerValues();demo('partnerMetricNote').textContent=demo('partnerNumbers').checked
       ?`Image includes shareable entries only: ${v.logged}/${v.goal} logged, ${v.left} left, ${v.days} days until test, ${v.weekly}/week needed. Private entries are excluded. Review before sharing.`
       :'Numbers are hidden for privacy. Turn on to include your saved counts and pacing.';
     demo('partnerPreview').alt=`ClearPath card: ${currentPartnerMessage().message}`;
   }
-  demo('partnerTone').addEventListener('change',populatePartnerOptions);
+  let chosenLevel=Number(demo('partnerTone').value);
+  demo('partnerTone').addEventListener('change',()=>{chosenLevel=Number(demo('partnerTone').value);populatePartnerOptions();});
   demo('partnerCollection').addEventListener('change',()=>{
-    const collection=demo('partnerCollection').value;
-    if(collection!=='all'&&!partnerChoices().length){
-      const available=[1,2,3,4,5].find(tone=>cardCopy[tone].some((_,index)=>partnerMatches(tone,index,collection)));
-      if(available)demo('partnerTone').value=String(available);
-    }
     populatePartnerOptions();
   });
   demo('partnerMiniCollection').addEventListener('change',()=>{
@@ -948,10 +973,11 @@ window.cpStore=(()=>{
     demo('partnerTemplate').value=String(next);renderPartner();
   };
   demo('partnerRandom').onclick=()=>{
-    const choices=Object.entries(cardCopy).flatMap(([tone,items])=>items.map((_,index)=>({tone,index})).filter(item=>partnerMatches(item.tone,item.index)));
+    const choices=Object.entries(cardCopy).flatMap(([tone,items])=>items.map((_,index)=>({tone,index})).filter(item=>Number(item.tone)<=chosenLevel&&partnerMatches(item.tone,item.index)));
     const currentTone=demo('partnerTone').value,currentIndex=Number(demo('partnerTemplate').value);
     const alternatives=choices.filter(item=>item.tone!==currentTone||item.index!==currentIndex);
     const chosen=alternatives[Math.floor(Math.random()*alternatives.length)];
+    if(!chosen)return;
     demo('partnerTone').value=chosen.tone;populatePartnerOptions();
     demo('partnerTemplate').value=String(chosen.index);renderPartner();
   };
@@ -969,17 +995,22 @@ window.cpStore=(()=>{
       navigator.share({files:[file]}).catch(error=>{if(error.name!=='AbortError')alert('Sharing was unavailable. Try Save image instead.');});
     }else{savePartnerImage();alert('Your device does not support sharing this file directly. The image was downloaded so you can attach it to a message.');}
   };
+  function partnerWaiting(){
+    const entered=demo('demoProcedure').value,today=window.cpStore.today();
+    return window.cpStore.dateDiff(entered&&entered<=today?entered:window.cpStore.state.procedure,today)<Number(demo('demoAbstinence').value);
+  }
+  function setShareState(){
+    const empty=!demo('partnerTemplate').options.length&&!(demo('partnerCustomEnabled').checked&&demo('partnerCustomText').value.trim());
+    demo('partnerPreview').style.display=empty?'none':'block';
+    demo('sharePartner').disabled=demo('downloadPartner').disabled=empty||partnerWaiting();
+  }
   function updatePartnerStudioAccess(){
     const enabled=demo('partnerStudioEnabled').checked;
     nav.querySelector('[data-page="partner"]').hidden=!enabled;
     nav.classList.toggle('has-partner',enabled);
     partnerCard.hidden=!enabled;
-    const entered=demo('demoProcedure').value,today=window.cpStore.today();
-    const elapsed=window.cpStore.dateDiff(entered&&entered<=today?entered:window.cpStore.state.procedure,today);
-    const waiting=elapsed<Number(demo('demoAbstinence').value);
-    demo('partnerRecoveryWarning').classList.toggle('hidden',!waiting);
-    demo('sharePartner').disabled=waiting;
-    demo('downloadPartner').disabled=waiting;
+    demo('partnerRecoveryWarning').classList.toggle('hidden',!partnerWaiting());
+    setShareState();
     if(!enabled&&!pageById.partner.hidden)openPage('home');
     if(enabled)renderPartner();
   }
@@ -987,20 +1018,6 @@ window.cpStore=(()=>{
   ['demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('input',updatePartnerStudioAccess));
   demo('nextStepButton').onclick=()=>openPage('tests');
   ['journeyStep','journeyDate','labOrder','labKit','demoProcedure','demoAbstinence'].forEach(id=>demo(id).addEventListener('change',updateJourney));
-  demo('clinicianConfirmed').onchange=()=>{
-    const checked=demo('clinicianConfirmed').checked;
-    demo('clearanceDate').disabled=!checked;demo('recordClearance').disabled=!checked;
-    if(!checked)confirmedClearance=false;
-    updateJourney();
-  };
-  document.addEventListener('cp:clearance-recorded',()=>{confirmedClearance=true;updateJourney();});
-  demo('saveResult').addEventListener('click',()=>{
-    demo('journeyStep').value=demo('resultType').value==='Repeat requested'?'retest':demo('resultType').value==='Awaiting result'?'awaiting':'review';
-    updateJourney();
-  });
-  demo('saveRetest').addEventListener('click',()=>{
-    if(demo('retestDate').value){demo('journeyDate').value=demo('retestDate').value;demo('journeyStep').value='retest';updateJourney();}
-  });
   function downloadDemo(name,content,type){
     const blob=new Blob([content],{type}),link=document.createElement('a'),url=URL.createObjectURL(blob);
     link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
