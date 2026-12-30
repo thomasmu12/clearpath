@@ -67,3 +67,8 @@ body.discreet .sensitive:not(.reveal){filter:blur(10px);user-select:none}
 .info{flex:none;width:44px;height:44px;margin:-8px -10px;padding:0;border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 .info span{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font:italic 700 13px/16px Georgia,serif;text-align:center}
 h2 .info{margin:-12px 0 -12px 2px}
+.label-row>.check{flex:1}
+.segmented{flex:1;display:flex;gap:3px;padding:3px;margin:0 0 10px;background:var(--soft);border-radius:12px}
+.segmented button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:.85rem;cursor:pointer}
+.segmented [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.label-row>.segmented+.info{margin-top:-18px}

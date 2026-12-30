@@ -1,10 +1,10 @@
 // History: month calendar with day sheet, charts, pacing, recently deleted.
-import { h, button, info, field, input, select, check, card, sheet, niceDay, niceTime, ask } from './dom.js';
+import { h, button, info, field, input, select, card, sheet, niceDay, niceTime, ask } from './dom.js';
 import { store, save, today } from './store.js';
 import { dayKey, addDays, diffDays, listFor, countOn, countBetween, weeklyBuckets, project, sampleDate, TRASH_DAYS } from './logic.js';
 import { app } from './context.js';
 import { entryForm, deleteEntry, restoreEntry } from './entries.js';
-import { progressCard } from './today.js';
+import { progressCard, countSwitch } from './today.js';
 
 let month = null;
 const pace = { rate: 2, mode: 'forward', lookback: 14, weeks: 'plan', goal: null };
@@ -100,7 +100,7 @@ function paceCard() {
   pace.goal ??= s.goal || 20;
   const target = () => pace.weeks === 'plan' ? sampleDate(s) : addDays(s.procedure, Number(pace.weeks) * 7);
   const draw = () => {
-    const list = listFor(s, app.edition === 'clinic' || s.paceIncludePrivate), days = Math.max(0, diffDays(today(), target()));
+    const list = listFor(s, app.edition === 'clinic' || s.countDisplayMode !== 'shareable'), days = Math.max(0, diffDays(today(), target()));
     const weekday = (new Date().getDay() + 6) % 7, loggedThisWeek = countBetween(list, addDays(today(), -weekday), today());
     const observed = countBetween(list, addDays(today(), -pace.lookback + 1), today()) * 7 / pace.lookback;
     const rate = pace.mode === 'history' ? observed : pace.rate;
@@ -109,7 +109,7 @@ function paceCard() {
     const goalDate = need === 0 ? 'Already met' : result.goalDay === null ? 'No projection' : niceDay(addDays(today(), result.goalDay));
     const stat = (label, value, id, help) => h('div', { class: 'tile' }, h('div', { class: 'label-row' }, h('small', {}, label), info(label, help)), h('b', { id }, value));
     box.replaceChildren(
-      h('p', { class: 'mini', id: 'paceSummary' }, app.edition === 'clinic' ? `Starting from ${list.length} logged.` : `Starting from ${list.length} ${s.paceIncludePrivate ? '(including private entries)' : '(shareable entries only)'}.`),
+      h('p', { class: 'mini', id: 'paceSummary' }, app.edition === 'clinic' ? `Starting from ${list.length} logged.` : `Starting from ${list.length} ${s.countDisplayMode !== 'shareable' ? '(including private entries)' : '(shareable entries only)'}.`),
       h('div', { class: 'grid' },
         stat('Sample target', niceDay(target()), 'paceTarget', 'The date this estimate runs to: your saved sample date, or the timing you are previewing above.'), stat('Days left', String(days), 'paceDays', 'Days from today to that sample target.'),
         stat('Needed per week', days ? (need * 7 / days).toFixed(1) : '—', 'paceNeeded', 'The weekly average that would reach your target count by the sample date: what is still left, divided by the weeks remaining. A dash means no days are left. This is arithmetic, not a recommendation.'), stat('Projected total', String(result.total), 'paceTotal', 'Where your count would be on the sample date: what is already logged plus what the weekly rate below would add.'),
@@ -132,7 +132,7 @@ function paceCard() {
     field('Recent activity window', select([[7, '7 days'], [14, '14 days'], [28, '28 days']], pace.lookback, { onchange: e => { pace.lookback = Number(e.target.value); draw(); } }), 'How far back to look when working out your actual rate. It only matters when Method is “Use recent activity”.'),
     h('div', { class: 'field' }, h('div', { class: 'label-row' }, h('label', { for: 'paceRateInput' }, 'What if I average per week: ', rateValue), info('What if I average', 'Slide to try a weekly average and see how the estimate changes. It is not used when Method is “Use recent activity”.')),
       h('input', { type: 'range', id: 'paceRateInput', min: '0', max: '7', step: '0.5', value: String(pace.rate), oninput: e => { pace.rate = Number(e.target.value); rateValue.textContent = e.target.value; draw(); } })),
-    app.edition === 'personal' ? h('div', { class: 'label-row' }, check('Include private entries', s.paceIncludePrivate, v => { s.paceIncludePrivate = v; save(); draw(); }), info('Include private entries', 'Off: the calculator starts from shareable entries only. On: private entries count too. Either way they never appear on partner cards.')) : null,
+    countSwitch(),
     box);
 }
 

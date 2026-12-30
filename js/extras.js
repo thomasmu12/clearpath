@@ -1,5 +1,5 @@
 // Personal-edition extras on Today and Settings. Not loaded in the clinic edition.
-import { h, button, check, card } from './dom.js';
+import { h, button, info, check, card } from './dom.js';
 import { store, save, today } from './store.js';
 import { diffDays } from './logic.js';
 import { app } from './context.js';
@@ -35,7 +35,7 @@ export function todayExtras() {
 
 export function settingsCard() {
   const s = store.state;
-  return card('Extras',
+  return card(['Extras', info('Extras', 'Partner cards: adds a Cards tab with images you can choose to send. Nothing is sent automatically. Journey badges: small markers for getting organised, such as confirming your lab order. They are not tied to how often you ejaculate.')],
     check('Partner cards', s.partnerStudioEnabled, v => { s.partnerStudioEnabled = v; save(); app.render(); }, 'Adds a Cards tab. Off by default.'),
     check('Journey badges', s.gameEnabled, v => { s.gameEnabled = v; save(); app.render(); }, 'For getting organised. No streaks or targets.'));
 }
