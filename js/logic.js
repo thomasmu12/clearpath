@@ -21,6 +21,7 @@ export function defaults(today) {
     tests: [], symptoms: [], questions: '', notes: '', photo: '',
     partnerStudioEnabled: false, gameEnabled: false, discreet: false, neutral: false,
     theme: 'auto', textSize: 'normal', lock: null, lastBackup: '', introSeen: false,
+    myCards: [], cardEdits: {},
     cardPrefs: { maxLevel: 2, blockedThemes: [], favorites: [], sent: [], hidden: [] },
     couple: {}, redeemed: {}
   };
@@ -71,6 +72,15 @@ export function fillText(template, values) {
     .replace(/\{(goal|logged|left|days|weekly)\}/g, (_, key) => values ? String(values[key]) : '');
 }
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+// People type {count}; stored wording uses {Left} at the start of a sentence and {left} elsewhere.
+export const fromTyped = t => t.replace(/(^|[.!?]\s+)\{count\}/g, '$1{Left}').replace(/\{count\}/g, '{left}');
+export const toTyped = t => (t || '').replace(/\{[Ll]eft\}/g, '{count}');
+// Built-in cards with the person's edits applied, followed by their own cards.
+export const allCards = (builtIn, edits = {}, mine = []) => [
+  ...builtIn.map(c => edits[c.id] ? { ...c, ...edits[c.id], thread: undefined, edited: true } : c),
+  ...mine.map(c => ({ format: 'classic', themes: ['mine'], ...c, own: true }))
+];
+
 // The counted wording is used only when numbers are wanted and something is left to count.
 export function cardText(card, values) {
   if (!card.counted || !(values?.left > 0)) return card.text;
@@ -124,7 +134,7 @@ export function normalise(input, today) {
   const rules = {
     procedure: isDay, weeks: v => whole(v, 1, 52), goal: v => whole(v, 0, 500), abstinence: v => whole(v, 0, 60),
     photo: v => typeof v === 'string', checks: Array.isArray, weekOne: Array.isArray,
-    lab: v => !!v && typeof v === 'object', cardPrefs: v => !!v && typeof v === 'object'
+    lab: v => !!v && typeof v === 'object', myCards: v => Array.isArray(v) && v.every(c => c && typeof c.id === 'string' && typeof c.text === 'string'), cardEdits: v => !!v && typeof v === 'object', cardPrefs: v => !!v && typeof v === 'object'
   };
   for (const [key, ok] of Object.entries(rules)) {
     if (key in data ? !ok(data[key]) : ['procedure', 'weeks', 'goal'].includes(key)) { delete data[key]; repaired.push(key); }
@@ -157,6 +167,8 @@ export function merge(current, incoming) {
   return {
     ...current,
     entries: times(current.entries, incoming.entries), privateEntries: times(current.privateEntries, incoming.privateEntries),
+    myCards: [...(current.myCards || []), ...(incoming.myCards || []).filter(c => !(current.myCards || []).some(x => x.id === c.id))],
+    cardEdits: { ...incoming.cardEdits, ...current.cardEdits },
     tests: records(current.tests, incoming.tests), symptoms: records(current.symptoms, incoming.symptoms)
   };
 }

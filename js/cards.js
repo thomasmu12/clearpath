@@ -1,7 +1,7 @@
 // Partner card studio and couple extras. Loaded only in the personal edition.
 import { h, button, field, input, select, textarea, check, card, sheet, ask, toast, shareFiles, download, niceDay, shrinkImage } from './dom.js';
 import { store, save, today } from './store.js';
-import { sampleDate, diffDays, fillText, cardText, addDays } from './logic.js';
+import { sampleDate, diffDays, fillText, cardText, allCards, fromTyped, toTyped, uid, addDays } from './logic.js';
 import { cards, themes, replies, coupons, bingo } from './cards-data.js';
 import { drawCard, toFile, LAYOUTS } from './render.js';
 import { app } from './context.js';
@@ -12,6 +12,7 @@ let customImage = null;
 const images = {};
 
 const prefs = () => store.state.cardPrefs;
+const deck = () => allCards(cards, store.state.cardEdits, store.state.myCards);
 
 // The limits that actually apply: personal settings, tightened by the couple's deck.
 export function limits() {
@@ -32,7 +33,7 @@ const inRecovery = () => diffDays(store.state.procedure, today()) < store.state.
 const shareable = c => !inRecovery() || !!c?.safe;
 
 function choices() {
-  return cards.filter(c => available(c)
+  return deck().filter(c => available(c)
     && (studio.theme === 'all' || c.themes.includes(studio.theme))
     && (!studio.favorites || prefs().favorites.includes(c.id))
     && (studio.level === null || c.level === studio.level));
@@ -40,7 +41,7 @@ function choices() {
 const current = list => list.find(c => c.id === studio.id) || list.find(c => !prefs().sent.includes(c.id)) || list[0];
 
 export function cardOfTheDay() {
-  const list = cards.filter(c => available(c) && shareable(c));
+  const list = deck().filter(c => available(c) && shareable(c));
   if (!list.length) return null;
   let n = 0; for (const ch of today()) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
   return list[n % list.length];
@@ -148,7 +149,7 @@ function studioCard() {
       chip('Never show again', false, () => { remember('hidden', c.id, true); studio.id = null; app.render(); toast('Hidden.', [['Undo', () => { remember('hidden', c.id, false); app.render(); }]]); })) : null,
     h('p', { class: 'label' }, 'Spice'),
     h('div', { class: 'chips' }, chip('Any', studio.level === null, () => { studio.level = null; app.render(); }),
-      [1, 2, 3, 4, 5].filter(n => n <= max && cards.some(x => x.level === n)).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
+      [1, 2, 3, 4, 5].filter(n => n <= max && deck().some(x => x.level === n)).map(n => chip(['Sweet', 'Flirty', 'Suggestive', 'Dirty', 'Filthy'][n - 1], studio.level === n, () => { studio.level = n; app.render(); }))),
     field('Theme', select([['all', 'All themes'], ...Object.entries(themes).filter(([k]) => !blocked.has(k))], studio.theme, { id: 'theme', onchange: e => { studio.theme = e.target.value; app.render(); } })),
     h('div', { class: 'chips' }, chip('★ Favorites only', studio.favorites, () => { studio.favorites = !studio.favorites; app.render(); })),
     h('details', {}, h('summary', {}, 'Customize'),
@@ -272,8 +273,60 @@ function partnerLink() {
   });
 }
 
+const LEVELS = { 1: 'Sweet', 2: 'Flirty', 3: 'Suggestive', 4: 'Dirty', 5: 'Filthy' };
+
+function cardForm(existing) {
+  const s = store.state, builtIn = existing && !existing.own;
+  return sheet(existing ? 'Edit card' : 'New card', close => {
+    const title = input('text', existing?.title || '', { maxlength: '40', id: 'cardTitle' });
+    const text = textarea(existing?.text, { maxlength: '260', id: 'cardText' });
+    const counted = textarea(toTyped(existing?.counted), { maxlength: '260', id: 'cardCounted' });
+    const level = select(Object.entries(LEVELS), existing?.level || 5, { id: 'cardLevel' });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const submit = event => {
+      event.preventDefault();
+      if (!text.value.trim()) { error.textContent = 'Write the card first.'; return; }
+      const data = { title: title.value.trim() || 'A note for you', text: text.value.trim(), counted: fromTyped(counted.value.trim()), level: Number(level.value) };
+      if (builtIn) s.cardEdits[existing.id] = data;
+      else s.myCards = [...s.myCards.filter(c => c.id !== existing?.id), { id: existing?.id || `mine-${uid()}`, ...data }];
+      if (save()) close(true);
+    };
+    return h('form', { onsubmit: submit },
+      field('Title (shown at the top of the card)', title),
+      field('Card wording', text),
+      field('Wording with your count (optional)', counted, 'Used when “Include my numbers” is on. Type {count} where the number should go, for example: {count} to go. A part like {left:it|them} says “it” when one is left and “them” otherwise.'),
+      field('Spice level', level), error,
+      h('div', { class: 'row' }, button('Cancel', () => close(false), 'quiet'), h('button', { type: 'submit', class: 'btn', id: 'saveCard' }, 'Save card')),
+      builtIn && existing.edited ? button('Reset to original', () => { delete s.cardEdits[existing.id]; save(); close(true); }, 'quiet') : null,
+      existing?.own ? button('Delete card', async () => { if (await ask('Delete card?', existing.text, 'Delete', true)) { s.myCards = s.myCards.filter(c => c.id !== existing.id); save(); close(true); } }, 'danger') : null);
+  });
+}
+
+function librarySheet() {
+  return sheet('All cards', close => {
+    const list = h('div');
+    const draw = () => {
+      const all = deck(), hidden = new Set(prefs().hidden), { max } = limits();
+      list.replaceChildren(...Object.entries(LEVELS).flatMap(([n, name]) => {
+        const group = all.filter(c => c.level === Number(n));
+        if (!group.length) return [];
+        return [h('h3', {}, `${name} (${group.length})${Number(n) > max ? ' · above your spice limit' : ''}`),
+          h('ul', { class: 'list library sensitive' }, group.map(c => h('li', { 'data-card': c.id },
+            h('span', {}, c.text, h('small', {}, [c.own ? 'Yours' : c.edited ? 'Edited' : '', hidden.has(c.id) ? 'Hidden' : ''].filter(Boolean).join(' · '))),
+            h('span', { class: 'actions' },
+              button('Edit', async () => { if (await cardForm(c)) { draw(); app.render(); } }, 'quiet small', { 'aria-label': `Edit ${c.title}` }),
+              button('Show', () => { if (!available(c)) return toast('This card is hidden or outside your comfort limits.'); selectCard(c.id); close(); app.render(); window.scrollTo(0, 0); }, 'quiet small', { 'aria-label': `Show ${c.title}` }),
+              button(hidden.has(c.id) ? 'Unhide' : 'Hide', () => { remember('hidden', c.id, !hidden.has(c.id)); draw(); app.render(); }, 'quiet small', { 'aria-label': `${hidden.has(c.id) ? 'Unhide' : 'Hide'} ${c.title}` })))))];
+      }));
+    };
+    draw();
+    return [button('Make a new card', async () => { if (await cardForm()) { draw(); app.render(); } }, '', { id: 'newCard' }), list, button('Close', () => close(), 'quiet')];
+  });
+}
+
 export function cardsView() {
-  return [studioCard(), comfortCard(), repliesCard(), couponCard(),
+  return [studioCard(),
+    card('Your cards', button('See and edit all cards', librarySheet, 'quiet', { id: 'library' }), button('Make your own card', async () => { if (await cardForm()) app.render(); }, 'quiet')), comfortCard(), repliesCard(), couponCard(),
     card('More', button('Weekend bingo', bingoSheet, 'quiet'), button('Recap card', recapSheet, 'quiet'),
       store.state.cleared ? button('Graduation certificate', certificate, 'quiet') : null,
       button('Partner countdown link', partnerLink, 'quiet'))];
