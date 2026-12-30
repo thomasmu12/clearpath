@@ -186,7 +186,8 @@
     for(let i=0;i<amount;i++){const d=new Date(`${day}T12:00:00`);d.setMinutes(d.getMinutes()+i);s.entries.push(d.toISOString());}
     save();render();
   };
-  saveField('demoProcedure','procedure',v=>v>today()?s.procedure:v);
+  saveField('demoProcedure','procedure',v=>v&&v<=today()?v:s.procedure);
+  $('demoProcedure').addEventListener('blur',()=>{if($('demoProcedure').value!==s.procedure){$('demoProcedure').value=s.procedure;$('demoProcedure').dispatchEvent(new Event('input'));}});
   saveField('demoAbstinence','abstinence',v=>Math.max(0,Math.min(60,Number(v)||0)));
   saveField('demoGoal','goal',v=>Math.max(1,Math.min(500,Math.trunc(Number(v)||20))));
   $('sampleOverrideLive').addEventListener('change',()=>{s.sampleOverride=$('sampleOverrideLive').value;s.nextSampleDate='';$('journeyDate').value=api.sampleDate();save();render();});
@@ -215,7 +216,14 @@
   };
   $('addSymptom').onclick=()=>{const level=Number($('pain').value),details=`${$('location').value} · ${$('activity').value}${$('symptomNote').value?' · '+$('symptomNote').value.slice(0,2000):''}`;s.symptoms.push({title:`${asDate(today())} · Pain ${level}/10`,detail:details});save();$('symptomNote').value='';renderSymptoms();};
   $('clinicianConfirmed').addEventListener('change',()=>{if(!$('clinicianConfirmed').checked){if(s.cleared&&!confirm('Remove the saved clinician-clearance confirmation?')){$('clinicianConfirmed').checked=true;return;}s.cleared=false;s.clearanceDate='';save();}});
-  $('recordClearance').addEventListener('click',()=>{if($('clinicianConfirmed').checked&&$('clearanceDate').value){s.cleared=true;s.clearanceDate=$('clearanceDate').value;save();renderEntries();}});
+  $('recordClearance').onclick=()=>{
+    if(!$('clinicianConfirmed').checked||!$('clearanceDate').value)return;
+    if(!confirm('Record that your clinician explicitly confirmed clearance based on semen testing?'))return;
+    const previous={cleared:s.cleared,clearanceDate:s.clearanceDate};
+    s.cleared=true;s.clearanceDate=$('clearanceDate').value;
+    if(!save()){Object.assign(s,previous);return;}
+    renderEntries();document.dispatchEvent(new Event('cp:clearance-recorded'));
+  };
   $('gameEnabled').addEventListener('change',()=>{s.gameEnabled=$('gameEnabled').checked;save();});
   $('partnerStudioEnabled').addEventListener('change',()=>{s.partnerStudioEnabled=$('partnerStudioEnabled').checked;save();});
   $('discreet').addEventListener('change',()=>{s.discreet=$('discreet').checked;save();});

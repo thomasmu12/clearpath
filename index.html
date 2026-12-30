@@ -76,8 +76,33 @@ window.cpStore=(()=>{
   const isoDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
   const defaults=()=>({procedure:'2026-11-12',weeks:12,goal:20,entries:[],privateEntries:[],countDisplayMode:'all',paceIncludePrivate:false,sampleOverride:'',testDate:'',nextSampleDate:'',notes:'',cleared:false,photo:'',abstinence:7,partnerStudioEnabled:false,gameEnabled:false,discreet:false,journeyStep:'planning',lab:{},checks:[false,false,false,false],tests:[],symptoms:[],partner:{},clearanceDate:''});
   function valid(s){return s&&typeof s==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(s.procedure)&&Number.isInteger(Number(s.weeks))&&Number(s.weeks)>=1&&Number(s.weeks)<=52&&Number.isInteger(Number(s.goal))&&Number(s.goal)>=1&&Number(s.goal)<=500&&Array.isArray(s.entries)&&s.entries.length<10000&&s.entries.every(e=>typeof e==='string'&&!Number.isNaN(Date.parse(e)))&&typeof s.photo==='string'&&s.photo.length<2500000;}
-  let state=defaults();
-  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null'),legacy=JSON.parse(localStorage.getItem(OLD)||'null');if(valid(saved))state={...state,...saved};else if(valid(legacy))state={...state,...legacy};}catch{}
+  const isStamp=v=>typeof v==='string'&&!Number.isNaN(Date.parse(v));
+  const isStampList=v=>Array.isArray(v)&&v.every(isStamp);
+  const whole=(v,max)=>Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=max;
+  // Records must be intact. A bad setting can be repaired without touching them.
+  const readable=s=>!!s&&typeof s==='object'&&isStampList(s.entries)&&(s.privateEntries===undefined||isStampList(s.privateEntries));
+  const rules={
+    procedure:v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(`${v}T12:00:00`)),
+    weeks:v=>whole(v,52),goal:v=>whole(v,500),photo:v=>typeof v==='string',
+    tests:Array.isArray,symptoms:Array.isArray,checks:Array.isArray,
+    lab:v=>!!v&&typeof v==='object',partner:v=>!!v&&typeof v==='object'
+  };
+  const required=['procedure','weeks','goal'];
+  let state=defaults(),blocked=null,repaired=[];
+  const keepCopy=raw=>{try{localStorage.setItem(`${KEY}-recovery-${Date.now()}`,raw);return true;}catch{return false;}};
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)??localStorage.getItem(OLD);}catch{}
+  if(raw!==null){
+    let saved=null;try{saved=JSON.parse(raw);}catch{}
+    if(!readable(saved))blocked={raw};
+    else{
+      for(const [key,ok] of Object.entries(rules)){
+        if(key in saved?!ok(saved[key]):required.includes(key)){delete saved[key];repaired.push(key);}
+      }
+      if(repaired.length&&!keepCopy(raw))blocked={raw};
+      else state={...state,...saved};
+    }
+  }
   state.entries=[...new Set(state.entries)].sort();
   if(!Array.isArray(state.privateEntries))state.privateEntries=[];
   state.privateEntries=state.privateEntries.filter(x=>typeof x==='string'&&!Number.isNaN(Date.parse(x)));
@@ -87,13 +112,35 @@ window.cpStore=(()=>{
   if(!state.lab||typeof state.lab!=='object')state.lab={};
   if(!state.partner||typeof state.partner!=='object')state.partner={};
   let saveError=false;
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));saveError=false;return true;}catch{if(!saveError)alert('ClearPath could not save. Device storage may be full. Export a backup from Settings and reduce large photos.');saveError=true;return false;}}
+  function save(){if(blocked)return false;try{localStorage.setItem(KEY,JSON.stringify(state));saveError=false;return true;}catch{if(!saveError)alert('ClearPath could not save. Device storage may be full. Export a backup from Settings and reduce large photos.');saveError=true;return false;}}
   function sampleDate(){if(state.sampleOverride)return state.sampleOverride;const [y,m,d]=state.procedure.split('-').map(Number);const result=new Date(y,m-1,d+Number(state.weeks)*7,12);return `${result.getFullYear()}-${String(result.getMonth()+1).padStart(2,'0')}-${String(result.getDate()).padStart(2,'0')}`;}
   function dateDiff(a,b){const day=x=>{const [y,m,d]=x.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000;};return Math.round(day(b)-day(a));}
   function toLocal(iso){const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
   function count(date){const entries=state.countDisplayMode==='shareable'?state.entries:[...state.entries,...state.privateEntries];return entries.filter(entry=>toLocal(entry)===date).length;}
   function exportBackup(){const body=JSON.stringify({app:'ClearPath',version:2,exportedAt:new Date().toISOString(),data:state},null,2);const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`clearpath-backup-${isoDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;Object.assign(state,defaults(),parsed.data);if(!Array.isArray(state.privateEntries))state.privateEntries=[];save();return true;}
+  async function importBackup(file){if(file.size>4000000)throw Error('Backup is too large');const parsed=JSON.parse(await file.text());if(parsed.app!=='ClearPath'||![1,2].includes(parsed.version)||!valid(parsed.data))throw Error('Invalid ClearPath backup');if(!confirm('Replace the current ClearPath records and settings with this backup? Export your current data first.'))return false;if(blocked){keepCopy(blocked.raw);blocked=null;}Object.assign(state,defaults(),parsed.data);if(!Array.isArray(state.privateEntries))state.privateEntries=[];save();return true;}
+  function download(name,body){const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  function showRecovery(){
+    const box=document.createElement('dialog');box.id='recoveryDialog';box.className='card';box.style.cssText='border:0;margin:auto;max-width:430px;width:calc(100% - 24px);z-index:100000';
+    const title=document.createElement('h2');title.textContent='Your saved data could not be read';
+    const text=document.createElement('p');text.textContent='ClearPath has not changed or deleted it, and will not save anything until you choose. Download a copy first.';
+    const file=document.createElement('input');file.type='file';file.accept='application/json,.json';file.hidden=true;
+    file.onchange=async()=>{const chosen=file.files?.[0];if(!chosen)return;try{if(await importBackup(chosen))location.reload();}catch(error){alert(`Backup import failed: ${error.message}`);}finally{file.value='';}};
+    const button=(label,action,style='')=>{const b=document.createElement('button');b.type='button';b.className=`button ${style}`;b.style.cssText='display:block;width:100%;margin-top:9px';b.textContent=label;b.onclick=action;return b;};
+    box.append(title,text,
+      button('Download saved data',()=>download(`clearpath-unreadable-${isoDate()}.json`,blocked.raw)),
+      button('Restore a backup',()=>file.click(),'secondary'),
+      button('Start over',()=>{
+        if(!confirm('Start with an empty ClearPath? Download your saved data first if you have not.'))return;
+        if(!keepCopy(blocked.raw)&&!confirm('No space to keep a copy on this device. Unless you downloaded it, the old data will be lost. Continue?'))return;
+        blocked=null;state.entries=[];save();location.reload();
+      },'outline'),file);
+    box.addEventListener('cancel',event=>event.preventDefault());
+    document.body.append(box);
+    if(box.showModal)box.showModal();else{box.setAttribute('open','');box.style.position='fixed';box.style.top='12px';}
+  }
+  if(blocked)showRecovery();
+  else if(repaired.length)setTimeout(()=>alert(`Some saved settings were missing or invalid and were reset: ${repaired.join(', ')}. Your log entries were kept. Please check Settings, especially the procedure date.`),0);
   save();return {state,save,valid,today:isoDate,sampleDate,dateDiff,toLocal,count,exportBackup,importBackup};
 })();
 </script>
@@ -927,7 +974,8 @@ window.cpStore=(()=>{
     nav.querySelector('[data-page="partner"]').hidden=!enabled;
     nav.classList.toggle('has-partner',enabled);
     partnerCard.hidden=!enabled;
-    const elapsed=Date.UTC(2026,10,29)/86400000-dateDay(demo('demoProcedure').value);
+    const entered=demo('demoProcedure').value,today=window.cpStore.today();
+    const elapsed=window.cpStore.dateDiff(entered&&entered<=today?entered:window.cpStore.state.procedure,today);
     const waiting=elapsed<Number(demo('demoAbstinence').value);
     demo('partnerRecoveryWarning').classList.toggle('hidden',!waiting);
     demo('sharePartner').disabled=waiting;
@@ -945,11 +993,7 @@ window.cpStore=(()=>{
     if(!checked)confirmedClearance=false;
     updateJourney();
   };
-  demo('recordClearance').onclick=()=>{
-    if(!demo('clinicianConfirmed').checked||!demo('clearanceDate').value)return;
-    if(!confirm('Record that your clinician explicitly confirmed clearance based on semen testing?'))return;
-    confirmedClearance=true;updateJourney();
-  };
+  document.addEventListener('cp:clearance-recorded',()=>{confirmedClearance=true;updateJourney();});
   demo('saveResult').addEventListener('click',()=>{
     demo('journeyStep').value=demo('resultType').value==='Repeat requested'?'retest':demo('resultType').value==='Awaiting result'?'awaiting':'review';
     updateJourney();
