@@ -1,5 +1,5 @@
 // Today: status, one big log button, one next action, progress.
-import { h, button, check, card, niceDay } from './dom.js';
+import { h, button, info, check, card, niceDay } from './dom.js';
 import { store, save, today } from './store.js';
 import { phase, listFor } from './logic.js';
 import { app } from './context.js';
@@ -36,13 +36,26 @@ function ring(done, goal) {
   return svg;
 }
 
+// One switch for every on-screen count. Partner cards always use shareable entries only.
+export function countSwitch() {
+  if (app.edition === 'clinic') return null;
+  const s = store.state;
+  const option = (value, label) => h('button', {
+    type: 'button', 'aria-pressed': String(s.countDisplayMode === value), 'data-count': value,
+    onclick: () => { s.countDisplayMode = value; save(); app.render(); }
+  }, label);
+  return h('div', { class: 'label-row' },
+    h('div', { class: 'segmented', role: 'group', 'aria-label': 'Which entries are counted' }, option('all', 'All entries'), option('shareable', 'Shareable only')),
+    info('Which entries are counted', 'All entries: private ones are included in the counts, calendar, charts and calculator on your screen. Shareable only: they are left out, which helps if someone else may look. Partner cards never include private entries, whichever you choose.'));
+}
+
 export function progressCard() {
   const s = store.state, done = listFor(s, s.countDisplayMode !== 'shareable').length;
   const label = s.countDisplayMode === 'shareable' ? ' (shareable entries)' : '';
-  return card(null, h('div', { class: 'progress sensitive' },
+  return card(null, countSwitch(), h('div', { class: 'progress sensitive' },
     s.goal ? ring(done, s.goal) : null,
     h('div', {},
-      h('p', { class: 'big', id: 'progressText' }, s.goal ? `${done} of ${s.goal}` : `${done} logged`),
+      h('div', { class: 'label-row' }, h('p', { class: 'big', id: 'progressText' }, s.goal ? `${done} of ${s.goal}` : `${done} logged`), info('Your count', 'Entries logged since your procedure, compared with the target count you set in Settings. It is only a personal record. It does not show whether you are cleared.')),
       h('p', { class: 'mini' }, s.goal ? `Toward your personal target${label}. Not a measure of clearance.` : `Logged so far${label}. No target set.`))));
 }
 

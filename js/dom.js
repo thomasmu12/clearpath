@@ -17,9 +17,16 @@ export function h(tag, props = {}, ...children) {
 
 export const button = (label, onclick, style = '', extra = {}) => h('button', { type: 'button', class: `btn ${style}`, onclick, ...extra }, label);
 
-export function field(label, input) {
+// A small "i" button that explains the thing next to it.
+export const info = (title, text) => h('button', {
+  type: 'button', class: 'info', 'aria-label': `About ${title}`,
+  onclick: e => { e.preventDefault(); e.stopPropagation(); tell(title, text); }
+}, h('span', { 'aria-hidden': 'true' }, 'i'));
+
+export function field(label, input, help) {
   input.id ||= `f-${Math.random().toString(36).slice(2, 8)}`;
-  return h('div', { class: 'field' }, h('label', { for: input.id }, label), input);
+  const name = h('label', { for: input.id }, label);
+  return h('div', { class: 'field' }, help ? h('div', { class: 'label-row' }, name, info(label, help)) : name, input);
 }
 export const input = (type, value, extra = {}) => h('input', { type, value: value ?? '', class: 'input', ...extra });
 export const select = (options, value, extra = {}) => {

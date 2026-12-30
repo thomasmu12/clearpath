@@ -1,10 +1,10 @@
 // History: month calendar with day sheet, charts, pacing, recently deleted.
-import { h, button, field, input, select, check, card, sheet, niceDay, niceTime, ask } from './dom.js';
+import { h, button, info, field, input, select, card, sheet, niceDay, niceTime, ask } from './dom.js';
 import { store, save, today } from './store.js';
 import { dayKey, addDays, diffDays, listFor, countOn, countBetween, weeklyBuckets, project, sampleDate, TRASH_DAYS } from './logic.js';
 import { app } from './context.js';
 import { entryForm, deleteEntry, restoreEntry } from './entries.js';
-import { progressCard } from './today.js';
+import { progressCard, countSwitch } from './today.js';
 
 let month = null;
 const pace = { rate: 2, mode: 'forward', lookback: 14, weeks: 'plan', goal: null };
@@ -87,7 +87,7 @@ function cumulativeChart(list) {
 function chartCard() {
   const s = store.state, list = listFor(s, s.countDisplayMode !== 'shareable');
   const weeks = weeklyBuckets(list, today()), max = Math.max(1, ...weeks);
-  return card('Progress',
+  return card(['Progress', info('Progress', 'Bars: how many you logged in each seven-day block, newest on the right. Line: your running total since the procedure. Dashed line: your target count. Shaded area: where you might be by the sample date if you go about 30% slower or faster than in the last 14 days.')],
     h('div', { class: 'bars sensitive' }, weeks.map((n, i) => {
       const bar = h('div'); bar.style.height = `${Math.max(6, n / max * 90)}px`;
       return h('div', { class: 'barcol' }, h('b', {}, String(n)), bar, h('small', {}, i === weeks.length - 1 ? 'Last 7 days' : `${weeks.length - 1 - i}w before`));
@@ -100,20 +100,20 @@ function paceCard() {
   pace.goal ??= s.goal || 20;
   const target = () => pace.weeks === 'plan' ? sampleDate(s) : addDays(s.procedure, Number(pace.weeks) * 7);
   const draw = () => {
-    const list = listFor(s, app.edition === 'clinic' || s.paceIncludePrivate), days = Math.max(0, diffDays(today(), target()));
+    const list = listFor(s, app.edition === 'clinic' || s.countDisplayMode !== 'shareable'), days = Math.max(0, diffDays(today(), target()));
     const weekday = (new Date().getDay() + 6) % 7, loggedThisWeek = countBetween(list, addDays(today(), -weekday), today());
     const observed = countBetween(list, addDays(today(), -pace.lookback + 1), today()) * 7 / pace.lookback;
     const rate = pace.mode === 'history' ? observed : pace.rate;
     const need = Math.max(0, pace.goal - list.length);
     const result = project({ logged: list.length, goal: pace.goal, days, rate, mode: pace.mode === 'week' ? 'week' : 'forward', loggedThisWeek, weekday });
     const goalDate = need === 0 ? 'Already met' : result.goalDay === null ? 'No projection' : niceDay(addDays(today(), result.goalDay));
-    const stat = (label, value, id) => h('div', { class: 'tile' }, h('small', {}, label), h('b', { id }, value));
+    const stat = (label, value, id, help) => h('div', { class: 'tile' }, h('div', { class: 'label-row' }, h('small', {}, label), info(label, help)), h('b', { id }, value));
     box.replaceChildren(
-      h('p', { class: 'mini', id: 'paceSummary' }, app.edition === 'clinic' ? `Starting from ${list.length} logged.` : `Starting from ${list.length} ${s.paceIncludePrivate ? '(including private entries)' : '(shareable entries only)'}.`),
+      h('p', { class: 'mini', id: 'paceSummary' }, app.edition === 'clinic' ? `Starting from ${list.length} logged.` : `Starting from ${list.length} ${s.countDisplayMode !== 'shareable' ? '(including private entries)' : '(shareable entries only)'}.`),
       h('div', { class: 'grid' },
-        stat('Sample target', niceDay(target()), 'paceTarget'), stat('Days left', String(days), 'paceDays'),
-        stat('Needed per week', days ? (need * 7 / days).toFixed(1) : '—', 'paceNeeded'), stat('Projected total', String(result.total), 'paceTotal'),
-        stat('Target reached', goalDate, 'paceGoalDate'), stat('Rate used, per week', rate.toFixed(1), 'paceRate')));
+        stat('Sample target', niceDay(target()), 'paceTarget', 'The date this estimate runs to: your saved sample date, or the timing you are previewing above.'), stat('Days left', String(days), 'paceDays', 'Days from today to that sample target.'),
+        stat('Needed per week', days ? (need * 7 / days).toFixed(1) : '—', 'paceNeeded', 'The weekly average that would reach your target count by the sample date: what is still left, divided by the weeks remaining. A dash means no days are left. This is arithmetic, not a recommendation.'), stat('Projected total', String(result.total), 'paceTotal', 'Where your count would be on the sample date: what is already logged plus what the weekly rate below would add.'),
+        stat('Target reached', goalDate, 'paceGoalDate', 'The estimated day your count reaches the target at this rate. “No projection” means a rate of zero, or more than two years away. It says nothing about clearance.'), stat('Rate used, per week', rate.toFixed(1), 'paceRate', 'The weekly average behind this estimate: the slider value, or your own recent logging if Method is “Use recent activity”.')));
   };
   const rateValue = h('b', {}, String(pace.rate));
   const apply = button('Apply to my plan', async () => {
@@ -123,16 +123,16 @@ function paceCard() {
     pace.weeks = 'plan'; save(); app.render();
   }, 'quiet', { id: 'paceApply', hidden: pace.weeks === 'plan' });
   draw();
-  return card('Pace calculator',
+  return card(['Pace calculator', info('Pace calculator', 'Lets you try out “what if” plans: how a weekly average compares with a target count by your sample date. Nothing here changes your records, and your plan only changes if you tap “Apply to my plan”. A count never shows that you are sterile. Only semen testing and your clinician can.')],
     h('p', { class: 'mini' }, 'What-if only. Not medical advice and not a suggested frequency.'),
-    field('Target count', input('number', pace.goal, { min: '1', max: '500', inputmode: 'numeric', id: 'paceGoal', oninput: e => { pace.goal = Math.max(1, Math.min(500, Number(e.target.value) || 1)); draw(); } })),
-    field('Sample timing', select([['plan', 'My saved plan'], ...[8, 10, 12, 14, 16].map(w => [w, `${w} weeks after procedure`])], pace.weeks, { id: 'paceWeeks', onchange: e => { pace.weeks = e.target.value; apply.hidden = pace.weeks === 'plan'; draw(); } })),
+    field('Target count', input('number', pace.goal, { min: '1', max: '500', inputmode: 'numeric', id: 'paceGoal', oninput: e => { pace.goal = Math.max(1, Math.min(500, Number(e.target.value) || 1)); draw(); } }), 'The total number of ejaculations since the procedure that you want to try planning for. It starts from your saved target. Changing it here does not change the saved one (that is in Settings). Use your clinician’s number if they gave one.'),
+    field('Sample timing', select([['plan', 'My saved plan'], ...[8, 10, 12, 14, 16].map(w => [w, `${w} weeks after procedure`])], pace.weeks, { id: 'paceWeeks', onchange: e => { pace.weeks = e.target.value; apply.hidden = pace.weeks === 'plan'; draw(); } }), '“My saved plan” uses your current sample date. The other choices preview a different date without saving it. Tap “Apply to my plan” to keep one.'),
     apply,
-    field('Method', select([['forward', 'From today forward'], ['week', 'Count this calendar week'], ['history', 'Use recent activity']], pace.mode, { id: 'paceMode', onchange: e => { pace.mode = e.target.value; draw(); } })),
-    field('Recent activity window', select([[7, '7 days'], [14, '14 days'], [28, '28 days']], pace.lookback, { onchange: e => { pace.lookback = Number(e.target.value); draw(); } })),
-    h('div', { class: 'field' }, h('label', { for: 'paceRateInput' }, 'What if I average per week: ', rateValue),
+    field('Method', select([['forward', 'From today forward'], ['week', 'Count this calendar week'], ['history', 'Use recent activity']], pace.mode, { id: 'paceMode', onchange: e => { pace.mode = e.target.value; draw(); } }), 'From today forward: spreads your weekly average evenly from today.\n\nCount this calendar week: what you have already logged since Monday counts toward this week’s average, so the rest of the week only adds what is left.\n\nUse recent activity: ignores the slider and uses how often you have actually logged lately.'),
+    field('Recent activity window', select([[7, '7 days'], [14, '14 days'], [28, '28 days']], pace.lookback, { onchange: e => { pace.lookback = Number(e.target.value); draw(); } }), 'How far back to look when working out your actual rate. It only matters when Method is “Use recent activity”.'),
+    h('div', { class: 'field' }, h('div', { class: 'label-row' }, h('label', { for: 'paceRateInput' }, 'What if I average per week: ', rateValue), info('What if I average', 'Slide to try a weekly average and see how the estimate changes. It is not used when Method is “Use recent activity”.')),
       h('input', { type: 'range', id: 'paceRateInput', min: '0', max: '7', step: '0.5', value: String(pace.rate), oninput: e => { pace.rate = Number(e.target.value); rateValue.textContent = e.target.value; draw(); } })),
-    app.edition === 'personal' ? check('Include private entries', s.paceIncludePrivate, v => { s.paceIncludePrivate = v; save(); draw(); }) : null,
+    countSwitch(),
     box);
 }
 
