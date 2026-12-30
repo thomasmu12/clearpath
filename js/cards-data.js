@@ -1,5 +1,5 @@
 // Card copy: one wording per card. Level is only used for filtering and never printed.
-export const themes={"snip": "The snip", "peas": "Recovery & frozen peas", "flirt": "Flirting", "work": "Office", "post": "Deliveries", "pipes": "Plumbing", "dark": "After dark", "grad": "All clear"};
+export const themes={"snip": "The snip", "peas": "Recovery & frozen peas", "flirt": "Flirting", "work": "Office", "post": "Deliveries", "pipes": "Plumbing", "dark": "After dark", "grad": "All clear", "loads": "Loads & where they go"};
 export const cards=[
  {"id": "seedless", "title": "Seedless", "level": 1, "themes": ["snip"], "format": "classic", "text": "Good news: same great taste, now seedless."},
  {"id": "swim-team", "title": "Swim team", "level": 1, "themes": ["snip"], "format": "classic", "text": "The swim team has officially retired. No farewell tour."},
@@ -62,7 +62,22 @@ export const cards=[
  {"id": "all-clear", "title": "All clear", "level": 1, "themes": ["grad"], "format": "certificate", "text": "This certifies zero swimmers, confirmed by an actual clinician. Condoms still matter for STIs.", "needsClearance": true},
  {"id": "graduation", "title": "Graduation", "level": 2, "themes": ["grad"], "format": "classic", "text": "The lab has spoken: all the fun, none of the sequels.", "needsClearance": true},
  {"id": "grand-reopening", "title": "Grand reopening", "level": 3, "themes": ["grad"], "format": "advert", "text": "Grand reopening! Fully tested, clinician approved, and open late.", "needsClearance": true},
- {"id": "confetti", "title": "Confetti", "level": 4, "themes": ["grad"], "format": "classic", "text": "It’s official. From now on it’s confetti only, and you choose where the party is.", "needsClearance": true}
+ {"id": "confetti", "title": "Confetti", "level": 4, "themes": ["grad"], "format": "classic", "text": "It’s official. From now on it’s confetti only, and you choose where the party is.", "needsClearance": true},
+ {"id": "pick-a-spot", "title": "Pick a spot", "level": 5, "themes": ["loads"], "format": "classic", "text": "I’ve got a load with your name on it. Tits, ass, stomach or mouth: dealer’s choice."},
+ {"id": "where-do-you-want-it", "title": "Where do you want it", "level": 5, "themes": ["loads"], "format": "classic", "text": "One question, and think carefully: where do you want it?"},
+ {"id": "inside-voice", "title": "Inside voice", "level": 5, "themes": ["loads"], "format": "classic", "text": "No swimmers, no problem. Say the word and I’m finishing inside."},
+ {"id": "open-wide", "title": "Open wide", "level": 5, "themes": ["loads"], "format": "classic", "text": "Doctor says I need to empty the tank. Your mouth says it has no plans tonight. Let’s get them talking."},
+ {"id": "paint-job", "title": "Paint job", "level": 5, "themes": ["loads"], "format": "classic", "text": "I’m offering one free coat of paint. You pick the wall, and by wall I mean your ass."},
+ {"id": "multiple-choice", "title": "Multiple choice", "level": 5, "themes": ["loads"], "format": "classic", "text": "Where’s this load going? A) In you. B) On you. C) All of the above, give me twenty minutes between."},
+ {"id": "glazed", "title": "Glazed", "level": 5, "themes": ["loads"], "format": "classic", "text": "Tonight’s menu: you, glazed."},
+ {"id": "pearl-necklace", "title": "Pearl necklace", "level": 5, "themes": ["loads"], "format": "classic", "text": "I got you a pearl necklace. Some assembly required."},
+ {"id": "laundry", "title": "Laundry", "level": 5, "themes": ["loads"], "format": "classic", "text": "Do not put clean sheets on that bed. I have plans for a very large mess."},
+ {"id": "aim", "title": "Aim", "level": 5, "themes": ["loads"], "format": "classic", "text": "I’ve been saving this one all day. Stand still or move around, I enjoy a challenge."},
+ {"id": "frequent-flyer", "title": "Frequent flyer", "level": 5, "themes": ["loads"], "format": "classic", "text": "Loyalty program: every tenth load, you pick somewhere we’ve never tried."},
+ {"id": "swallow-your-pride", "title": "Swallow your pride", "level": 5, "themes": ["loads"], "format": "classic", "text": "You can swallow your pride, or you can swallow something with better timing."},
+ {"id": "special-request", "title": "Special request", "level": 5, "themes": ["loads"], "format": "thread", "thread": ["Where do you want tonight’s?", "Surprise me.", "Dangerous answer.", "Fine. Chest. Then round two wherever you like.", "Leaving work early."], "text": "Where do you want tonight’s? — Surprise me. — Dangerous answer. — Fine. Chest. Then round two wherever you like. — Leaving work early."},
+ {"id": "unloading-permit", "title": "Unloading permit", "level": 5, "themes": ["loads"], "format": "notice", "text": "This permit authorizes one full load on any surface the holder points to. Point clearly. No refunds, several wipes."},
+ {"id": "heavy-package", "title": "Heavy package", "level": 5, "themes": ["loads"], "format": "shipping", "text": "Contents under pressure. Deliver to: your face, your tits or your ass. Recipient must pick one and may pick all three."}
 ];
 export const replies=[
  ['Request approved','Request approved. Report to the bedroom at your earliest convenience.'],
