@@ -1,6 +1,6 @@
 // Clinic edition offline cache. It contains no partner-card code or wording.
-const VERSION = 'clearpath-clinic-v3';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', '../css/app.css', '../js/app.js', '../js/context.js', '../js/dom.js', '../js/logic.js',
+const VERSION = 'clearpath-clinic-v4';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', '../css/app.css', '../js/app.js', '../js/version.js', '../js/context.js', '../js/dom.js', '../js/logic.js',
   '../js/store.js', '../js/entries.js', '../js/today.js', '../js/history.js', '../js/care.js', '../js/settings.js',
   '../icon.svg', '../icon-192.png', '../apple-touch-icon.png', './privacy.html'];
 self.addEventListener('install', event => {
