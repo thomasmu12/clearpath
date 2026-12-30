@@ -127,3 +127,14 @@ test('counted cards show the real count and read correctly for one', () => {
   assert.equal(L.cardText(card, { left: 42 }), '42 to go. Wear them.');
   for (const c of cards) for (const left of [1, 2, 9, 25]) assert.ok(!/[{}|]/.test(L.cardText(c, { left })), c.id);
 });
+
+test('own and edited cards', () => {
+  assert.equal(L.fromTyped('{count} to go. Just {count}.'), '{Left} to go. Just {left}.');
+  assert.equal(L.toTyped('{Left} to go. Just {left}.'), '{count} to go. Just {count}.');
+  const deck = L.allCards(cards, { [cards[0].id]: { text: 'changed' } }, [{ id: 'mine-1', text: 'own', level: 5 }]);
+  assert.equal(deck.length, cards.length + 1);
+  assert.equal(deck[0].text, 'changed');
+  assert.ok(deck.at(-1).own && deck.at(-1).themes[0] === 'mine');
+  const a = L.defaults(T), b = { ...L.defaults(T), myCards: [{ id: 'mine-1', text: 'own' }] };
+  assert.equal(L.merge(a, b).myCards.length, 1);
+});

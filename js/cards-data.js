@@ -1,5 +1,5 @@
 // Card copy. `counted` is the same joke showing the real count. Level is only used for filtering and never printed.
-export const themes={"countdown": "The countdown", "offers": "Offers & deliveries"};
+export const themes={"countdown": "The countdown", "offers": "Offers & deliveries", "mine": "My own"};
 export const cards=[
  {"id": "v2-just-so-you-know", "title": "Just so you know", "level": 2, "themes": ["countdown"], "format": "classic", "text": "A few to go. Just thought you should know, in case your evening was looking empty.", "counted": "{Left} to go. Just thought you should know, in case your evening was looking empty."},
  {"id": "v2-helpfulness", "title": "Helpfulness", "level": 2, "themes": ["countdown"], "format": "classic", "text": "More to go. How helpful are you feeling?", "counted": "{Left} left. How helpful are you feeling?"},
@@ -22,7 +22,31 @@ export const cards=[
  {"id": "v2-warm-up", "title": "Warm up", "level": 4, "themes": ["countdown"], "format": "classic", "text": "More to go. Stretch first.", "counted": "{Left} to go. Stretch first."},
  {"id": "v2-lovely-mess", "title": "Lovely mess", "level": 4, "themes": ["offers"], "format": "classic", "text": "I could finish this one by myself, but you make such a lovely mess."},
  {"id": "v2-wear-it", "title": "Wear it", "level": 4, "themes": ["countdown"], "format": "classic", "text": "A few left, and I want you wearing at least one of them.", "counted": "{Left} left, and I want you wearing {left:it|at least one of them}."},
- {"id": "v2-fresh-and-overdue", "title": "Fresh and overdue", "level": 4, "themes": ["offers"], "format": "shipping", "text": "One load, fresh and overdue. You know what to do with it."}
+ {"id": "v2-fresh-and-overdue", "title": "Fresh and overdue", "level": 4, "themes": ["offers"], "format": "shipping", "text": "One load, fresh and overdue. You know what to do with it."},
+ {"id": "v3-dripping", "title": "Dripping", "level": 5, "themes": ["countdown"], "format": "classic", "text": "Plenty to go, and I want you dripping by about the third.", "counted": "{Left} to go, and I want you dripping by about the third."},
+ {"id": "v3-the-whole-plan", "title": "The whole plan", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’m hard, I’m backed up, and you’re the whole plan."},
+ {"id": "v3-sticky-and-shaky", "title": "Sticky and shaky", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left. I intend to leave you a sticky, shaky mess.", "counted": "{Left} left. I intend to leave you a sticky, shaky mess."},
+ {"id": "v3-zero-manners", "title": "Zero manners", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’ve got a huge load and zero manners. Come and get it."},
+ {"id": "v3-taste-test", "title": "Taste test", "level": 5, "themes": ["countdown"], "format": "classic", "text": "More to go. You’re going to taste at least one of them.", "counted": "{Left} to go. You’re going to taste {left:it|at least one of them}."},
+ {"id": "v3-since-lunch", "title": "Since lunch", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’ve been throbbing since lunch. This one’s going to be ridiculous."},
+ {"id": "v3-soaked", "title": "Soaked", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left. Cancel your plans, you’re getting absolutely soaked.", "counted": "{Left} left. Cancel your plans, you’re getting absolutely soaked."},
+ {"id": "v3-beg-for-it", "title": "Beg for it", "level": 5, "themes": ["offers"], "format": "classic", "text": "I want to hear you beg for it, and then I want to give you far more than you asked for."},
+ {"id": "v3-walking-straight", "title": "Walking straight", "level": 5, "themes": ["countdown"], "format": "classic", "text": "More to go. You won’t be walking straight by five.", "counted": "{Left} to go. You won’t be walking straight by five."},
+ {"id": "v3-nothing-left", "title": "Nothing left", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’m going to fuck you until I’ve got nothing left, and then we’ll see about that."},
+ {"id": "v3-not-fussy", "title": "Not fussy", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left. Get on your knees or get on the bed, I’m not fussy which comes first.", "counted": "{Left} left. Get on your knees or get on the bed, I’m not fussy which comes first."},
+ {"id": "v3-obscene", "title": "Obscene", "level": 5, "themes": ["offers"], "format": "classic", "text": "This load is obscene and it has your name all over it. Soon, so will you."},
+ {"id": "v3-thighs-shaking", "title": "Thighs shaking", "level": 5, "themes": ["countdown"], "format": "classic", "text": "Plenty to go. I want your thighs shaking before we’ve crossed off the next one.", "counted": "{Left} to go. I want your thighs shaking before we’ve crossed off the next one."},
+ {"id": "v3-judgment", "title": "Judgment", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’m so hard it’s affecting my judgment. Come ride it until it’s someone else’s problem."},
+ {"id": "v3-appetizers", "title": "Appetizers", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left, and I plan to eat you out before at least half of them.", "counted": "{Left} left, and I plan to eat you out before {left:it|at least half of them}."},
+ {"id": "v3-no-rush", "title": "No rush", "level": 5, "themes": ["offers"], "format": "classic", "text": "I want your mouth on my cock and absolutely no rush about it."},
+ {"id": "v3-ladies-first", "title": "Ladies first", "level": 5, "themes": ["countdown"], "format": "classic", "text": "More to go. I’m going to make you come first, then make a filthy mess of you.", "counted": "{Left} to go. I’m going to make you come first, then make a filthy mess of you."},
+ {"id": "v3-thick-and-overdue", "title": "Thick and overdue", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’ve got a thick, overdue load and very specific hopes about you begging for it."},
+ {"id": "v3-bend-over", "title": "Bend over", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left. Bend over and tell me you’ve been thinking about it too.", "counted": "{Left} left. Bend over and tell me you’ve been thinking about it too."},
+ {"id": "v3-slow-then-hard", "title": "Slow then hard", "level": 5, "themes": ["offers"], "format": "classic", "text": "I’m going to fuck you slow until you swear at me, then hard until you can’t."},
+ {"id": "v3-useless-afterwards", "title": "Useless afterwards", "level": 5, "themes": ["countdown"], "format": "classic", "text": "More to go. I want you wet, loud and completely useless afterwards.", "counted": "{Left} to go. I want you wet, loud and completely useless afterwards."},
+ {"id": "v3-your-own-name", "title": "Your own name", "level": 5, "themes": ["offers"], "format": "classic", "text": "Sit on my face until you forget your own name. Then it’s my turn to unload."},
+ {"id": "v3-write-off", "title": "Write-off", "level": 5, "themes": ["countdown"], "format": "classic", "text": "A few left. By the last one the sheets are a write-off and so are you.", "counted": "{Left} left. By the last one the sheets are a write-off and so are you."},
+ {"id": "v3-every-pulse", "title": "Every pulse", "level": 5, "themes": ["offers"], "format": "classic", "text": "I want to be buried so deep in you when I come that you feel every pulse."}
 ];
 export const replies=[
  ['Request approved','Request approved. Report to the bedroom at your earliest convenience.'],
